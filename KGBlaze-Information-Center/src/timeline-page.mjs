@@ -5,6 +5,18 @@ import {TIMELINE_COPY,TIMELINE_KINDS,TIMELINE_EVENTS} from './timeline-data.mjs'
 const menuLabels=['Abrir menú lateral','Open side menu','メニューを開く'];
 const labelSet=(lang,i)=>({...KG_CHROME_LABELS_V1[lang],musicNav:KG_CHROME_LABELS_V1[lang].music,communityNav:KG_CHROME_LABELS_V1[lang].community,music:KG_CHROME_LABELS_V1[lang].music.replace(/ ▾$/,''),community:KG_CHROME_LABELS_V1[lang].community.replace(/ ▾$/,''),back:['← Volver','← Back','← 戻る'][i]});
 const links={
+ "Star Wars Jedi: Fallen Order":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlm6FvGF8Xhkqe_BysACq9WT",
+ "Star Wars Jedi: Survivor":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlm6FvGF8Xhkqe_BysACq9WT",
+ "Palworld · Viajes Puchamon":"https://www.youtube.com/playlist?list=PLEnd6SFhXSllxGdFC436UvHhwFpdntzeI",
+ "Doki Doki Literature Club!":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlk-AdJXm-GrA8eE3wp49RSA",
+ "Doki Doki Literature Club Plus!":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlk-AdJXm-GrA8eE3wp49RSA",
+ "NEEDY STREAMER OVERLOAD":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlmZTnnE9OlPP-jP7yo5oCLg",
+ "Little Nightmares":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlkB0wzhMSlSus0bRpUF8JHz",
+ "Little Nightmares II":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlkB0wzhMSlSus0bRpUF8JHz",
+ "HogwartsCraft 4":"https://www.youtube.com/playlist?list=PLEnd6SFhXSllrIpvTgJ9ML64AoeWWT6PF",
+ "LumosCraft":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlkZtlIfNxNo4jGUWfVkSlnj",
+ "Cobblepals":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlk45LcLf6EMmqiQQSbmqDTm",
+ "Hogwarts Legacy":"https://www.youtube.com/playlist?list=PLEnd6SFhXSln0corKAWMl4_NEPfGTMRYm",
  'Doki Doki Reading Club':'https://www.youtube.com/channel/UCP6n-0Km8sV0tXSXN5VC7jA',
  'LEGO Star Wars: The Skywalker Saga':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlkRqqzuYa-tk4AWSvK5D4uE',
  'Tower of Fantasy':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlm96Rkc7wMk-KORK6IG3Cht',
@@ -41,7 +53,7 @@ export function timelinePage(home,locale='es'){
   if(year!==event.y){if(year)body+='</div></section>';year=event.y;body+='<section class="journey-year"><h3>'+esc(year)+'</h3><div class="journey-cards">'}
   if(event.s==='note'||event.s==='continuity'){body+='<div class="journey-'+event.s+' '+esc(event.c)+'">'+localized(event.desc)+'</div>';continue}
   const sub=event.s.includes('sub'),stat=event.stat?'<div class="journey-stat">'+localized(event.stat)+'</div>':'';
-  const card='<article class="journey-event '+esc(event.c)+' '+esc(event.s.replace('sub','').trim())+'"><div class="journey-meta"><span class="journey-date">'+loc(event.d)+'</span><span class="journey-type">'+localized(TIMELINE_KINDS[event.k])+'</span></div>'+(event.c==='youtube'?stat:'')+'<h4>'+eventTitle(event)+'</h4>'+(event.c!=='youtube'?stat:'')+(event.desc?'<p>'+localized(event.desc)+'</p>':'')+'</article>';
+  const card='<article class="journey-event '+esc(event.c)+' '+esc(event.s.replace('sub','').trim())+'"><div class="journey-meta"><span class="journey-date">'+localized(event.d)+'</span><span class="journey-type">'+localized(TIMELINE_KINDS[event.k])+'</span></div>'+(event.c==='youtube'?stat:'')+'<h4>'+eventTitle(event)+'</h4>'+(event.c!=='youtube'?stat:'')+(event.desc?'<p>'+localized(event.desc)+'</p>':'')+'</article>';
   body+=sub?'<div class="journey-sub">'+card+'</div>':card;
  }
  if(year)body+='</div></section>';
