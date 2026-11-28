@@ -99,11 +99,36 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
 test('Chrome: language buttons translate in place, preserving DOM and linked titles',{timeout:60000},async t=>{
  const chrome=[process.env.CHROME_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean).find(x=>spawnSync(x,['--version'],{timeout:2500}).status===0);
  if(!chrome){t.skip('Chromium unavailable');return}
- const probe='<script>window.addEventListener("load",()=>{const card=document.querySelector(".journey-event"),link=document.querySelector(".journey-event h4 a"),url=link.href;document.querySelector("[data-lang=ja]").click();const jp=document.documentElement.lang==="ja"&&document.querySelector(".journey-crumb").textContent.includes("活動の歩み");document.querySelector("[data-lang=en]").click();const en=document.documentElement.lang==="en"&&document.querySelector(".journey-crumb").textContent.includes("Artistic journey");document.querySelector("[data-lang=es]").click();const es=document.documentElement.lang==="es"&&document.querySelector(".journey-crumb").textContent.includes("Trayectoria artística");document.documentElement.dataset.localeQa=JSON.stringify({jp,en,es,same:card===document.querySelector(".journey-event"),link:link===document.querySelector(".journey-event h4 a")&&link.href===url,menu:Math.abs(document.querySelector(".journey-title-row").getBoundingClientRect().top-document.getElementById("menu-open").getBoundingClientRect().top)<80,diagonal:getComputedStyle(document.querySelector(".journey-hero"),"::after").display,nav:performance.getEntriesByType("navigation").length});})</script>';
+ const probe='<script>window.addEventListener("load",()=>{const card=document.querySelector(".journey-event"),link=document.querySelector(".journey-event h4 a"),url=link.href;document.querySelector("[data-lang=ja]").click();const jp=[...document.querySelectorAll(".journey-date")].some(x=>x.textContent.includes("10月24〜26日"))&&document.documentElement.lang==="ja"&&document.querySelector(".journey-crumb").textContent.includes("活動の歩み");document.querySelector("[data-lang=en]").click();const en=[...document.querySelectorAll(".journey-date")].some(x=>x.textContent.includes("October 24–26"))&&document.documentElement.lang==="en"&&document.querySelector(".journey-crumb").textContent.includes("Artistic journey");document.querySelector("[data-lang=es]").click();const es=[...document.querySelectorAll(".journey-date")].some(x=>x.textContent.includes("24–26 de octubre"))&&document.documentElement.lang==="es"&&document.querySelector(".journey-crumb").textContent.includes("Trayectoria artística");document.documentElement.dataset.localeQa=JSON.stringify({jp,en,es,same:card===document.querySelector(".journey-event"),link:link===document.querySelector(".journey-event h4 a")&&link.href===url,menu:Math.abs(document.querySelector(".journey-title-row").getBoundingClientRect().top-document.getElementById("menu-open").getBoundingClientRect().top)<80,diagonal:getComputedStyle(document.querySelector(".journey-hero"),"::after").display,nav:performance.getEntriesByType("navigation").length});})</script>';
  const server=createServer((req,res)=>{if(req.url.startsWith('/music/assets/')){res.writeHead(200,{'Content-Type':'text/css'});return res.end('')};res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(timelinePage(home,'es').replace('</body>',probe+'</body>'))});
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  try{
  const result=await new Promise((resolve,reject)=>{const c=spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--window-size=390,900','--virtual-time-budget=5000','--dump-dom','http://127.0.0.1:'+server.address().port+'/about/timeline/'],{stdio:['ignore','pipe','pipe']});let out='',err='';c.stdout.on('data',b=>out+=b);c.stderr.on('data',b=>err=(err+b).slice(-2000));c.on('error',reject);c.on('close',code=>resolve({code,out,err}));});
  assert.equal(result.code,0,result.err);const m=result.out.match(/data-locale-qa="([^"]+)"/);assert.ok(m,'Missing live locale probe');const a=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));assert.deepEqual(a,{jp:true,en:true,es:true,same:true,link:true,menu:true,diagonal:'none',nav:1});
  }finally{await new Promise(done=>server.close(done))}
+});
+
+test('Public series links match the verified Studio playlist IDs in all locales',()=>{
+ const expected={
+ 'Star Wars Jedi: Fallen Order':'PLEnd6SFhXSlm6FvGF8Xhkqe_BysACq9WT','Star Wars Jedi: Survivor':'PLEnd6SFhXSlm6FvGF8Xhkqe_BysACq9WT',
+ 'Palworld · Viajes Puchamon':'PLEnd6SFhXSllxGdFC436UvHhwFpdntzeI',
+ 'Doki Doki Literature Club!':'PLEnd6SFhXSlk-AdJXm-GrA8eE3wp49RSA','Doki Doki Literature Club Plus!':'PLEnd6SFhXSlk-AdJXm-GrA8eE3wp49RSA',
+ 'NEEDY STREAMER OVERLOAD':'PLEnd6SFhXSlmZTnnE9OlPP-jP7yo5oCLg',
+ 'Little Nightmares':'PLEnd6SFhXSlkB0wzhMSlSus0bRpUF8JHz','Little Nightmares II':'PLEnd6SFhXSlkB0wzhMSlSus0bRpUF8JHz',
+ 'HogwartsCraft 4':'PLEnd6SFhXSllrIpvTgJ9ML64AoeWWT6PF','LumosCraft':'PLEnd6SFhXSlkZtlIfNxNo4jGUWfVkSlnj','Cobblepals':'PLEnd6SFhXSlk45LcLf6EMmqiQQSbmqDTm',
+ 'Hogwarts Legacy':'PLEnd6SFhXSln0corKAWMl4_NEPfGTMRYm','Find Love or Die Trying':'PLEnd6SFhXSllP2CSY41GvJ-NJ0ixqFmam'
+ };
+ for(const [i,l] of locales.entries()){
+ const html=timelinePage(home,l);
+ const payload=JSON.parse(html.match(/id="journey-locales">([\s\S]*?)<\/script>/)[1]);
+ const matches=[...html.matchAll(/<h4><a href="([^"]+)"[^>]*><span data-journey-loc="(\d+)">/g)];
+ assert.equal(matches.length,21);
+ assert.equal((html.match(/class="journey-date"><span data-journey-loc=/g)||[]).length,TIMELINE_EVENTS.filter(e=>e.title).length);
+ for(const [title,id] of Object.entries(expected)){
+ const e=TIMELINE_EVENTS.find(e=>(Array.isArray(e.title)?e.title[0]:e.title)===title);
+ assert.ok(e,title);
+ const value=Array.isArray(e.title)?e.title[i]:e.title;
+ assert.ok(matches.some(m=>m[1]==='https://www.youtube.com/playlist?list='+id&&payload.values[+m[2]][i]===value),title+' '+l);
+ }
+ }
 });
