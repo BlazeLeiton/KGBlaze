@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {spawn,spawnSync} from 'node:child_process';
+import {timelinePage,timelineLocale,TIMELINE_PATH} from '../src/timeline-page.mjs';
+import {TIMELINE_EVENTS,TIMELINE_COPY,TIMELINE_KINDS} from '../src/timeline-data.mjs';
+import {routePortalRequest} from '../src/portal-route.mjs';
+import worker from '../src/worker.mjs';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const home=read('../public/home.html');
+const origin='https://kgblaze.dpdns.org';
+const locales=['es','en','ja'];
+const assetEnv={ASSETS:{fetch:async request=>new URL(request.url).pathname==='/home.html'?new Response(home):new Response('',{status:404})}};
+
+test('timeline is explicitly routed; aliases and method restrictions stay narrow',async()=>{
+ assert.equal(TIMELINE_PATH,'/about/timeline/');
+ assert.equal(routePortalRequest(new Request(origin+'/about/timeline/?lang=ja')).isPortal,true);
+ const redir=routePortalRequest(new Request(origin+'/about/timeline?lang=ja')).response;
+ assert.equal(redir.status,308);assert.equal(redir.headers.get('Location'),origin+TIMELINE_PATH+'?lang=ja');
+ assert.equal(routePortalRequest(new Request(origin+'/about/models/')).response.status,404);
+ assert.equal(routePortalRequest(new Request(origin+TIMELINE_PATH,{method:'POST'})).response.status,405);
+ assert.match(home,/<a class="card" href="\/about\/timeline\/">/);
+ assert.match(read('../wrangler.toml'),/"\/about\/timeline", "\/about\/timeline\/"/);
+ assert.equal(timelineLocale(new Request(origin+TIMELINE_PATH,{headers:{Cookie:'kgblaze_lang=ja'}})),'ja');
+ for(const lang of locales){
+  const r=await worker.fetch(new Request(origin+TIMELINE_PATH+'?lang='+lang),assetEnv,{});
+  assert.equal(r.status,200);assert.equal(r.headers.get('Content-Language'),lang);assert.match(await r.text(),new RegExp('<html lang="'+lang+'">'));
+ }
+ const head=await worker.fetch(new Request(origin+TIMELINE_PATH,{method:'HEAD'}),assetEnv,{});
+ assert.equal(head.status,200);assert.equal(await head.text(),'');
+});
+test('approved chronology and three complete localizations, preserving hierarchy and privacy',()=>{
+ assert.equal(TIMELINE_EVENTS.length,53);
+ for(const v of [...Object.values(TIMELINE_COPY),...Object.values(TIMELINE_KINDS),...TIMELINE_EVENTS.flatMap(e=>[e.title,e.desc,e.d,e.stat])])if(Array.isArray(v)){assert.equal(v.length,3);assert.ok(v.every(s=>typeof s==='string'&&s.length))}
+ const count=TIMELINE_EVENTS.filter(e=>e.title).length;
+ for(const lang of locales){
+  const html=timelinePage(home,lang);
+  assert.equal((html.match(/<article class="journey-event/g)||[]).length,count);
+  assert.equal((html.match(/<section class="journey-year">/g)||[]).length,9);
+  assert.match(html,/href="\/music\/assets\/typography-v1.css"/);
+  assert.match(html,/href="\/#travel"/);assert.match(html,/href="\/departures\/"/);
+  assert.match(html,new RegExp('data-lang="'+lang+'" aria-pressed="true"'));
+  assert.doesNotMatch(html,/<iframe|VRChat Talent|Sora no Yume|UCO Preparatoria|<select/);
+  assert.match(html,/journey-event theatre major feature/);
+  assert.match(html,/journey-event film major feature/);
+  assert.match(html,/journey-sub[^>]*><article class="journey-event identity/);
+  assert.match(html,/Let's be ONE!|Let&#39;s be ONE!/);
+  assert.match(html,/Project Relight/);
+ }
+ const es=timelinePage(home,'es'),en=timelinePage(home,'en'),ja=timelinePage(home,'ja');
+ assert.match(es,/Adachi y Shimamura/);assert.match(en,/Adachi and Shimamura/);assert.match(ja,/安達としまむら/);
+ assert.match(es,/24–26 de octubre/);assert.match(en,/October 24–26/);assert.match(ja,/10月24〜26日/);
+ assert.match(es,/Gran Premio de la Ciudad de México 2024/);
+ assert.match(ja,/ポケットモンスター/);assert.match(ja,/Pokémon Revolution Online/);
+ assert.match(es,/Muchos destinos, un solo origen/);
+});
+test('Chrome: nine year groups and all cards fit at desktop and mobile widths in ES/EN/JP',{timeout:120000},async t=>{
+ const chrome=[process.env.CHROME_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean).find(x=>spawnSync(x,['--version'],{timeout:2500}).status===0);
+ if(!chrome){t.skip('Chromium unavailable');return}
+ const fonts=(read('../public/index.html').match(/@font-face\{font-family:'(?:Garnett|Noto Sans JP Project)'[^}]*\}/g)||[]).join('\n').replace(/font-display:block/g,'font-display:swap');
+ const widths=[320,360,390,760,1024,1440];
+ const matrix=locales.flatMap(l=>widths.map(w=>({l,w})));
+ const probe=String.raw`<script>
+ window.addEventListener('load',async()=>{await document.fonts.ready;const d=document.documentElement,c=[...document.querySelectorAll('.journey-event')],major=document.querySelector('.journey-event.feature h4'),minor=document.querySelector('.journey-event.minor h4');const menu=document.getElementById('menu-open'),overlay=document.getElementById('menu-overlay');const m={width:innerWidth,overflow:d.scrollWidth-d.clientWidth,cards:c.length,clipped:c.filter(x=>x.scrollWidth>x.clientWidth+2).length,major:parseFloat(getComputedStyle(major).fontSize),minor:parseFloat(getComputedStyle(minor).fontSize),columns:getComputedStyle(document.querySelector('.journey-cards')).gridTemplateColumns.split(' ').length,header:document.querySelector('header').getBoundingClientRect().height,mobile:getComputedStyle(menu).display!=='none'};parent.postMessage(m,'*')});
+ </script>`;
+ const server=createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost');
+  if(u.pathname==='/music/assets/typography-v1.css'){res.writeHead(200,{'Content-Type':'text/css'});res.end(fonts);return}
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+  if(u.pathname==='/outer'){
+   res.end('<!doctype html><html><body><script>const results=[];window.addEventListener("message",e=>{results.push(e.data);document.documentElement.setAttribute("data-qa",JSON.stringify(results))})</script>'+matrix.map(({l,w})=>'<iframe src="/inner?lang='+l+'" style="width:'+w+'px;height:850px;border:0"></iframe>').join('')+'</body></html>');return
+  }
+  // Isolate each locale to test layout without the shared browser storage broadcasting between iframes.
+  res.end(timelinePage(home,u.searchParams.get('lang')).replace(/<script>[\s\S]*?<\/script>/g,'').replace('</body>',probe+'</body>'));
+ });
+ await new Promise(done=>server.listen(0,'127.0.0.1',done));
+ try{
+  const result=await new Promise((resolve,reject)=>{
+   const child=spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--window-size=1600,1000','--virtual-time-budget=15000','--dump-dom','http://127.0.0.1:'+server.address().port+'/outer'],{stdio:['ignore','pipe','pipe']});
+   let output='',error='';child.stdout.on('data',b=>output+=b);child.stderr.on('data',b=>error=(error+b).slice(-2000));child.on('error',reject);child.on('close',code=>resolve({code,output,error}));
+  });
+  assert.equal(result.code,0,result.error);
+  const m=result.output.match(/data-qa="([^"]+)"/);assert.ok(m,'no browser probe');
+  const actual=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));
+  assert.equal(actual.length,matrix.length,JSON.stringify(actual));
+  for(const a of actual){
+   assert.ok(a.overflow<=2,JSON.stringify(a));assert.equal(a.clipped,0,JSON.stringify(a));assert.equal(a.cards,TIMELINE_EVENTS.filter(e=>e.title).length);
+   assert.ok(a.major>=24&&a.minor>=16,JSON.stringify(a));assert.equal(a.mobile,a.width<=760,JSON.stringify(a));
+   if(a.width<=390)assert.equal(a.columns,1,JSON.stringify(a));
+   if(a.width>=1024)assert.equal(a.columns,2,JSON.stringify(a));
+  }
+ }finally{await new Promise(done=>server.close(done))}
+});
