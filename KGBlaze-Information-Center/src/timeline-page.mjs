@@ -5,6 +5,9 @@ import {TIMELINE_COPY,TIMELINE_KINDS,TIMELINE_EVENTS} from './timeline-data.mjs'
 const menuLabels=['Abrir menú lateral','Open side menu','メニューを開く'];
 const labelSet=(lang,i)=>({...KG_CHROME_LABELS_V1[lang],musicNav:KG_CHROME_LABELS_V1[lang].music,communityNav:KG_CHROME_LABELS_V1[lang].community,music:KG_CHROME_LABELS_V1[lang].music.replace(/ ▾$/,''),community:KG_CHROME_LABELS_V1[lang].community.replace(/ ▾$/,''),back:['← Volver','← Back','← 戻る'][i]});
 const links={
+ 'Doki Doki Reading Club':'https://www.youtube.com/channel/UCP6n-0Km8sV0tXSXN5VC7jA',
+ 'LEGO Star Wars: The Skywalker Saga':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlkRqqzuYa-tk4AWSvK5D4uE',
+ 'Tower of Fantasy':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlm96Rkc7wMk-KORK6IG3Cht',
  'Only One Yell':'https://www.youtube.com/watch?v=aqNZaI72bGM',
  'Debut de Blaze Leiton':'https://www.youtube.com/watch?v=IYz__Ei5AcA',
  "Let's be ONE!":'https://www.youtube.com/watch?v=WSPAnyxSc8I',
