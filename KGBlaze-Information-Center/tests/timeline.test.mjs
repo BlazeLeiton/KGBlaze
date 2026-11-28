@@ -53,7 +53,10 @@ test('approved chronology and three complete localizations, preserving hierarchy
  assert.match(es,/24–26 de octubre/);assert.match(en,/October 24–26/);assert.match(ja,/10月24〜26日/);
  assert.match(es,/Gran Premio de la Ciudad de México 2024/);
  assert.match(ja,/ポケットモンスター/);assert.match(ja,/Pokémon Revolution Online/);
- assert.match(es,/Muchos destinos, un solo origen/);
+ assert.match(es,/Muchos destinos,/);assert.match(es,/un solo origen\./);
+ assert.doesNotMatch(es,/location\.replace\(u\.href\)/);
+ assert.match(es,/href="https:\/\/www\.youtube\.com\/watch\?v=aqNZaI72bGM"/);
+ assert.match(es,/href="https:\/\/discord\.gg\/n8HFKxhynt"/);
 });
 test('Chrome: nine year groups and all cards fit at desktop and mobile widths in ES/EN/JP',{timeout:120000},async t=>{
  const chrome=[process.env.CHROME_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean).find(x=>spawnSync(x,['--version'],{timeout:2500}).status===0);
@@ -90,5 +93,17 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
    if(a.width<=390)assert.equal(a.columns,1,JSON.stringify(a));
    if(a.width>=1024)assert.equal(a.columns,2,JSON.stringify(a));
   }
+ }finally{await new Promise(done=>server.close(done))}
+});
+
+test('Chrome: language buttons translate in place, preserving DOM and linked titles',{timeout:60000},async t=>{
+ const chrome=[process.env.CHROME_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean).find(x=>spawnSync(x,['--version'],{timeout:2500}).status===0);
+ if(!chrome){t.skip('Chromium unavailable');return}
+ const probe='<script>window.addEventListener("load",()=>{const card=document.querySelector(".journey-event"),link=document.querySelector(".journey-event h4 a"),url=link.href;document.querySelector("[data-lang=ja]").click();const jp=document.documentElement.lang==="ja"&&document.querySelector(".journey-crumb").textContent.includes("活動の歩み");document.querySelector("[data-lang=en]").click();const en=document.documentElement.lang==="en"&&document.querySelector(".journey-crumb").textContent.includes("Artistic journey");document.querySelector("[data-lang=es]").click();const es=document.documentElement.lang==="es"&&document.querySelector(".journey-crumb").textContent.includes("Trayectoria artística");document.documentElement.dataset.localeQa=JSON.stringify({jp,en,es,same:card===document.querySelector(".journey-event"),link:link===document.querySelector(".journey-event h4 a")&&link.href===url,menu:Math.abs(document.querySelector(".journey-title-row").getBoundingClientRect().top-document.getElementById("menu-open").getBoundingClientRect().top)<80,diagonal:getComputedStyle(document.querySelector(".journey-hero"),"::after").display,nav:performance.getEntriesByType("navigation").length});})</script>';
+ const server=createServer((req,res)=>{if(req.url.startsWith('/music/assets/')){res.writeHead(200,{'Content-Type':'text/css'});return res.end('')};res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(timelinePage(home,'es').replace('</body>',probe+'</body>'))});
+ await new Promise(done=>server.listen(0,'127.0.0.1',done));
+ try{
+ const result=await new Promise((resolve,reject)=>{const c=spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--window-size=390,900','--virtual-time-budget=5000','--dump-dom','http://127.0.0.1:'+server.address().port+'/about/timeline/'],{stdio:['ignore','pipe','pipe']});let out='',err='';c.stdout.on('data',b=>out+=b);c.stderr.on('data',b=>err=(err+b).slice(-2000));c.on('error',reject);c.on('close',code=>resolve({code,out,err}));});
+ assert.equal(result.code,0,result.err);const m=result.out.match(/data-locale-qa="([^"]+)"/);assert.ok(m,'Missing live locale probe');const a=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));assert.deepEqual(a,{jp:true,en:true,es:true,same:true,link:true,menu:true,diagonal:'none',nav:1});
  }finally{await new Promise(done=>server.close(done))}
 });
