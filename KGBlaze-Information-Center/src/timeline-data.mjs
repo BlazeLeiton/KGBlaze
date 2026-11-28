@@ -1,0 +1,1096 @@
+export const TIMELINE_COPY={
+  "crumb": [
+    "KGBlaze · Sobre Blaze · Trayectoria artística",
+    "KGBlaze · About Blaze · Artistic journey",
+    "KGBlaze · Blazeについて · 活動の歩み"
+  ],
+  "heading": [
+    "Trayectoria artística",
+    "Artistic journey",
+    "活動の歩み"
+  ],
+  "headline": [
+    "Muchos destinos, un solo origen.",
+    "Many destinations, one origin.",
+    "いくつもの旅先、ひとつの原点。"
+  ],
+  "intro": [
+    "Las experiencias teatrales, la narración, las canciones, los videojuegos y la actividad comunitaria son solo algunas de las muchas formas de crear que se han desarrollado en paralelo y que hoy convergen en una misma identidad artística.",
+    "Theatre, storytelling, music, video games and community activities are just some of the many forms of creative expression that have developed side by side and now come together in a single artistic identity.",
+    "演劇、朗読、歌、ゲーム、コミュニティ活動は、数ある表現のかたちのほんの一部です。それぞれが並行して発展し、今ではひとりのアーティストとしてのアイデンティティを形づくっています。"
+  ],
+  "period": [
+    "2016 — presente",
+    "2016 — present",
+    "2016年 — 現在"
+  ]
+};
+export const TIMELINE_KINDS={
+  "musical": [
+    "Teatro musical",
+    "Musical theatre",
+    "ミュージカル"
+  ],
+  "theatre": [
+    "Teatro",
+    "Theatre",
+    "演劇"
+  ],
+  "cinema": [
+    "Cine",
+    "Film",
+    "映像作品"
+  ],
+  "premiere": [
+    "Cine · Estreno",
+    "Film · Premiere",
+    "映像作品・公開"
+  ],
+  "reading": [
+    "Lectura dramatizada",
+    "Dramatic reading",
+    "朗読劇"
+  ],
+  "music": [
+    "Producción musical",
+    "Music production",
+    "音楽制作"
+  ],
+  "cover": [
+    "Primer cover",
+    "First cover",
+    "初のカバー曲"
+  ],
+  "live": [
+    "Primeros directos",
+    "First livestreams",
+    "初のライブ配信"
+  ],
+  "debut": [
+    "Debut VTuber",
+    "VTuber debut",
+    "VTuberデビュー"
+  ],
+  "series": [
+    "Serie",
+    "Game series",
+    "ゲーム配信シリーズ"
+  ],
+  "novel": [
+    "Novela visual",
+    "Visual novel",
+    "ビジュアルノベル"
+  ],
+  "games": [
+    "Videojuegos",
+    "Gaming",
+    "ゲーム配信"
+  ],
+  "concert": [
+    "Concierto",
+    "Concert",
+    "コンサート"
+  ],
+  "podcast": [
+    "Podcast",
+    "Podcast",
+    "ポッドキャスト"
+  ],
+  "roleplay": [
+    "Minecraft · Roleplay",
+    "Minecraft · Roleplay",
+    "Minecraft・ロールプレイ"
+  ],
+  "volunteer": [
+    "Fórmula 1 · Voluntariado",
+    "Formula 1 · Volunteering",
+    "F1・ボランティア"
+  ],
+  "f1": [
+    "Fórmula 1",
+    "Formula 1",
+    "F1"
+  ],
+  "youtube": "YouTube",
+  "twitch": "Twitch",
+  "discord": "Discord",
+  "identity": [
+    "Identidad VTuber",
+    "VTuber identity",
+    "VTuberの姿"
+  ],
+  "project": [
+    "Proyecto",
+    "Project",
+    "プロジェクト"
+  ],
+  "ecosystem": [
+    "Ecosistema digital",
+    "Digital ecosystem",
+    "デジタルプラットフォーム"
+  ]
+};
+export const TIMELINE_EVENTS=[
+  {
+    "y": "2016–2017",
+    "d": "2016–2017",
+    "k": "musical",
+    "c": "theatre",
+    "s": "wide",
+    "title": [
+      "Primeros pasos en el teatro",
+      "First steps in theatre",
+      "舞台活動の始まり"
+    ],
+    "desc": [
+      "De las actividades detrás del telón a las primeras experiencias como parte del elenco.",
+      "From backstage work to the first experiences as a cast member.",
+      "舞台裏での活動から、出演者として舞台に立つまで。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2018",
+    "d": [
+      "2–5 de abril",
+      "April 2–5",
+      "4月2〜5日"
+    ],
+    "k": "musical",
+    "c": "theatre",
+    "s": "major feature",
+    "title": [
+      "El libro de la vida · Gira por España",
+      "El libro de la vida · Spain tour",
+      "El libro de la vida・スペイン公演"
+    ],
+    "desc": [
+      "Funciones de teatro musical en Castilla y León, España. Participación actoral acreditada mediante certificado.",
+      "Musical theatre performances in Castile and León, Spain. Acting participation confirmed by a certificate.",
+      "スペインのカスティーリャ・イ・レオン州でミュージカルに出演。参加証明書あり。"
+    ],
+    "stat": [
+      "5 funciones",
+      "5 performances",
+      "全5公演"
+    ]
+  },
+  {
+    "y": "2018",
+    "d": [
+      "3 de julio",
+      "July 3",
+      "7月3日"
+    ],
+    "k": "youtube",
+    "c": "pokemon",
+    "s": "major",
+    "title": [
+      "Blaze Leiton: Transmitiendo desde México para el mundo",
+      "Blaze Leiton: Broadcasting from Mexico to the world",
+      "Blaze Leiton：メキシコから世界へ"
+    ],
+    "desc": [
+      "Con Entrenando para Liga comienza la historia audiovisual del canal a través de Pokémon Revolution Online.",
+      "Entrenando para Liga begins the channel’s audiovisual journey with Pokémon Revolution Online.",
+      "『Entrenando para Liga』の投稿をきっかけに、Pokémon Revolution Onlineを通じた動画活動が始まる。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2018",
+    "d": [
+      "Diciembre",
+      "December",
+      "12月"
+    ],
+    "k": "theatre",
+    "c": "theatre",
+    "s": "wide",
+    "title": [
+      "El corazón delator",
+      "The Tell-Tale Heart (El corazón delator)",
+      "El corazón delator（告げ口心臓）"
+    ],
+    "desc": [
+      "Nueva participación escénica durante la etapa universitaria.",
+      "A new stage performance during university years.",
+      "大学時代の舞台公演に出演。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2019",
+    "d": [
+      "Diciembre",
+      "December",
+      "12月"
+    ],
+    "k": "musical",
+    "c": "theatre",
+    "s": "wide",
+    "title": [
+      "Una nueva experiencia de canto y baile",
+      "A new experience in singing and dancing",
+      "歌とダンスへの新たな挑戦"
+    ],
+    "desc": [
+      "Participación en una presentación musical que incluyó You Can't Stop the Beat, de Hairspray.",
+      "Participation in a musical showcase featuring You Can't Stop the Beat from Hairspray.",
+      "『ヘアスプレー』の楽曲「You Can't Stop the Beat」を含むミュージカル公演に参加。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2021",
+    "d": [
+      "Marzo de 2021 – julio de 2023",
+      "March 2021 – July 2023",
+      "2021年3月〜2023年7月"
+    ],
+    "k": "reading",
+    "c": "reading",
+    "s": "wide",
+    "title": "Doki Doki Reading Club",
+    "desc": [
+      "Proyecto colectivo de lectura dramatizada con interpretación de voces, que abarcó los primeros once volúmenes de Adachi y Shimamura, además de historias y textos complementarios.",
+      "A collaborative dramatic reading project featuring voice acting, covering the first eleven volumes of Adachi and Shimamura, as well as supplementary stories and texts.",
+      "声の演技を交えた共同朗読プロジェクト。『安達としまむら』の第1巻から第11巻までに加え、関連する物語や補足テキストも朗読した。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2021",
+    "d": [
+      "22 de junio",
+      "June 22",
+      "6月22日"
+    ],
+    "k": "music",
+    "c": "music",
+    "s": "wide",
+    "title": [
+      "Harumodoki (春擬き)",
+      "Harumodoki (春擬き)",
+      "春擬き"
+    ],
+    "desc": [
+      "Mashup de las versiones de yanaginagi y Nao Toyama del opening de Oregairu Zoku.",
+      "A mashup of the yanaginagi and Nao Toyama versions of the Oregairu Zoku opening theme.",
+      "『やはり俺の青春ラブコメはまちがっている。続』のオープニング曲を、やなぎなぎ版と東山奈央版のマッシュアップで制作。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2021",
+    "d": [
+      "14 de diciembre",
+      "December 14",
+      "12月14日"
+    ],
+    "k": "cover",
+    "c": "music",
+    "s": "major",
+    "title": "Only One Yell",
+    "desc": [
+      "Publicación del primer cover en español, del tema de cierre de Selection Project, interpretado originalmente por 9-tie.",
+      "The first Spanish-language cover, of the Selection Project ending theme originally performed by 9-tie.",
+      "初のスペイン語カバー曲を公開。原曲は9-tieが歌う『SELECTION PROJECT』のエンディングテーマ。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "c": "reading",
+    "desc": [
+      "Doki Doki Reading Club · En curso",
+      "Doki Doki Reading Club · Ongoing",
+      "Doki Doki Reading Club・活動継続中"
+    ],
+    "s": "continuity"
+  },
+  {
+    "y": "2022",
+    "d": [
+      "12 de enero",
+      "January 12",
+      "1月12日"
+    ],
+    "k": "live",
+    "c": "blue",
+    "s": "wide",
+    "title": "Tower of Transcendence",
+    "desc": [
+      "Primeras dos emisiones en directo de Azur Lane, realizadas en español e inglés.",
+      "First two Azur Lane livestreams, in Spanish and English.",
+      "『アズールレーン』で初のライブ配信をスペイン語・英語の2回にわたり実施。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "d": [
+      "20 de febrero",
+      "February 20",
+      "2月20日"
+    ],
+    "k": "debut",
+    "c": "blue",
+    "s": "major feature",
+    "title": [
+      "Debut de Blaze Leiton",
+      "Blaze Leiton's debut",
+      "Blaze Leiton デビュー"
+    ],
+    "desc": [
+      "El comienzo de una nueva etapa como creador virtual.",
+      "The beginning of a new chapter as a virtual creator.",
+      "バーチャルクリエイターとしての新たな活動が始まる。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "d": [
+      "Abril – mayo",
+      "April – May",
+      "4月〜5月"
+    ],
+    "k": "series",
+    "c": "blue",
+    "s": "minor",
+    "title": [
+      "LEGO Star Wars: The Skywalker Saga",
+      "LEGO Star Wars: The Skywalker Saga",
+      "レゴ スター・ウォーズ／スカイウォーカー・サーガ"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "d": [
+      "6 de julio",
+      "July 6",
+      "7月6日"
+    ],
+    "k": "theatre",
+    "c": "theatre",
+    "s": "",
+    "title": "Colateral",
+    "desc": [
+      "Participación actoral en una puesta en escena con música interpretada en vivo.",
+      "Acting in a stage production featuring live musical performances.",
+      "音楽の生演奏・歌唱を交えた舞台作品に出演。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "d": [
+      "13 de agosto",
+      "August 13",
+      "8月13日"
+    ],
+    "k": "discord",
+    "c": "discord",
+    "s": "",
+    "title": [
+      "Inauguración del primer servidor",
+      "First Discord server launch",
+      "初のDiscordサーバー開設"
+    ],
+    "desc": [
+      "La comunidad inaugura su primer espacio propio en Discord durante el cuarto aniversario global de Azur Lane.",
+      "The community launches its first dedicated Discord server during Azur Lane’s fourth global anniversary.",
+      "『アズールレーン』グローバル版4周年に合わせ、コミュニティ初のDiscordサーバーを開設。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "d": [
+      "Agosto",
+      "August",
+      "8月"
+    ],
+    "k": "games",
+    "c": "teal",
+    "s": "",
+    "title": [
+      "Tower of Fantasy",
+      "Tower of Fantasy",
+      "幻塔 (Tower of Fantasy)"
+    ],
+    "desc": [
+      "Inicio de una de las series más importantes y duraderas del canal.",
+      "The beginning of one of the channel’s most significant and long-running game series.",
+      "チャンネルを代表する長期シリーズのひとつが始まる。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "c": "blue",
+    "desc": [
+      "También comienza una tradición: #OCTUBLAZE, una celebración que continuará durante los años siguientes.",
+      "A tradition also begins: #OCTUBLAZE, a celebration that will return in the years to come.",
+      "毎年恒例となる企画「#OCTUBLAZE」が始まる。"
+    ],
+    "s": "note"
+  },
+  {
+    "y": "2022",
+    "d": [
+      "Octubre – noviembre",
+      "October – November",
+      "10月〜11月"
+    ],
+    "k": "series",
+    "c": "horror",
+    "s": "minor",
+    "title": [
+      "Little Nightmares",
+      "Little Nightmares",
+      "リトルナイトメア"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2022",
+    "d": [
+      "Noviembre de 2022 – junio de 2023",
+      "November 2022 – June 2023",
+      "2022年11月〜2023年6月"
+    ],
+    "k": "cinema",
+    "c": "film",
+    "s": "wide",
+    "title": [
+      "El Limbo · Producción",
+      "El Limbo · Production",
+      "El Limbo・制作"
+    ],
+    "desc": [
+      "Participación actoral y colaboración en la producción del cortometraje.",
+      "Acting and production assistance on the short film.",
+      "短編映画に出演し、制作にも協力。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "c": "reading",
+    "desc": [
+      "Doki Doki Reading Club · En curso",
+      "Doki Doki Reading Club · Ongoing",
+      "Doki Doki Reading Club・活動継続中"
+    ],
+    "s": "continuity"
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Enero",
+      "January",
+      "1月"
+    ],
+    "k": "theatre",
+    "c": "theatre",
+    "s": "wide",
+    "title": [
+      "Actuación itinerante en Los Cabos",
+      "Immersive theatre performance in Los Cabos",
+      "ロス・カボスでの回遊型演劇公演"
+    ],
+    "desc": [
+      "Participación en una representación teatral sobre el Holocausto, realizada en el Museo Marino.",
+      "Participation in a theatrical performance about the Holocaust at the Marine Museum.",
+      "海洋博物館にて、ホロコーストを題材とした演劇公演に出演。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Enero",
+      "January",
+      "1月"
+    ],
+    "k": "novel",
+    "c": "reading",
+    "s": "minor",
+    "title": [
+      "NEEDY STREAMER OVERLOAD",
+      "NEEDY STREAMER OVERLOAD",
+      "NEEDY GIRL OVERDOSE"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Enero – febrero",
+      "January – February",
+      "1月〜2月"
+    ],
+    "k": "series",
+    "c": "horror",
+    "s": "minor",
+    "title": [
+      "Little Nightmares II",
+      "Little Nightmares II",
+      "リトルナイトメア2"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Febrero – octubre",
+      "February – October",
+      "2月〜10月"
+    ],
+    "k": "series",
+    "c": "magic",
+    "s": "minor wide",
+    "title": [
+      "Hogwarts Legacy",
+      "Hogwarts Legacy",
+      "ホグワーツ・レガシー"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "26 de febrero",
+      "February 26",
+      "2月26日"
+    ],
+    "k": "discord",
+    "c": "discord",
+    "s": "",
+    "title": [
+      "Pérdida temporal de la cuenta original",
+      "Temporary loss of access to the original account",
+      "元のアカウントへのアクセスを一時的に喪失"
+    ],
+    "desc": [
+      "Un incidente de seguridad interrumpe el acceso a la cuenta y al primer servidor.",
+      "A security incident disrupts access to the account and the first server.",
+      "セキュリティ上のトラブルにより、アカウントと最初のサーバーへのアクセスが失われる。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "29 de marzo",
+      "March 29",
+      "3月29日"
+    ],
+    "k": "discord",
+    "c": "discord",
+    "s": "",
+    "title": [
+      "Inauguración del segundo servidor",
+      "Second Discord server launch",
+      "2つ目のDiscordサーバー開設"
+    ],
+    "desc": [
+      "Tras recuperar la cuenta original y comprobar que el primer servidor no era recuperable, se formaliza su cierre y la inauguración de su sucesor, que continúa activo.",
+      "After recovering the original account and finding that the first server could not be restored, it was formally closed and its successor officially launched. The second server remains active.",
+      "元のアカウントを取り戻したものの、最初のサーバーは復旧できなかったため、正式に閉鎖し、現在も続く新たなサーバーを開設。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Abril",
+      "April",
+      "4月"
+    ],
+    "k": "novel",
+    "c": "reading",
+    "s": "minor",
+    "title": [
+      "Find Love or Die Trying",
+      "Find Love or Die Trying",
+      "死ぬ気で愛をつかみとれ"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Abril",
+      "April",
+      "4月"
+    ],
+    "k": "series",
+    "c": "blue",
+    "s": "minor",
+    "title": [
+      "Star Wars Jedi: Fallen Order",
+      "Star Wars Jedi: Fallen Order",
+      "STAR WARS ジェダイ：フォールン・オーダー"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Mayo",
+      "May",
+      "5月"
+    ],
+    "k": "series",
+    "c": "blue",
+    "s": "minor sub",
+    "title": [
+      "Star Wars Jedi: Survivor",
+      "Star Wars Jedi: Survivor",
+      "STAR WARS ジェダイ：サバイバー"
+    ],
+    "desc": [
+      "Continuación pendiente de concluir.",
+      "Sequel playthrough not yet completed.",
+      "続編の配信シリーズは未完。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "c": "reading",
+    "desc": [
+      "15 de julio · Concluye Doki Doki Reading Club",
+      "July 15 · Doki Doki Reading Club concludes",
+      "7月15日・Doki Doki Reading Clubの活動終了"
+    ],
+    "s": "continuity"
+  },
+  {
+    "y": "2023",
+    "d": [
+      "Octubre – noviembre",
+      "October – November",
+      "10月〜11月"
+    ],
+    "k": "novel",
+    "c": "reading",
+    "s": "minor",
+    "title": [
+      "Doki Doki Literature Club!",
+      "Doki Doki Literature Club!",
+      "ドキドキ文芸部！"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "d": [
+      "29 de octubre",
+      "October 29",
+      "10月29日"
+    ],
+    "k": "f1",
+    "c": "f1",
+    "s": "",
+    "title": [
+      "Gran Premio de la Ciudad de México 2023",
+      "2023 Mexico City Grand Prix",
+      "2023年 F1メキシコシティGP"
+    ],
+    "desc": [
+      "Cobertura y comentario en directo de una carrera de Fórmula 1.",
+      "Live coverage and commentary of a Formula 1 race.",
+      "F1グランプリのライブ実況・解説を実施。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2023",
+    "c": "youtube",
+    "desc": [
+      "La comunidad también crece. Durante este año concluye Doki Doki Reading Club y se celebra la llegada a los 500 suscriptores en YouTube.",
+      "The community also grows. Doki Doki Reading Club concludes this year, while the YouTube channel celebrates reaching 500 subscribers.",
+      "コミュニティも成長を続ける。Doki Doki Reading Clubが活動を終え、YouTubeではチャンネル登録者500人を達成。"
+    ],
+    "s": "note"
+  },
+  {
+    "y": "2024",
+    "d": [
+      "Enero – febrero",
+      "January – February",
+      "1月〜2月"
+    ],
+    "k": "series",
+    "c": "teal",
+    "s": "minor wide",
+    "title": "Palworld · Viajes Puchamon",
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "d": [
+      "Febrero",
+      "February",
+      "2月"
+    ],
+    "k": "youtube",
+    "c": "youtube",
+    "s": "",
+    "title": [
+      "Programa para Partners de YouTube",
+      "YouTube Partner Program",
+      "YouTube パートナー プログラム"
+    ],
+    "desc": [
+      "Activación de las primeras herramientas de monetización y apoyo al canal.",
+      "Activation of the channel’s first monetization and supporter features.",
+      "チャンネルの収益化機能や応援機能の利用を開始。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "d": [
+      "Febrero – marzo",
+      "February – March",
+      "2月〜3月"
+    ],
+    "k": "novel",
+    "c": "reading",
+    "s": "minor",
+    "title": [
+      "Doki Doki Literature Club Plus!",
+      "Doki Doki Literature Club Plus!",
+      "ドキドキ文芸部プラス！"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "d": [
+      "Febrero",
+      "February",
+      "2月"
+    ],
+    "k": "concert",
+    "c": "music",
+    "s": "major",
+    "title": "Sueño Liminal",
+    "desc": [
+      "Concierto conmemorativo del segundo aniversario VTuber, realizado en un estudio de grabación dedicado.",
+      "Second VTuber anniversary concert, performed in a dedicated recording studio.",
+      "VTuber活動2周年を記念し、専用のレコーディングスタジオでコンサートを開催。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "d": [
+      "Mayo",
+      "May",
+      "5月"
+    ],
+    "k": "podcast",
+    "c": "teal",
+    "s": "minor",
+    "title": "Podcast de Bajo Presupuesto",
+    "desc": [
+      "En colaboración con VAFMO y Lanti Keeki.",
+      "In collaboration with VAFMO and Lanti Keeki.",
+      "VAFMO、Lanti Keekiとの共同企画。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "d": [
+      "18 de julio",
+      "July 18",
+      "7月18日"
+    ],
+    "k": "twitch",
+    "c": "twitch",
+    "s": "",
+    "title": [
+      "Invitación al Programa de Afiliados",
+      "Invitation to the Twitch Affiliate Program",
+      "Twitchアフィリエイトプログラムへの招待"
+    ],
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "d": [
+      "14 de noviembre",
+      "November 14",
+      "11月14日"
+    ],
+    "k": "youtube",
+    "c": "youtube",
+    "s": "major",
+    "title": [
+      "suscriptores en YouTube",
+      "YouTube subscribers",
+      "YouTubeチャンネル登録者"
+    ],
+    "desc": null,
+    "stat": [
+      "1,000",
+      "1,000",
+      "1,000人"
+    ]
+  },
+  {
+    "y": "2024",
+    "d": [
+      "26 de diciembre",
+      "December 26",
+      "12月26日"
+    ],
+    "k": "music",
+    "c": "music",
+    "s": "minor sub",
+    "title": "Let's be ONE!",
+    "desc": [
+      "Publicación número 1,000 y cover conmemorativo de los mil suscriptores.",
+      "The channel’s 1,000th upload and a cover celebrating 1,000 subscribers.",
+      "チャンネルの1,000本目の投稿として、登録者1,000人を記念したカバー曲を公開。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "c": "f1",
+    "desc": [
+      "Fórmula 1 · Coberturas y comentarios en directo durante la temporada, incluido el Gran Premio de la Ciudad de México 2024 (27 de octubre).",
+      "Formula 1 · Live coverage and commentary throughout the season, including the 2024 Mexico City Grand Prix (October 27).",
+      "F1・シーズンを通じて複数のグランプリをライブ実況・解説。10月27日には2024年メキシコシティGPを配信。"
+    ],
+    "s": "note"
+  },
+  {
+    "y": "2025",
+    "d": [
+      "Abril",
+      "April",
+      "4月"
+    ],
+    "k": "novel",
+    "c": "reading",
+    "s": "minor wide",
+    "title": "Find Love or Die Trying: Til Death Do Us Part",
+    "desc": [
+      "Regreso a la historia iniciada en 2023.",
+      "A return to the story that began in 2023.",
+      "2023年に配信した作品の続編。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2025",
+    "d": [
+      "27 de julio",
+      "July 27",
+      "7月27日"
+    ],
+    "k": "premiere",
+    "c": "film",
+    "s": "major feature",
+    "title": [
+      "El Limbo · Estreno en el canal",
+      "El Limbo · Channel premiere",
+      "El Limbo・チャンネル初公開"
+    ],
+    "desc": [
+      "Tras su producción entre 2022 y 2023, el cortometraje finalmente llega al canal durante el especial La verdadera velada del año.",
+      "Following production in 2022–2023, the short film finally premieres on the channel during the special La verdadera velada del año.",
+      "2022年から2023年にかけて制作した短編映画を、特別配信「La verdadera velada del año」でついに公開。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2025",
+    "d": [
+      "27 de julio",
+      "July 27",
+      "7月27日"
+    ],
+    "k": "identity",
+    "c": "identity",
+    "s": "sub",
+    "title": [
+      "Rediseño mayor de los avatares",
+      "Major avatar redesign",
+      "アバターの大幅リニューアル"
+    ],
+    "desc": [
+      "El especial también presenta una renovación de los avatares, con corrección de tonos de piel, nuevos detalles y elementos adicionales.",
+      "The special also introduces redesigned avatars with adjusted skin tones, refined details and additional assets.",
+      "同じ特別配信で、肌の色味の調整や細部の改善、新たなパーツの追加を行ったアバターも披露。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2025",
+    "d": [
+      "Agosto – septiembre",
+      "August – September",
+      "8月〜9月"
+    ],
+    "k": "roleplay",
+    "c": "magic",
+    "s": "wide",
+    "title": "HogwartsCraft 4",
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2025",
+    "d": [
+      "24–26 de octubre",
+      "October 24–26",
+      "10月24〜26日"
+    ],
+    "k": "volunteer",
+    "c": "f1",
+    "s": "major",
+    "title": [
+      "Gran Premio de la Ciudad de México 2025",
+      "2025 Mexico City Grand Prix",
+      "2025年 F1メキシコシティGP"
+    ],
+    "desc": [
+      "Participación presencial como voluntario en el Gran Premio de la Ciudad de México.",
+      "On-site volunteer at the Mexico City Grand Prix.",
+      "メキシコシティGPの現地ボランティアとして参加。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2025",
+    "c": "magic",
+    "desc": [
+      "HogwartsCraft 4 · Una historia que continúa",
+      "HogwartsCraft 4 · The story continues",
+      "HogwartsCraft 4・物語は続く"
+    ],
+    "s": "continuity"
+  },
+  {
+    "y": "2025",
+    "d": [
+      "Noviembre de 2025 – enero de 2026",
+      "November 2025 – January 2026",
+      "2025年11月〜2026年1月"
+    ],
+    "k": "roleplay",
+    "c": "magic",
+    "s": "wide",
+    "title": "LumosCraft",
+    "desc": [
+      "Continuación de la historia iniciada en HogwartsCraft.",
+      "Continuation of the story that began in HogwartsCraft.",
+      "HogwartsCraftで始まった物語の続編。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2025",
+    "c": "f1",
+    "desc": [
+      "Fórmula 1 · Continúan las coberturas y comentarios de carreras durante la temporada.",
+      "Formula 1 · Live race coverage and commentary continues throughout the season.",
+      "F1・シーズンを通じたレースのライブ実況・解説を継続。"
+    ],
+    "s": "note"
+  },
+  {
+    "y": "2026",
+    "d": [
+      "Febrero",
+      "February",
+      "2月"
+    ],
+    "k": "music",
+    "c": "pokemon",
+    "s": "",
+    "title": [
+      "Pokémon 30 · Tema de Pokémon",
+      "Pokémon 30 · Pokémon Theme",
+      "ポケモン30周年・Pokémon Theme"
+    ],
+    "desc": [
+      "Inicio del proyecto musical dedicado a interpretar todos los openings del anime de Pokémon.",
+      "Launch of a musical project to cover all the Pokémon anime opening themes.",
+      "アニメ『ポケットモンスター』の歴代オープニングテーマをすべてカバーする音楽プロジェクトが始まる。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2026",
+    "d": [
+      "Febrero – abril",
+      "February – April",
+      "2月〜4月"
+    ],
+    "k": "series",
+    "c": "teal",
+    "s": "minor",
+    "title": "Cobblepals",
+    "desc": null,
+    "stat": null
+  },
+  {
+    "y": "2026",
+    "d": [
+      "Octubre de 2026 – presente",
+      "October 2026 – present",
+      "2026年10月〜現在"
+    ],
+    "k": "project",
+    "c": "blue",
+    "s": "major feature",
+    "title": "Project Relight",
+    "desc": [
+      "Una nueva etapa de producción artística, recuperación del repertorio musical y reactivación del canal.",
+      "A new chapter of creative production, musical repertoire restoration and channel revitalization.",
+      "創作活動の再始動、楽曲アーカイブの整備、チャンネルの活性化を目指す新たなプロジェクト。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2026",
+    "d": [
+      "Noviembre",
+      "November",
+      "11月"
+    ],
+    "k": "ecosystem",
+    "c": "blue",
+    "s": "minor sub",
+    "title": "KGBlaze",
+    "desc": [
+      "Un sitio que reúne música, transmisiones, comunidad y trayectoria artística.",
+      "A website bringing together music, livestreams, community and artistic history.",
+      "音楽、配信、コミュニティ、活動の歩みをひとつにまとめたウェブサイト。"
+    ],
+    "stat": null
+  }
+];
