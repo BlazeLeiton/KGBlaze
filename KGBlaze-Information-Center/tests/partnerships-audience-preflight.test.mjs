@@ -4,10 +4,10 @@ import {readYouTubeAudienceReport,readTwitchAudienceSnapshot,refreshYouTubeAnaly
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status});
 test('YouTube uses authorized owner reports without changing source values',async()=>{
  const r=await readYouTubeAudienceReport({accessToken:'fixture',startDate:'2026-01-01',endDate:'2026-01-31',report:'totals',fetchImpl:async(url,opt)=>{
-  const u=new URL(url);assert.equal(u.host,'youtubeanalytics.googleapis.com');assert.equal(u.searchParams.get('ids'),'channel==UCRd_uwPjrsf6Z3CRXwNehEQ');assert.equal(opt.headers.Authorization,'Bearer fixture');
-  return response({columnHeaders:u.searchParams.get('metrics').split(',').map(name=>({name})),rows:[[30124,95646,260,72,3]]});
+  const u=new URL(url);assert.equal(u.host,'youtubeanalytics.googleapis.com');assert.equal(u.searchParams.get('ids'),'channel==UCRd_uwPjrsf6Z3CRXwNehEQ');assert.equal(opt.headers.Authorization,'Bearer fixture');assert.equal(u.searchParams.get('metrics'),'views,estimatedMinutesWatched,averageViewDuration');
+  return response({columnHeaders:u.searchParams.get('metrics').split(',').map(name=>({name})),rows:[[30124,95646,260]]});
  }});
- assert.equal(r.ok,true);assert.deepEqual(r.rows,[[30124,95646,260,72,3]]);assert.equal(JSON.stringify(r).includes('fixture'),false);
+ assert.equal(r.ok,true);assert.deepEqual(r.rows,[[30124,95646,260]]);assert.equal(JSON.stringify(r).includes('fixture'),false);
 });
 test('YouTube empty rows remain empty; invalid data or scope errors fail closed',async()=>{
  const params={accessToken:'fixture',startDate:'2026-01-01',endDate:'2026-01-31',report:'demographics'};

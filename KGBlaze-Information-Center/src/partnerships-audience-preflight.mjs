@@ -5,7 +5,7 @@ const fail=reason=>({ok:false,reason});
 const present=x=>typeof x==='string'&&x.length>0;
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const reports=Object.freeze({
- totals:{metrics:'views,estimatedMinutesWatched,averageViewDuration,subscribersGained,subscribersLost'},
+ totals:{metrics:'views,estimatedMinutesWatched,averageViewDuration'},
  country:{metrics:'views,estimatedMinutesWatched',dimensions:'country'},
  demographics:{metrics:'viewerPercentage',dimensions:'ageGroup,gender'}
 });

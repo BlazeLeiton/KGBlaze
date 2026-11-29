@@ -9,3 +9,5 @@ https://developers.google.com/identity/protocols/oauth2/
 https://dev.twitch.tv/docs/api/reference/channels#get-channel-followers
 https://dev.twitch.tv/docs/api/reference/streams
 https://dev.twitch.tv/docs/api/reference/analytics
+
+Owner-confirmed scope correction: exclude subscribersGained and subscribersLost from Analytics queries and Media Kit. Current total subscribers remains a separate Data API v3 channel statistic. First real Playground report returned HTTP 200 for requested 2025-11-28 through 2026-11-27: 30039 views, 95489 estimatedMinutesWatched, 261 seconds averageViewDuration. Not yet a persistent Cloudflare authorization. Playground custom client fields are not visible as populated; verify own-client authorization before relying on refresh token. No secrets saved in repository.
