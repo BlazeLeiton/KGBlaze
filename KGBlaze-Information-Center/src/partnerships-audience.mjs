@@ -1,6 +1,7 @@
 // Private first-party aggregate audience collection. Never serialize credentials or publicize reports.
 import {refreshYouTubeAnalyticsAccess,readYouTubeAudienceReport} from './partnerships-audience-preflight.mjs';
 import {readStoredTwitchAudienceSnapshot} from './recognition-twitch-connection.mjs';
+import {readAPISHGrowth,deleteAPISHGrowth} from './partnerships-apish.mjs';
 const OWNER='UCRd_uwPjrsf6Z3CRXwNehEQ';
 const DAY=86400000, HOUR=3600000, RETENTION=30*DAY;
 const PROVIDERS=['youtube','twitch'];
@@ -99,10 +100,10 @@ export async function readPartnershipsAudience(env,{now=new Date()}={}){
    const fresh=Number.isFinite(row?.observed_ms)&&row.observed_ms>now.getTime()-RETENTION;
    providers[p]={enabled:enabled(env,p),status:row?.reason||'never_collected',lastAttemptAt:row?.attempted_ms?new Date(row.attempted_ms).toISOString():null,observedAt:fresh?new Date(row.observed_ms).toISOString():null,snapshot:fresh&&row.payload_json?JSON.parse(row.payload_json):null};
   }
-  return {ok:true,private:true,providers};
+  return {ok:true,private:true,providers,...(env.PARTNERSHIPS_APISH_ENABLED==='true'?{supplementary:{twitchGrowth:await readAPISHGrowth(env,{now})}}:{})};
  }catch{return fail('private_storage_unavailable_or_not_initialized');}
 }
 export async function deletePartnershipsAudience(env){
  if(!env.DB)return fail('not_configured');
- try{await ensure(env);await env.DB.prepare("DELETE FROM partnerships_audience_latest").run();return {ok:true,deleted:true};}catch{return fail('private_storage_unavailable');}
+ try{await ensure(env);await env.DB.prepare("DELETE FROM partnerships_audience_latest").run();await deleteAPISHGrowth(env);return {ok:true,deleted:true};}catch{return fail('private_storage_unavailable');}
 }

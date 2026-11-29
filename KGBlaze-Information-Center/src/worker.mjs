@@ -5,6 +5,7 @@ import {runManualYouTubePreflight} from '../experiments/youtube-matching/preflig
 import {readYouTubeKnownVideos} from '../experiments/youtube-matching/read-only-source.mjs';
 import {runScheduledYouTubeSync} from './youtube-sync.mjs';
 import {syncPartnershipsAudience,readPartnershipsAudience,deletePartnershipsAudience} from './partnerships-audience.mjs';
+import {syncAPISHGrowth} from './partnerships-apish.mjs';
 import {syncTwitchHistory,readTwitchHistory,deleteTwitchHistory} from './twitch-history.mjs';
 import {handleTwitchLifecycleWebhook,manageTwitchLifecycle,TWITCH_LIFECYCLE_CALLBACK} from './twitch-lifecycle.mjs';
 import {musicRadarView,syncMusicRadar} from './music-publication-radar.mjs';
@@ -223,8 +224,9 @@ async function handler(req,env){
   if(method==='GET'){const result=await readPartnershipsAudience(env);return json(result,result.ok?200:503,headers);}
   if(method==='POST'){
    const action=url.searchParams.get('action');
-   if(action!=='refresh'&&action!=='delete')return json({ok:false,error:'INVALID_ACTION'},400,headers);
+   if(action!=='refresh'&&action!=='delete'&&action!=='apish-refresh')return json({ok:false,error:'INVALID_ACTION'},400,headers);
    if(req.headers.get('X-Relight-Preview-Only')!=='partnerships-'+action)return json({ok:false,error:'EXPLICIT_CONFIRMATION_REQUIRED'},400,headers);
+   if(action==='apish-refresh'){const status=await syncAPISHGrowth(env);const ok=['ok','already_attempted'].includes(status);return json({ok,status},ok?200:503,headers);}
    const result=action==='refresh'?await syncPartnershipsAudience(env,{manual:true}):await deletePartnershipsAudience(env);
    return json(result,result.ok?200:503,headers);
   }
@@ -603,6 +605,11 @@ export default {
    // Social preview and private recognition run independently; either can
    // fail without preventing the other. No Twitch polling every 5 minutes.
    await Promise.all([
+    (async()=>{
+     if(env.PARTNERSHIPS_APISH_ENABLED!=='true')return;
+     try{const status=await syncAPISHGrowth(env);if(!['ok','already_attempted'].includes(status))console.warn('Daily Twitch growth:',status);}
+     catch{console.warn('Daily Twitch growth unavailable');}
+    })(),
     (async()=>{
      if(env.RECOGNITION_TWITCH_RECOGNITION_ENABLED!=='true')return;
      try{

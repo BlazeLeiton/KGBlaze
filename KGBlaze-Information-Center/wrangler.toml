@@ -23,6 +23,8 @@ binding = "BROWSER"
 # Private audience snapshots; no public projection. Existing owner authorization only.
 PARTNERSHIPS_YOUTUBE_ENABLED = "true"
 PARTNERSHIPS_TWITCH_ENABLED = "true"
+# Supplemental owner-channel growth; one attempt per UTC day, daily 09:00 UTC.
+PARTNERSHIPS_APISH_ENABLED = "true"
 # Private rolling 90-day public broadcast aggregates; no viewer identities or public projection.
 TWITCH_HISTORY_ENABLED = "true"
 # Lifecycle EventSub is owner-authorized; fail closed until the independent secret exists.

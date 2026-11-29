@@ -47,3 +47,27 @@ test('private API requires admin bearer, rejects public aliases and cross-origin
  const res=await worker.fetch(new Request(base+path,{headers:auth}),env,{});assert.equal(res.status,200);assert.equal(res.headers.get('Cache-Control'),'no-store');
  const d=await res.json();assert.equal(d.private,true);assert.equal(d.providers.youtube.snapshot,null);
 });
+
+test('API.SH one daily attempt, owner validation, redirect rejection and deletion preserve budget',async()=>{
+ const {syncAPISHGrowth,readAPISHGrowth,deleteAPISHGrowth,fetchAPISHGrowth}=await import('../src/partnerships-apish.mjs');
+ const env={...envBase,DB:db(),PARTNERSHIPS_APISH_ENABLED:'true',APISH_API_KEY:'fixture-apish',TWITCH_RECOGNITION_BROADCASTER_ID:'70386764'};
+ const t=new Date('2026-11-29T09:00:00Z'),next=new Date(+t+86400000);
+ let calls=0;
+ const payload={platform:'twitch',id:'70386764',username:'blazeleiton',stats_hidden:false,followers:282,gains:{updated_at:'2026-11-28T06:39:36Z',followers:{'30d':3,'90d':11,'365d':44,'7d':-1}},history:[{date:'2026-11-29',followers:282},{date:'2026-10-31',followers:279}],fetched_at:t.toISOString(),raw:{private:'never-store'}};
+ const fake=async(url,opt)=>{calls++;const u=new URL(url);assert.equal(u.origin,'https://api.api.sh');assert.equal(u.pathname,'/socialblade/v1/twitch/user');assert.equal(u.searchParams.get('username'),'blazeleiton');assert.equal(u.searchParams.get('raw'),'0');assert.equal(opt.redirect,'manual');assert.equal(opt.headers['x-api-key'],'fixture-apish');return response(payload)};
+ assert.equal(await syncAPISHGrowth(env,{now:t,fetchImpl:fake}),'ok');
+ assert.equal(await syncAPISHGrowth(env,{now:new Date(+t+300000),fetchImpl:fake}),'already_attempted');assert.equal(calls,1);
+ const s=await readAPISHGrowth(env,{now:t});assert.equal(s.snapshot.gains['365d'],44);assert.equal(s.snapshot.gains['7d'],-1);assert.equal(s.snapshot.history[0].followers,279);assert.ok(!JSON.stringify(s).includes('never-store'));assert.ok(!JSON.stringify(s).includes('fixture-apish'));
+ await deleteAPISHGrowth(env);assert.equal((await readAPISHGrowth(env,{now:t})).snapshot,null);assert.equal(await syncAPISHGrowth(env,{now:t,fetchImpl:fake}),'already_attempted');assert.equal(calls,1);
+ assert.equal(await syncAPISHGrowth(env,{now:next,fetchImpl:fake}),'ok');assert.equal(calls,2);
+ assert.equal((await fetchAPISHGrowth(env,{now:t,fetchImpl:async()=>response({...payload,id:'1'})})).ok,false);
+ assert.equal((await fetchAPISHGrowth(env,{now:t,fetchImpl:async()=>new Response(null,{status:302,headers:{Location:'https://example.invalid'}})})).reason,'http_302');
+ const third=new Date(+next+86400000);let failures=0;const failed=async()=>{failures++;throw Error('fixture secret');};
+ assert.equal(await syncAPISHGrowth(env,{now:third,fetchImpl:failed}),'request_failed');assert.equal(await syncAPISHGrowth(env,{now:third,fetchImpl:failed}),'already_attempted');assert.equal(failures,1);
+});
+test('API.SH manual action requires explicit confirmation and does not run without enablement',async()=>{
+ const env={...envBase,DB:db(),ADMIN_TOKEN:'fixture-admin'},url='https://kgblaze.dpdns.org/departures/api/admin/partnerships/audience?action=apish-refresh',headers={Authorization:'Bearer fixture-admin'};
+ assert.equal((await worker.fetch(new Request(url,{method:'POST',headers}),env,{})).status,400);
+ const r=await worker.fetch(new Request(url,{method:'POST',headers:{...headers,'X-Relight-Preview-Only':'partnerships-apish-refresh'}}),env,{});
+ assert.equal(r.status,503);assert.equal((await r.json()).status,'disabled');
+});
