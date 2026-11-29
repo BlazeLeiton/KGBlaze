@@ -1,0 +1,132 @@
+{
+  "skywalker-saga": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/920210/logo.png",
+    "size": [
+      640,
+      360
+    ],
+    "mode": "RGBA",
+    "transparent_pixels": 131043,
+    "transparent_pct": 56.88,
+    "sha256": "39bc9e571f39466bd1a30ecb57fa2aafd6de9a8e1e490c40ec209beedd51796b",
+    "path": "docs/timeline-media-recovery/logos/skywalker-saga.png"
+  },
+  "jedi-fallen-order": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1172380/logo.png",
+    "size": [
+      556,
+      360
+    ],
+    "mode": "LA",
+    "transparent_pixels": 171208,
+    "transparent_pct": 85.54,
+    "sha256": "2c5064e2a1e816ac683138b747ec2541a1b5a8adf1a0e3f3faf63cbdec901392",
+    "path": "docs/timeline-media-recovery/logos/jedi-fallen-order.png"
+  },
+  "tower-of-fantasy": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2064650/6f1f8668533bbed94943bc280d38cae91b7f7800/logo.png",
+    "size": [
+      640,
+      360
+    ],
+    "mode": "LA",
+    "transparent_pixels": 210050,
+    "transparent_pct": 91.17,
+    "sha256": "2400b32865a154e4be39112b47267d150721efb7725041a6fef99608bb63517a",
+    "path": "docs/timeline-media-recovery/logos/tower-of-fantasy.png"
+  },
+  "hogwarts-legacy": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/990080/e2ce25b57c0c7c6526dc0ad4f4a6715dc0db59ce/logo.png",
+    "size": [
+      640,
+      360
+    ],
+    "mode": "RGBA",
+    "transparent_pixels": 178604,
+    "transparent_pct": 77.52,
+    "sha256": "c6a52943f61d0bda4368809f0a63a6dff004ab75871f06ed52e046d29d7d7745",
+    "path": "docs/timeline-media-recovery/logos/hogwarts-legacy.png"
+  },
+  "little-nightmares-original": {
+    "attempts": [],
+    "source": "https://cdn.cloudflare.steamstatic.com/steam/apps/424840/logo.png",
+    "size": [
+      424,
+      360
+    ],
+    "mode": "LA",
+    "transparent_pixels": 98321,
+    "transparent_pct": 64.41,
+    "sha256": "18370c05f688b005dd2e8bd7c17c1fa1582919c67aef585cce575b090272c074",
+    "path": "docs/timeline-media-recovery/logos/little-nightmares-original.png"
+  },
+  "little-nightmares-ii": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/860510/logo.png",
+    "size": [
+      640,
+      360
+    ],
+    "mode": "LA",
+    "transparent_pixels": 174024,
+    "transparent_pct": 75.53,
+    "sha256": "3833304234e3448d19ae90480da5ff6f8b77a68a8bed95a254b87c7778d9b5f5",
+    "path": "docs/timeline-media-recovery/logos/little-nightmares-ii.png"
+  },
+  "needy-streamer-overload": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1451940/logo.png",
+    "size": [
+      640,
+      360
+    ],
+    "mode": "RGBA",
+    "transparent_pixels": 163037,
+    "transparent_pct": 70.76,
+    "sha256": "0959fee2b16cc01ad4fc7e53083fb09738834b80e4346daca2922408428ca36f",
+    "path": "docs/timeline-media-recovery/logos/needy-streamer-overload.png"
+  },
+  "ddlc": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/698780/logo.png",
+    "size": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "transparent_pixels": 26216,
+    "transparent_pct": 20.23,
+    "sha256": "788d7bdd0c6eb85b6fb130f111d24a94e64e245a00318c605fad1c3d60859224",
+    "path": "docs/timeline-media-recovery/logos/ddlc.png"
+  },
+  "ddlc-plus": {
+    "attempts": [],
+    "source": "https://serenityforge.com/media/pages/games/doki-doki-literature-club-plus/press-kit/ed3f0c34be-1623434941/game-logo.png",
+    "size": [
+      1280,
+      720
+    ],
+    "mode": "RGBA",
+    "transparent_pixels": 560880,
+    "transparent_pct": 60.86,
+    "sha256": "904a4ba99a8b0053c63ec090f29bd416a31cec4349ea6cb12a874e41ad7f98c8",
+    "path": "docs/timeline-media-recovery/logos/ddlc-plus.png"
+  },
+  "palworld": {
+    "attempts": [],
+    "source": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1623730/logo.png",
+    "size": [
+      640,
+      360
+    ],
+    "mode": "RGBA",
+    "transparent_pixels": 164428,
+    "transparent_pct": 71.37,
+    "sha256": "1d264bbfccebe8ceeae3da2297c63172379ded0de26f2986fcb1cc08003decae",
+    "path": "docs/timeline-media-recovery/logos/palworld.png"
+  }
+}
