@@ -11,6 +11,7 @@ import {routePortalRequest} from './portal-route.mjs';
 import {privacyNotice} from './privacy-notice.mjs';
 import {termsOfService} from './terms-of-service.mjs';
 import {TIMELINE_PATH,timelinePage,timelineLocale} from './timeline-page.mjs';
+import {TIMELINE_ASSET_PATHS} from './timeline-media.mjs';
 import {TWITCH_OWNER_CALLBACK_PATH} from './recognition-twitch-oauth.mjs';
 import {RECOGNITION_PUBLIC_PATH,readPublicTwitchRecognition,
  readPrivateTwitchRecognitionStatus,syncDailyTwitchRecognition,
@@ -408,6 +409,10 @@ export default {
    }
    if(routed.isPortal&&dashboardPath==='/privacy/')return privacyNotice(req);
    if(routed.isPortal&&dashboardPath==='/terms-of-service/')return termsOfService(req);
+   if(routed.isPortal&&TIMELINE_ASSET_PATHS.has(dashboardPath)){
+    if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
+    return env.ASSETS.fetch(routed.request);
+   }
    if(routed.isPortal&&dashboardPath===TIMELINE_PATH){
     if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
     if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');

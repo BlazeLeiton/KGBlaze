@@ -162,3 +162,20 @@ test('Contextual actions match linked titles and translate in all locales',()=>{
  assert.ok(html.includes(['El limbo · Avant-première','Limbo · Preview screening','Limbo・先行上映'][i]));
  }
  });
+
+test('Editorial archive uses only local verified images; preserves links, notes and all locales',()=>{
+ for(const l of locales){
+ const html=timelinePage(home,l);
+ const urls=[...html.matchAll(/src="(\/about\/timeline\/assets\/[^"]+)"/g)].map(m=>m[1]);
+ assert.equal(urls.length,19);
+ for(const url of urls){assert.ok(readFileSync(new URL('../public'+url,import.meta.url)).length>100);assert.equal(routePortalRequest(new Request(origin+url)).isPortal,true)}
+ assert.match(html,/src="\/about\/timeline\/assets\/el-limbo.png"/);
+ assert.match(html,/src="\/about\/timeline\/assets\/ddlc.png"/);
+ assert.match(html,/data-icon="flag"/);
+ assert.match(html,/data-icon="plane-takeoff"/);
+ assert.match(html,/data-icon="drama"/);
+ assert.equal((html.match(/<a class="journey-action"/g)||[]).length,24);
+ }
+ assert.equal(routePortalRequest(new Request(origin+'/about/timeline/assets/unknown.png')).response.status,404);
+ assert.equal(routePortalRequest(new Request(origin+'/about/timeline/assets/el-limbo.png',{method:'POST'})).response.status,405);
+});
