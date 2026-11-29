@@ -1,9 +1,10 @@
 // Only approved and verified real film frames. Add a file before registering it.
 export const LIMBO_STILLS=[
- {src:'/about/timeline/assets/el-limbo.png',label:['Fotograma de El limbo','Still from Limbo','Limboの場面写真']},
- // Reserved additions: /partnerships/assets/el-limbo/still-02.webp and still-03.webp.
+ {src:'/partnerships/assets/el-limbo/still-02.webp',label:['Escena del parque','Park scene','公園の場面']},
+ {src:'/partnerships/assets/el-limbo/still-03.webp',label:['Escena interior','Interior scene','室内の場面']},
+ // Reserved additions: still-04.webp and still-05.webp; existing square crop remains the project card and Timeline artwork.
 ];
-export const LIMBO_ASSET_PATHS=new Set(LIMBO_STILLS.filter(x=>/^\/partnerships\/assets\/el-limbo\/still-(02|03|04)\.webp$/.test(x.src)).map(x=>x.src));
+export const LIMBO_ASSET_PATHS=new Set(LIMBO_STILLS.filter(x=>/^\/partnerships\/assets\/el-limbo\/still-(02|03|04|05)\.webp$/.test(x.src)).map(x=>x.src));
 export const LIMBO_FACTS=[
  [['Dirección','Director','監督'],'Yosua Pintos'],
  [['Institución','Institution','制作教育機関'],'Viviendo Cine'],

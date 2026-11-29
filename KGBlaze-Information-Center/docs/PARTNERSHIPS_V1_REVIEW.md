@@ -37,3 +37,7 @@ Both original uploaded stills are located and visually verified in the owner's l
 
 ## CP05 — Direct URL review release
 Owner requested continuation of deployment. Enable the direct Partnerships and portfolio routes for browser review, retaining noindex/nofollow, no-store, no Home announcement or navigation promotion, and all contact intake and audience/third-party publication flags disabled. This is accessible to anyone with the link; it is not an authenticated private preview. Existing approved public Timeline image only; additional recovered originals not exportable in this session. Canonical trailing-slash redirects and explicit route tests. No new data or artwork. Final navigation and public audience approval remain separate.
+
+
+### Original stills integrated
+The reattached Stage 44 source PNGs were successfully materialized with their exact conversation references, converted without cropping to 1440x810 WebP and transferred with matching Git blob SHAs. Gallery includes both full frames, park then interior. The existing square crop stays in Timeline and the project card, avoiding a duplicate in the gallery. Reserve 04 and 05 for up to two new frames. No audience or contact gate changes.
