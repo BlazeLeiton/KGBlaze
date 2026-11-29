@@ -1,8 +1,8 @@
 export const TIMELINE_COPY={
   "crumb": [
-    "KGBlaze · Sobre Blaze · Trayectoria artística",
-    "KGBlaze · About Blaze · Artistic journey",
-    "KGBlaze · Blazeについて · 活動の歩み"
+    "KGBlaze · Sobre Blaze · Trayectoria",
+    "KGBlaze · About Blaze · Timeline",
+    "KGBlaze · Blazeについて · 歩み"
   ],
   "heading": [
     "Trayectoria artística",
