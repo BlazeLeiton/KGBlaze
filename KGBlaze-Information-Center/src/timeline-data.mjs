@@ -19,6 +19,11 @@ export const TIMELINE_COPY={
     "Theatre, storytelling, music, video games and community activities are just some of the many forms of creative expression that have developed side by side and now come together in a single artistic identity.",
     "演劇、朗読、歌、ゲーム、コミュニティ活動は、数ある表現のかたちのほんの一部です。それぞれが並行して発展し、今ではひとりのアーティストとしてのアイデンティティを形づくっています。"
   ],
+  "motorsportNotice": [
+    "Las referencias a eventos de Formula 1 tienen finalidad exclusivamente documental. KGBlaze es un sitio independiente y no está patrocinado, avalado ni asociado comercialmente con las empresas de Formula 1. Las marcas pertenecen a sus respectivos titulares.",
+    "References to Formula 1 events are for documentary purposes only. KGBlaze is an independent website and is not sponsored, endorsed or commercially affiliated with the Formula 1 companies. Trade marks belong to their respective owners.",
+    "Formula 1の大会への言及は記録・紹介を目的としています。KGBlazeは独立したウェブサイトであり、Formula 1関連企業からの後援・公認を受けておらず、商業的提携もありません。商標は各権利者に帰属します。"
+  ],
   "period": [
     "2016 — presente",
     "2016 — present",
@@ -102,14 +107,14 @@ export const TIMELINE_KINDS={
     "Minecraft・ロールプレイ"
   ],
   "volunteer": [
-    "Fórmula 1 · Voluntariado",
-    "Formula 1 · Volunteering",
-    "F1・ボランティア"
+    "Voluntariado deportivo",
+    "Sports volunteering",
+    "スポーツボランティア"
   ],
   "f1": [
-    "Fórmula 1",
-    "Formula 1",
-    "F1"
+    "Comentario deportivo",
+    "Sports commentary",
+    "レース実況"
   ],
   "youtube": "YouTube",
   "twitch": "Twitch",
@@ -706,14 +711,14 @@ export const TIMELINE_EVENTS=[
     "c": "f1",
     "s": "",
     "title": [
-      "Gran Premio de la Ciudad de México 2023",
-      "2023 Mexico City Grand Prix",
-      "2023年 F1メキシコシティGP"
+      "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2023",
+      "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2023",
+      "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2023"
     ],
     "desc": [
-      "Cobertura y comentario en directo de una carrera de Fórmula 1.",
-      "Live coverage and commentary of a Formula 1 race.",
-      "F1グランプリの同時視聴・実況を実施。"
+      "Comentario independiente en directo durante la carrera de Formula 1.",
+      "Independent live commentary during the Formula 1 race.",
+      "Formula 1のレースについて、独立した立場から同時視聴・実況を実施。"
     ],
     "stat": null
   },
@@ -905,9 +910,9 @@ export const TIMELINE_EVENTS=[
     "y": "2024",
     "c": "f1",
     "desc": [
-      "Fórmula 1 · Coberturas y comentarios en directo durante la temporada, incluido el Gran Premio de la Ciudad de México 2024 (27 de octubre).",
-      "Formula 1 · Live coverage and commentary throughout the season, including the 2024 Mexico City Grand Prix (October 27).",
-      "F1・シーズンを通じてグランプリの同時視聴・実況を実施。10月27日には2024年メキシコシティGPを取り上げた。"
+      "Comentarios independientes en directo de carreras de Formula 1 durante la temporada, incluida la del FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2024 (27 de octubre).",
+      "Independent live commentary on Formula 1 races throughout the season, including the FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2024 (October 27).",
+      "Formula 1のレースについてシーズンを通じて独立した立場から同時視聴・実況を実施。10月27日にはFORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2024を取り上げた。"
     ],
     "s": "note"
   },
@@ -998,14 +1003,14 @@ export const TIMELINE_EVENTS=[
     "c": "f1",
     "s": "major",
     "title": [
-      "Gran Premio de la Ciudad de México 2025",
-      "2025 Mexico City Grand Prix",
-      "2025年 F1メキシコシティGP"
+      "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2025",
+      "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2025",
+      "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2025"
     ],
     "desc": [
-      "Participación presencial como voluntario en el Gran Premio de la Ciudad de México.",
-      "On-site volunteer at the Mexico City Grand Prix.",
-      "メキシコシティGPの現地ボランティアとして参加。"
+      "Participación presencial como voluntario en el evento automovilístico.",
+      "On-site volunteering at the motor racing event.",
+      "モータースポーツ大会に現地ボランティアとして参加。"
     ],
     "stat": null
   },
@@ -1041,9 +1046,9 @@ export const TIMELINE_EVENTS=[
     "y": "2025",
     "c": "f1",
     "desc": [
-      "Fórmula 1 · Continúan las coberturas y comentarios de carreras durante la temporada.",
-      "Formula 1 · Live race coverage and commentary continues throughout the season.",
-      "F1・シーズンを通じてレースの同時視聴・実況を継続。"
+      "Continúan los comentarios independientes de carreras de Formula 1 durante la temporada.",
+      "Independent commentary on Formula 1 races continues throughout the season.",
+      "Formula 1のレースについてシーズンを通じて独立した立場から同時視聴・実況を継続。"
     ],
     "s": "note"
   },

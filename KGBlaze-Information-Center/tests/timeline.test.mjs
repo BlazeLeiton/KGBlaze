@@ -51,7 +51,7 @@ test('approved chronology and three complete localizations, preserving hierarchy
  const es=timelinePage(home,'es'),en=timelinePage(home,'en'),ja=timelinePage(home,'ja');
  assert.match(es,/Adachi y Shimamura/);assert.match(en,/Adachi and Shimamura/);assert.match(ja,/安達としまむら/);
  assert.match(es,/24–26 de octubre/);assert.match(en,/October 24–26/);assert.match(ja,/10月24〜26日/);
- assert.match(es,/Gran Premio de la Ciudad de México 2024/);
+ assert.match(es,/FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2024/);
  assert.match(ja,/ポケットモンスター/);assert.match(ja,/Pokémon Revolution Online/);
  assert.match(es,/Muchos destinos,/);assert.match(es,/un solo origen\./);
  assert.doesNotMatch(es,/location\.replace\(u\.href\)/);
@@ -175,7 +175,7 @@ test('Editorial archive uses only local verified images; preserves links, notes 
  assert.match(html,/data-icon="flag"/);
  assert.match(html,/data-icon="plane-takeoff"/);
  assert.match(html,/data-icon="drama"/);
- for(const icon of ["drama","music","book-open","clapperboard","gamepad-2","flag","wand-sparkles","users","plane-takeoff"])assert.ok(html.includes(`data-icon="${icon}"`),icon);
+ for(const icon of ["drama","music","clapperboard","gamepad-2","flag","wand-sparkles","users","plane-takeoff"])assert.ok(html.includes(`data-icon="${icon}"`),icon);
  assert.equal((html.match(/<a class="journey-action"/g)||[]).length,24);
  }
  const imageURL=origin+'/about/timeline/assets/el-limbo.png';
@@ -205,4 +205,10 @@ test('HogwartsCraft and LumosCraft share the approved wand; Cobblepals uses the 
 test('Publisher logos for both Find Love or Die Trying titles, paired 2026 cards and preserved F1 editorial flags',()=>{
  for(const l of locales){const html=timelinePage(home,l);for(const n of ['flodt','flodt-sequel']){assert.ok(html.includes('class="journey-visual novel-logo" aria-hidden="true"><img src="/about/timeline/assets/'+n+'.png"'));const png=readFileSync(new URL('../public/about/timeline/assets/'+n+'.png',import.meta.url));assert.equal(png[25],6);}
  assert.equal((html.match(/<article class="journey-event [^"]*paired-pokemon"/g)||[]).length,2);assert.equal((html.match(/data-icon="flag"/g)||[]).length,2);}
+});
+
+test('Motorsport editorial references use official event titles, generic labels and localized independence notice',()=>{
+ for(const l of locales){const html=timelinePage(home,l);for(const y of [2023,2024,2025])assert.ok(html.includes('FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO '+y));assert.match(html,/class="journey-editorial-notice"/);assert.equal((html.match(/data-icon="flag"/g)||[]).length,2);assert.doesNotMatch(html,/src="[^\"]*\/f1(?:-logo)?\.(?:png|svg)"/i);assert.doesNotMatch(html,/data-icon="book-open"/);}
+ assert.deepEqual(TIMELINE_KINDS.f1,['Comentario deportivo','Sports commentary','レース実況']);
+ assert.deepEqual(TIMELINE_KINDS.volunteer,['Voluntariado deportivo','Sports volunteering','スポーツボランティア']);
 });
