@@ -20,6 +20,10 @@ binding = "BROWSER"
 # Identificador público del canal ya guardado en Cloudflare Dashboard.
 # Mantener en sincronía los deployments de GitHub; NO incluir secretos aquí.
 [vars]
+# Contact remains closed until end-to-end email and Turnstile verification.
+PARTNERSHIPS_CONTACT_ENABLED = "false"
+PARTNERSHIPS_EMAIL_FROM = "partnerships@kgblaze.dpdns.org"
+
 # Private audience snapshots; no public projection. Existing owner authorization only.
 PARTNERSHIPS_YOUTUBE_ENABLED = "true"
 PARTNERSHIPS_TWITCH_ENABLED = "true"
@@ -109,3 +113,10 @@ namespace_id = "1001"
 binding = "DB"
 database_name = "kgblaze-terminal"
 database_id = "d48b2cf2-cb29-48f1-bb50-1d0a4f66ba37"
+
+# Native Email Sending: only the technical KGBlaze sender. Free account
+# permits verified destinations only; owner recipient is a dashboard secret,
+# never committed to this repository. No Email Routing or SMTP token needed.
+[[send_email]]
+name = "PARTNERSHIPS_EMAIL"
+allowed_sender_addresses = ["partnerships@kgblaze.dpdns.org"]
