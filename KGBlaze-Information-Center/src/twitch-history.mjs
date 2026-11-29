@@ -17,7 +17,7 @@ async function helix(env,fetchImpl,token,path,params){
  const res=await fetchImpl(url.toString(),{headers:{'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token},redirect:'error'});
  if(!res.ok)throw Error('provider_http_'+res.status);
  const d=await res.json();
- if(!Array.isArray(d?.data))throw Error('invalid_provider_response');
+ if(path==='schedule'){if(!d?.data||!Array.isArray(d.data.segments))throw Error('invalid_provider_response');}else if(!Array.isArray(d?.data))throw Error('invalid_provider_response');
  return d;
 }
 async function list(env,fetchImpl,token,path,params,normalize){
@@ -39,18 +39,23 @@ async function daily(env,fetchImpl,token,time,day){
  const existing=await env.DB.prepare("SELECT day_ms FROM twitch_history_daily WHERE day_ms=?").bind(day).first();
  if(existing)return;
  const run=async f=>{try{return {ok:true,...await f()}}catch{return {ok:false,reason:'provider_unavailable'}}};
- const [channel,videos,clips]=await Promise.all([
+ const [channel,videos,clips,profile,schedule,teams,emotes,badges]=await Promise.all([
   run(async()=>{const d=await helix(env,fetchImpl,token,'channels',{broadcaster_id:OWNER});const c=d.data[0];if(d.data.length!==1||c.broadcaster_id!==OWNER)throw Error('wrong_owner');return {title:str(c.title),category:str(c.game_name),language:str(c.broadcaster_language,20),tags:Array.isArray(c.tags)?c.tags.filter(x=>typeof x==='string').slice(0,10).map(x=>str(x,40)):[]};}),
   run(()=>list(env,fetchImpl,token,'videos',{user_id:OWNER,type:'archive',period:'all'},video)),
-  run(()=>list(env,fetchImpl,token,'clips',{broadcaster_id:OWNER,started_at:new Date(time-TTL).toISOString(),ended_at:new Date(time).toISOString()},clip))
+  run(()=>list(env,fetchImpl,token,'clips',{broadcaster_id:OWNER,started_at:new Date(time-TTL).toISOString(),ended_at:new Date(time).toISOString()},clip)),
+  run(async()=>{const d=await helix(env,fetchImpl,token,'users',{id:OWNER});const u=d.data[0];if(d.data.length!==1||u.id!==OWNER)throw Error('wrong_owner');return {displayName:str(u.display_name),broadcasterType:str(u.broadcaster_type,20),createdAt:date(u.created_at)?u.created_at:null};}),
+  run(async()=>{const d=await helix(env,fetchImpl,token,'schedule',{broadcaster_id:OWNER,first:25,start_time:new Date(time).toISOString()});if(d.data.broadcaster_id!==OWNER)throw Error('wrong_owner');return {complete:!d.pagination?.cursor,segments:d.data.segments.slice(0,25).filter(v=>id(v.id)&&date(v.start_time)&&date(v.end_time)).map(v=>({id:v.id,start:v.start_time,end:v.end_time,title:str(v.title),category:str(v.category?.name),cancelledUntil:date(v.canceled_until)?v.canceled_until:null}))};}),
+  run(async()=>{const d=await helix(env,fetchImpl,token,'teams/channel',{broadcaster_id:OWNER});return {items:d.data.slice(0,100).filter(v=>v.broadcaster_id===OWNER&&id(v.id)).map(v=>({id:v.id,name:str(v.team_name),displayName:str(v.team_display_name)}))};}),
+  run(async()=>{const d=await helix(env,fetchImpl,token,'chat/emotes',{broadcaster_id:OWNER});return {items:d.data.slice(0,200).filter(v=>id(v.id)).map(v=>({id:v.id,name:str(v.name,80),type:str(v.emote_type,30),tier:str(v.tier,10)}))};}),
+  run(async()=>{const d=await helix(env,fetchImpl,token,'chat/badges',{broadcaster_id:OWNER});return {sets:d.data.slice(0,100).filter(v=>id(v.set_id)).map(v=>({id:v.set_id,versions:Array.isArray(v.versions)?v.versions.slice(0,30).filter(x=>id(x.id)).map(x=>({id:x.id,title:str(x.title,100)})):[]}))};})
  ]);
  // Reuse already-authorized daily follower observation; no membership token access here.
  let followers=null;
  try{const r=await env.DB.prepare("SELECT observed_ms,payload_json FROM partnerships_audience_latest WHERE provider='twitch'").first();if(r?.observed_ms>=day&&r.observed_ms<=time){const d=JSON.parse(r.payload_json);if(d.source==='twitch_helix'&&num(d.followers))followers=d.followers;}}catch{}
- if(!channel.ok&&!videos.ok&&!clips.ok&&followers===null)return;
- await env.DB.prepare("INSERT OR IGNORE INTO twitch_history_daily(day_ms,payload) VALUES (?,?)").bind(day,JSON.stringify({source:'twitch_helix',observedAt:new Date(time).toISOString(),followers,channel,videos,clips})).run();
+ if(![channel,videos,clips,profile,schedule,teams,emotes,badges].some(x=>x.ok)&&followers===null)return;
+ await env.DB.prepare("INSERT OR IGNORE INTO twitch_history_daily(day_ms,payload) VALUES (?,?)").bind(day,JSON.stringify({source:'twitch_helix',observedAt:new Date(time).toISOString(),followers,channel,videos,clips,profile,schedule,teams,emotes,badges})).run();
 }
-export async function syncTwitchHistory(env,{now=new Date(),slot=now,fetchImpl=fetch}={}){
+export async function syncTwitchHistory(env,{now=new Date(),slot=now,fetchImpl=fetch,observation}={}){
  if(!valid(env)||!Number.isFinite(+now)||!Number.isFinite(+slot))return bad('disabled_or_not_configured');
  const time=+now,t=Math.floor(+slot/STEP)*STEP,day=Math.floor(time/DAY)*DAY;
  if(t>time||time-t>STEP*2)return bad('invalid_slot');
@@ -61,16 +66,16 @@ export async function syncTwitchHistory(env,{now=new Date(),slot=now,fetchImpl=f
    await env.DB.prepare("DELETE FROM twitch_history_samples WHERE slot_ms<?").bind(time-TTL).run();
    await env.DB.prepare("DELETE FROM twitch_history_daily WHERE day_ms<?").bind(time-TTL).run();
   }
-  const old=await env.DB.prepare("SELECT slot_ms FROM twitch_history_samples WHERE slot_ms=?").bind(t).first();
-  const token=await twitchToken(env,fetchImpl,time);
-  if(!old){
-   const d=await helix(env,fetchImpl,token,'streams',{user_id:OWNER});
-   if(d.data.length>1)return bad('invalid_stream_response');
-   const s=d.data[0];
-   if(s&&(s.user_id!==OWNER||s.type!=='live'||!id(s.id)||!num(s.viewer_count)||!date(s.started_at)||Date.parse(s.started_at)>time+30000))return bad('invalid_stream_response');
-   await env.DB.prepare("INSERT OR IGNORE INTO twitch_history_samples(slot_ms,stream_id,category,viewers,started_at) VALUES (?,?,?,?,?)").bind(t,s?s.id:null,s?str(s.game_name):null,s?s.viewer_count:null,s?s.started_at:null).run();
+  // undefined = failed/no Terminal observation; null = confirmed offline. Neither writes a sample.
+  const s=observation;
+  if(s!==null&&s!==undefined){
+   if(!id(s.id)||!num(s.viewers)||!date(s.startedAt)||Date.parse(s.startedAt)>time+30000)return bad('invalid_stream_response');
+   await env.DB.prepare("INSERT OR IGNORE INTO twitch_history_samples(slot_ms,stream_id,category,viewers,started_at) VALUES (?,?,?,?,?)").bind(t,s.id,str(s.category),s.viewers,s.startedAt).run();
   }
-  if(new Date(t).getUTCMinutes()===0)await daily(env,fetchImpl,token,time,day);
+  if(new Date(t).getUTCMinutes()===0){
+   const existing=await env.DB.prepare("SELECT day_ms FROM twitch_history_daily WHERE day_ms=?").bind(day).first();
+   if(!existing){const token=await twitchToken(env,fetchImpl,time);await daily(env,fetchImpl,token,time,day);}
+  }
   return {ok:true};
  }catch{return bad('collection_unavailable');}
 }
@@ -83,8 +88,8 @@ export async function readTwitchHistory(env,{now=new Date()}={}){
   const args=[+now-TTL,+now];
   const summary=await env.DB.prepare(cte+" SELECT COUNT(*) AS observedSlots,COUNT(stream_id) AS liveSlots,COUNT(DISTINCT stream_id) AS observedStreams,MAX(viewers) AS peakObserved,SUM(covered) AS coveredSeconds,SUM(CASE WHEN covered>0 THEN covered*(viewers+prev_viewers)/2.0 ELSE 0 END) AS viewerSecondsEstimate,MIN(slot_ms) AS firstObservedMs,MAX(slot_ms) AS lastObservedMs FROM y").bind(...args).first();
   const categories=(await env.DB.prepare(cte+" SELECT category,COUNT(*) AS liveSamples,MAX(viewers) AS peakObserved,SUM(CASE WHEN category=prev_category THEN covered ELSE 0 END) AS coveredSeconds,SUM(CASE WHEN category=prev_category AND covered>0 THEN covered*(viewers+prev_viewers)/2.0 ELSE 0 END) AS viewerSecondsEstimate FROM y WHERE stream_id IS NOT NULL GROUP BY category ORDER BY viewerSecondsEstimate DESC").bind(...args).all()).results;
-  const rows=(await env.DB.prepare("SELECT day_ms,payload FROM twitch_history_daily WHERE day_ms>=? ORDER BY day_ms DESC LIMIT 90").bind(+now-TTL).all()).results;
-  return {ok:true,private:true,source:'twitch_helix_sampled',retentionDays:90,intervalSeconds:300,summary,categories,daily:rows.map(r=>({day:new Date(r.day_ms).toISOString().slice(0,10),...JSON.parse(r.payload)})),limitations:['not_official_creator_analytics','no_unique_viewers_or_demographics','gaps_and_boundaries_not_estimated','vod_and_clip_lists_bounded']};
+  const rows=(await env.DB.prepare("SELECT day_ms,payload FROM twitch_history_daily WHERE day_ms>=? ORDER BY day_ms DESC LIMIT 7").bind(+now-TTL).all()).results;
+  return {ok:true,private:true,source:'twitch_helix_sampled',retentionDays:90,intervalSeconds:300,dailyResponseLimit:7,summary,categories,daily:rows.map(r=>({day:new Date(r.day_ms).toISOString().slice(0,10),...JSON.parse(r.payload)})),limitations:['not_official_creator_analytics','no_unique_viewers_or_demographics','gaps_and_boundaries_not_estimated','vod_and_clip_lists_bounded']};
  }catch{return bad('private_storage_unavailable_or_not_initialized');}
 }
 export async function deleteTwitchHistory(env){
