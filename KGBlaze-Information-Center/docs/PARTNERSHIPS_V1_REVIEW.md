@@ -12,3 +12,5 @@ Streams Charts was discarded by the owner. Discord Widget is the candidate for r
 
 
 Server-side integration candidate: gated portal routes and private admin inbox; Turnstile Siteverify validates exact hostname and action, bounded JSON and origin before D1 or mail. Daily purge tied to independent retention gate, which must remain enabled after intake closes. Public pages, contact and metric gates all false. Client widget and trilingual privacy copy still need completion and end-to-end verification. No real send or deployment.
+
+Client candidate: explicit site key, Turnstile callback, disabled-until-verified button, bounded JSON POST, reset on response; localized success/error text, no secret in HTML. Trilingual privacy copy now describes form, anti-abuse checks, D1 90-day retention and email handling. Pending browser, real Siteverify, binding and inbox acceptance checks; gates remain false.
