@@ -5,6 +5,8 @@ import {runManualYouTubePreflight} from '../experiments/youtube-matching/preflig
 import {readYouTubeKnownVideos} from '../experiments/youtube-matching/read-only-source.mjs';
 import {runScheduledYouTubeSync} from './youtube-sync.mjs';
 import {syncPartnershipsAudience,readPartnershipsAudience,deletePartnershipsAudience} from './partnerships-audience.mjs';
+import {syncTwitchHistory,readTwitchHistory,deleteTwitchHistory} from './twitch-history.mjs';
+import {handleTwitchLifecycleWebhook,manageTwitchLifecycle,TWITCH_LIFECYCLE_CALLBACK} from './twitch-lifecycle.mjs';
 import {musicRadarView,syncMusicRadar} from './music-publication-radar.mjs';
 import {MUSIC_RADAR_HTML} from './music-radar-page.mjs';
 import {ACTIVE_BROADCASTS_KEY,projectActiveBroadcasts,syncActiveBroadcasts} from './active-broadcasts.mjs';
@@ -203,6 +205,18 @@ async function handler(req,env){
  if(method==='OPTIONS')return Object.keys(cors).length?new Response(null,{status:204,headers:cors}):err(403,'ORIGIN_NOT_ALLOWED');
  if(req.headers.has('Origin')&&!Object.keys(cors).length)return err(403,'ORIGIN_NOT_ALLOWED');
  if(!await authorized(req,env))return json({ok:false,error:'UNAUTHORIZED'},401,cors);
+ if(path==='/api/admin/partnerships/twitch-eventsub'){
+  if(url.origin!=='https://kgblaze.dpdns.org'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin))return err(403,'ORIGIN_NOT_ALLOWED');
+  if(method!=='GET'&&(method!=='POST'||req.headers.get('X-Relight-Preview-Only')!=='twitch-eventsub-register'))return err(400,'EXPLICIT_CONFIRMATION_REQUIRED');
+  const r=await manageTwitchLifecycle(env,{register:method==='POST'});return json(r,r.ok?200:503,{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'});
+ }
+ if(path==='/api/admin/partnerships/twitch-history'){
+  if(url.origin!=='https://kgblaze.dpdns.org'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin))return err(403,'ORIGIN_NOT_ALLOWED');
+  const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow, noarchive'};
+  if(method==='GET'){const r=await readTwitchHistory(env);return json(r,r.ok?200:503,headers);}
+  if(method==='POST'&&url.searchParams.get('action')==='delete'&&req.headers.get('X-Relight-Preview-Only')==='twitch-history-delete'){const r=await deleteTwitchHistory(env);return json(r,r.ok?200:503,headers);}
+  return json({ok:false,error:'INVALID_ACTION'},400,headers);
+ }
  if(path==='/api/admin/partnerships/audience'){
   if(url.origin!=='https://kgblaze.dpdns.org'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin))return err(403,'ORIGIN_NOT_ALLOWED');
   const headers={'Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow, noarchive'};
@@ -408,6 +422,7 @@ async function handler(req,env){
 export default {
  async fetch(req,env,ctx){
   try{
+   if(req.url===TWITCH_LIFECYCLE_CALLBACK)return handleTwitchLifecycleWebhook(req,env);
    const routed=routePortalRequest(req);
    if(routed.response)return routed.response;
    const requestURL=new URL(routed.request.url);
@@ -622,9 +637,10 @@ export default {
     console.error('YouTube sync unavailable');
    }
   }
+  let twitchObservation;
   if(env.ACTIVE_BROADCASTS_ENABLED==='true'){
    try{
-    const result=await syncActiveBroadcasts(env,{now,slot,sharedIds});
+    const result=await syncActiveBroadcasts(env,{now,slot,sharedIds,onTwitchObservation:s=>{twitchObservation=s;}});
     if(result?.ok===false&&result.reason!=='concurrent_update')console.warn('Active broadcasts:',result.reason);
    }catch{console.warn('Active broadcast sync unavailable')}
   }
@@ -632,6 +648,10 @@ export default {
   if(env.PARTNERSHIPS_YOUTUBE_ENABLED==='true'||env.PARTNERSHIPS_TWITCH_ENABLED==='true'){
    try{const r=await syncPartnershipsAudience(env,{now});if(!r.ok)console.warn('Partnerships audience:',r.reason);else for(const [provider,status] of Object.entries(r.outcome))if(!['ok','already_collected','cooldown','disabled'].includes(status))console.warn('Partnerships audience:',provider,status);}
    catch{console.warn('Partnerships audience unavailable');}
+  }
+  if(env.TWITCH_HISTORY_ENABLED==='true'){
+   try{const r=await syncTwitchHistory(env,{now,slot,observation:twitchObservation});if(!r.ok)console.warn('Twitch private history:',r.reason);}
+   catch{console.warn('Twitch private history unavailable');}
   }
   if(env.MUSIC_RADAR_ENABLED==='true'&&slot.getUTCMinutes()===0){
    try{const result=await syncMusicRadar(env,{now,slot});if(!result.ok)console.warn('Music radar:',result.reason);}

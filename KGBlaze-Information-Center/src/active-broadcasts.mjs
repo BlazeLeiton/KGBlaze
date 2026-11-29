@@ -118,7 +118,7 @@ export async function refreshActiveYouTube(env,prior,{now,slot,sharedIds,fetchIm
 }
 
 let appCache=null;
-async function twitchToken(env,fetchImpl,now){
+export async function twitchToken(env,fetchImpl,now){
  if(appCache?.client===env.TWITCH_CLIENT_ID&&appCache.until>now+60000)
   return appCache.token;
  const r=await read('https://id.twitch.tv/oauth2/token',{
@@ -136,7 +136,7 @@ async function twitchToken(env,fetchImpl,now){
  * An empty successful result or provider failure does NOT publish a false
  * completion; previous live proof has at most the existing 15-min grace.
  */
-export async function refreshActiveTwitch(env,prior,{now,fetchImpl=fetch}={}){
+export async function refreshActiveTwitch(env,prior,{now,fetchImpl=fetch,onObservation}={}){
  if(!validSlot(now))return null;
  const t=now.getTime(),old=validTw(prior,t)?prior:null;
  if(env.TWITCH_RECOGNITION_BROADCASTER_ID!==TW_USER||
@@ -149,10 +149,11 @@ export async function refreshActiveTwitch(env,prior,{now,fetchImpl=fetch}={}){
    'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token
   }},fetchImpl);
   if(!Array.isArray(r?.data)||r.data.length>1)return old;
-  if(r.data.length===0)return old;
+  if(r.data.length===0){onObservation?.(null);return old;}
   const s=r.data[0];
   if(s?.user_id!==TW_USER||s.type!=='live'||!STREAM.test(s.id||'')||
      !okStart(s.started_at,t)||!clean(s.title))return old;
+  if(Number.isSafeInteger(s.viewer_count)&&s.viewer_count>=0)onObservation?.({id:s.id,category:clean(s.game_name,100),viewers:s.viewer_count,startedAt:s.started_at});
   return {id:s.id,userId:TW_USER,title:clean(s.title),
    category:clean(s.game_name,100),startedAt:s.started_at,checkedAt:now.toISOString()};
  }catch{return old}
@@ -162,7 +163,7 @@ export async function refreshActiveTwitch(env,prior,{now,fetchImpl=fetch}={}){
  * schema. CAS keeps concurrent agenda publication and normal sync safe.
  */
 export async function syncActiveBroadcasts(env,{now=new Date(),slot=now,
- sharedIds,fetchImpl=fetch}={}){
+ sharedIds,fetchImpl=fetch,onTwitchObservation}={}){
  if(env.ACTIVE_BROADCASTS_ENABLED!=='true'||!validSlot(now)||!validSlot(slot)||
     !env.DB?.prepare)return {ok:false,reason:'disabled'};
  let row;
@@ -175,7 +176,7 @@ export async function syncActiveBroadcasts(env,{now=new Date(),slot=now,
   const prior=stateFrom(sync[ACTIVE_BROADCASTS_KEY],now.getTime());
   const [youtube,twitch]=await Promise.all([
    refreshActiveYouTube(env,prior.youtube,{now,slot,sharedIds,fetchImpl}),
-   refreshActiveTwitch(env,prior.twitch,{now,fetchImpl})
+   refreshActiveTwitch(env,prior.twitch,{now,fetchImpl,onObservation:onTwitchObservation})
   ]);
   const next={youtube,twitch};
   if(!youtube.length&&!twitch)delete sync[ACTIVE_BROADCASTS_KEY];
