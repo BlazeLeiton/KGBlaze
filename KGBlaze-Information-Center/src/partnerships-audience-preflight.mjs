@@ -1,4 +1,4 @@
-// Private, unmounted audience API preflight. No routes, persistence, Cron or publication.
+// Private provider primitives. No direct routes, persistence or public responses.
 export const YOUTUBE_ANALYTICS_SCOPE='https://www.googleapis.com/auth/yt-analytics.readonly';
 const YT_CHANNEL='UCRd_uwPjrsf6Z3CRXwNehEQ',TW_CHANNEL='70386764';
 const fail=reason=>({ok:false,reason});
@@ -6,8 +6,8 @@ const present=x=>typeof x==='string'&&x.length>0;
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const reports=Object.freeze({
  totals:{metrics:'views,estimatedMinutesWatched,averageViewDuration'},
- country:{metrics:'views,estimatedMinutesWatched',dimensions:'country'},
- demographics:{metrics:'viewerPercentage',dimensions:'ageGroup,gender'}
+ country:{metrics:'views,estimatedMinutesWatched',dimensions:'country',sort:'-views',maxResults:'250'},
+ demographics:{metrics:'viewerPercentage',dimensions:'ageGroup,gender',sort:'gender,ageGroup'}
 });
 async function json(fetchImpl,url,headers,options={}){
  try{
@@ -36,6 +36,7 @@ export async function readYouTubeAudienceReport({accessToken,startDate,endDate,r
  if(!Array.isArray(d?.columnHeaders)||d.columnHeaders.map(x=>x.name).join(',')!==expected.join(',')||
  (d.rows!==undefined&&!Array.isArray(d.rows)))return fail('invalid_response');
  const rows=d.rows??[];
+ if(rows.length>250||d.columnHeaders.some(x=>typeof x.name!=='string'))return fail('invalid_response');
  if(rows.some(row=>!Array.isArray(row)||row.length!==expected.length||row.some((value,i)=>i<(spec.dimensions?.split(',').length||0)?typeof value!=='string':typeof value!=='number'||!Number.isFinite(value))))return fail('invalid_response');
  // No zero substitution, no smoothing, no multiplication, no invented data.
  return {ok:true,source:'youtube_analytics_api',channelId:YT_CHANNEL,requestedStartDate:startDate,requestedEndDate:endDate,report,columnHeaders:d.columnHeaders,rows};

@@ -20,6 +20,9 @@ binding = "BROWSER"
 # Identificador público del canal ya guardado en Cloudflare Dashboard.
 # Mantener en sincronía los deployments de GitHub; NO incluir secretos aquí.
 [vars]
+# Private audience snapshots; no public projection. Existing owner authorization only.
+PARTNERSHIPS_YOUTUBE_ENABLED = "true"
+PARTNERSHIPS_TWITCH_ENABLED = "true"
 # Public numeric broadcaster ID confirmed in Cloudflare production settings.
 TWITCH_RECOGNITION_BROADCASTER_ID = "70386764"
 # CP05: enables only private, ADMIN_TOKEN-protected owner OAuth start and
@@ -84,7 +87,7 @@ directory = "./public"
 binding = "ASSETS"
 # Include ONLY the historically registered OAuth callback outside /departures.
 # This is routable but remains disabled unless explicit OAuth flag, D1 and secret exist.
-run_worker_first = ["/api/*", "/agenda_publica.json", "/og-semana.png", "/", "/index.html", "/departures", "/departures/*", "/twitch/oauth/callback", "/music", "/music/*", "/about/timeline", "/about/timeline/"]
+run_worker_first = ["/api/*", "/agenda_publica.json", "/og-semana.png", "/", "/index.html", "/departures", "/departures/*", "/twitch/oauth/callback", "/music", "/music/*", "/about/timeline", "/about/timeline/", "/about/timeline/assets/*", "/privacy", "/privacy/", "/privacy-notice", "/privacy-notice/", "/terms-of-service", "/terms-of-service/", "/tos", "/tos/"]
 
 # Binding de diagnostico privado de YouTube, configurado en Cloudflare Dashboard.
 # NO habilita la ruta sin YOUTUBE_PREVIEW_ENABLED=true (ausente por defecto).
