@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {handleTwitchLifecycleWebhook,TWITCH_LIFECYCLE_CALLBACK,manageTwitchLifecycle} from '../src/twitch-lifecycle.mjs';
+function db(){const s=new DatabaseSync(':memory:');return {prepare(q){const stmt=s.prepare(q);let a=[];return {bind(...v){a=v;return this},async run(){return {meta:{changes:Number(stmt.run(...a).changes)}}},async first(){return stmt.get(...a)??null},async all(){return {results:stmt.all(...a)}}}}}}
+const owner='70386764',now=Date.parse('2026-11-28T20:00:00Z'),secret='fixture-webhook-secret-not-real';
+const env={DB:db(),TWITCH_LIFECYCLE_EVENTSUB_ENABLED:'true',TWITCH_RECOGNITION_BROADCASTER_ID:owner,TWITCH_EVENTSUB_SECRET:secret};
+async function request({kind='notification',type='stream.online',version='1',message='event-1',status='enabled',broadcaster=owner,signatureSecret=secret,stamp=now}={}){
+ const ts=new Date(stamp).toISOString(),body=JSON.stringify({subscription:{type,version,status,condition:{broadcaster_user_id:broadcaster},transport:{method:'webhook',callback:TWITCH_LIFECYCLE_CALLBACK}},challenge:'challenge-test',event:{broadcaster_user_id:broadcaster,id:'123',category_name:'VRChat'}});
+ const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(signatureSecret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const mac=new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(message+ts+body)));
+ return new Request(TWITCH_LIFECYCLE_CALLBACK,{method:'POST',body,headers:{'Twitch-Eventsub-Message-Id':message,'Twitch-Eventsub-Message-Timestamp':ts,'Twitch-Eventsub-Message-Signature':'sha256='+[...mac].map(x=>x.toString(16).padStart(2,'0')).join(''),'Twitch-Eventsub-Message-Type':kind,'Twitch-Eventsub-Subscription-Type':type,'Twitch-Eventsub-Subscription-Version':version}});
+}
+test('EventSub is disabled by default and verifies challenge, signatures, owner, version, age and durable deduplication',async()=>{
+ assert.equal((await handleTwitchLifecycleWebhook(await request(),{...env,TWITCH_LIFECYCLE_EVENTSUB_ENABLED:'false'},{now})).status,404);
+ const challenge=await handleTwitchLifecycleWebhook(await request({kind:'webhook_callback_verification',status:'webhook_callback_verification_pending'}),env,{now});assert.equal(challenge.status,200);assert.equal(await challenge.text(),'challenge-test');
+ assert.equal((await handleTwitchLifecycleWebhook(await request({signatureSecret:'wrong-secret-value'}),env,{now})).status,403);
+ assert.equal((await handleTwitchLifecycleWebhook(await request({broadcaster:'99'}),env,{now})).status,403);
+ assert.equal((await handleTwitchLifecycleWebhook(await request({type:'channel.update',version:'1'}),env,{now})).status,403);
+ assert.equal((await handleTwitchLifecycleWebhook(await request({stamp:now-700000}),env,{now})).status,403);
+ for(let i=0;i<2;i++)assert.equal((await handleTwitchLifecycleWebhook(await request(),env,{now})).status,204);
+ assert.equal((await handleTwitchLifecycleWebhook(await request({type:'channel.update',version:'2',message:'event-2'}),env,{now})).status,204);
+ assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM twitch_lifecycle_events').first()).n,2);
+ assert.equal((await manageTwitchLifecycle({...env,TWITCH_EVENTSUB_SECRET:undefined})).ok,false);
+});

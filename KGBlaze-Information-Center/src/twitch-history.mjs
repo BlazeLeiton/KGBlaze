@@ -44,7 +44,7 @@ async function daily(env,fetchImpl,token,time,day){
   run(()=>list(env,fetchImpl,token,'videos',{user_id:OWNER,type:'archive',period:'all'},video)),
   run(()=>list(env,fetchImpl,token,'clips',{broadcaster_id:OWNER,started_at:new Date(time-TTL).toISOString(),ended_at:new Date(time).toISOString()},clip)),
   run(async()=>{const d=await helix(env,fetchImpl,token,'users',{id:OWNER});const u=d.data[0];if(d.data.length!==1||u.id!==OWNER)throw Error('wrong_owner');return {displayName:str(u.display_name),broadcasterType:str(u.broadcaster_type,20),createdAt:date(u.created_at)?u.created_at:null};}),
-  run(async()=>{const d=await helix(env,fetchImpl,token,'schedule',{broadcaster_id:OWNER,first:25,start_time:new Date(time).toISOString()});if(d.data.broadcaster_id!==OWNER)throw Error('wrong_owner');return {complete:!d.pagination?.cursor,segments:d.data.segments.slice(0,25).filter(v=>id(v.id)&&date(v.start_time)&&date(v.end_time)).map(v=>({id:v.id,start:v.start_time,end:v.end_time,title:str(v.title),category:str(v.category?.name),cancelledUntil:date(v.canceled_until)?v.canceled_until:null}))};}),
+  run(async()=>{const d=await helix(env,fetchImpl,token,'schedule',{broadcaster_id:OWNER,first:25,start_time:new Date(time).toISOString()});if(d.data.broadcaster_id!==OWNER)throw Error('wrong_owner');return {complete:!d.pagination?.cursor,segments:d.data.segments.slice(0,25).filter(v=>typeof v.id==='string'&&/^[A-Za-z0-9_+\/=-]{1,512}$/.test(v.id)&&date(v.start_time)&&date(v.end_time)).map(v=>({id:v.id,start:v.start_time,end:v.end_time,title:str(v.title),category:str(v.category?.name),cancelledUntil:date(v.canceled_until)?v.canceled_until:null}))};}),
   run(async()=>{const d=await helix(env,fetchImpl,token,'teams/channel',{broadcaster_id:OWNER});return {items:d.data.slice(0,100).filter(v=>v.broadcaster_id===OWNER&&id(v.id)).map(v=>({id:v.id,name:str(v.team_name),displayName:str(v.team_display_name)}))};}),
   run(async()=>{const d=await helix(env,fetchImpl,token,'chat/emotes',{broadcaster_id:OWNER});return {items:d.data.slice(0,200).filter(v=>id(v.id)).map(v=>({id:v.id,name:str(v.name,80),type:str(v.emote_type,30),tier:str(v.tier,10)}))};}),
   run(async()=>{const d=await helix(env,fetchImpl,token,'chat/badges',{broadcaster_id:OWNER});return {sets:d.data.slice(0,100).filter(v=>id(v.set_id)).map(v=>({id:v.set_id,versions:Array.isArray(v.versions)?v.versions.slice(0,30).filter(x=>id(x.id)).map(x=>({id:x.id,title:str(x.title,100)})):[]}))};})
@@ -65,6 +65,7 @@ export async function syncTwitchHistory(env,{now=new Date(),slot=now,fetchImpl=f
   if(new Date(t).getUTCMinutes()===0){
    await env.DB.prepare("DELETE FROM twitch_history_samples WHERE slot_ms<?").bind(time-TTL).run();
    await env.DB.prepare("DELETE FROM twitch_history_daily WHERE day_ms<?").bind(time-TTL).run();
+   if(env.TWITCH_LIFECYCLE_EVENTSUB_ENABLED==='true'){await env.DB.prepare("CREATE TABLE IF NOT EXISTS twitch_lifecycle_events (message_id TEXT PRIMARY KEY, observed_ms INTEGER NOT NULL, kind TEXT NOT NULL, event_type TEXT NOT NULL, stream_id TEXT, category TEXT)").run();await env.DB.prepare("DELETE FROM twitch_lifecycle_events WHERE observed_ms<?").bind(time-TTL).run();}
   }
   // undefined = failed/no Terminal observation; null = confirmed offline. Neither writes a sample.
   const s=observation;
@@ -89,10 +90,12 @@ export async function readTwitchHistory(env,{now=new Date()}={}){
   const summary=await env.DB.prepare(cte+" SELECT COUNT(*) AS observedSlots,COUNT(stream_id) AS liveSlots,COUNT(DISTINCT stream_id) AS observedStreams,MAX(viewers) AS peakObserved,SUM(covered) AS coveredSeconds,SUM(CASE WHEN covered>0 THEN covered*(viewers+prev_viewers)/2.0 ELSE 0 END) AS viewerSecondsEstimate,MIN(slot_ms) AS firstObservedMs,MAX(slot_ms) AS lastObservedMs FROM y").bind(...args).first();
   const categories=(await env.DB.prepare(cte+" SELECT category,COUNT(*) AS liveSamples,MAX(viewers) AS peakObserved,SUM(CASE WHEN category=prev_category THEN covered ELSE 0 END) AS coveredSeconds,SUM(CASE WHEN category=prev_category AND covered>0 THEN covered*(viewers+prev_viewers)/2.0 ELSE 0 END) AS viewerSecondsEstimate FROM y WHERE stream_id IS NOT NULL GROUP BY category ORDER BY viewerSecondsEstimate DESC").bind(...args).all()).results;
   const rows=(await env.DB.prepare("SELECT day_ms,payload FROM twitch_history_daily WHERE day_ms>=? ORDER BY day_ms DESC LIMIT 7").bind(+now-TTL).all()).results;
-  return {ok:true,private:true,source:'twitch_helix_sampled',retentionDays:90,intervalSeconds:300,dailyResponseLimit:7,summary,categories,daily:rows.map(r=>({day:new Date(r.day_ms).toISOString().slice(0,10),...JSON.parse(r.payload)})),limitations:['not_official_creator_analytics','no_unique_viewers_or_demographics','gaps_and_boundaries_not_estimated','vod_and_clip_lists_bounded']};
+  let lifecycle=[];
+  try{lifecycle=(await env.DB.prepare("SELECT observed_ms,kind,event_type,stream_id,category FROM twitch_lifecycle_events WHERE observed_ms>=? AND observed_ms<=? ORDER BY observed_ms DESC LIMIT 100").bind(...args).all()).results;}catch{}
+  return {ok:true,lifecycle,private:true,source:'twitch_helix_sampled',retentionDays:90,intervalSeconds:300,dailyResponseLimit:7,summary,categories,daily:rows.map(r=>({day:new Date(r.day_ms).toISOString().slice(0,10),...JSON.parse(r.payload)})),limitations:['not_official_creator_analytics','no_unique_viewers_or_demographics','gaps_and_boundaries_not_estimated','vod_and_clip_lists_bounded']};
  }catch{return bad('private_storage_unavailable_or_not_initialized');}
 }
 export async function deleteTwitchHistory(env){
  if(!env.DB)return bad('not_configured');
- try{await ensure(env.DB);await env.DB.prepare("DELETE FROM twitch_history_samples").run();await env.DB.prepare("DELETE FROM twitch_history_daily").run();return {ok:true,deleted:true};}catch{return bad('private_storage_unavailable');}
+ try{await ensure(env.DB);await env.DB.prepare("DELETE FROM twitch_history_samples").run();await env.DB.prepare("DELETE FROM twitch_history_daily").run();await env.DB.prepare("CREATE TABLE IF NOT EXISTS twitch_lifecycle_events (message_id TEXT PRIMARY KEY, observed_ms INTEGER NOT NULL, kind TEXT NOT NULL, event_type TEXT NOT NULL, stream_id TEXT, category TEXT)").run();await env.DB.prepare("DELETE FROM twitch_lifecycle_events").run();return {ok:true,deleted:true};}catch{return bad('private_storage_unavailable');}
 }

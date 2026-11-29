@@ -17,3 +17,12 @@ test('private sampled Twitch history uses app token, aggregates adjacent samples
  assert.equal((await deleteTwitchHistory(env)).ok,true);assert.equal((await readTwitchHistory(env,{now:new Date(start+4*300000)})).summary.observedSlots,0);
  assert.equal((await syncTwitchHistory({...env,TWITCH_HISTORY_ENABLED:'false'},{now:new Date(start),fetchImpl})).ok,false);
 });
+
+test('shared observation records no additional requests or offline samples between metadata slots',async()=>{
+ const env={DB:db(),TWITCH_HISTORY_ENABLED:'true',TWITCH_CLIENT_ID:'history-offline-fixture',TWITCH_CLIENT_SECRET:'fixture',TWITCH_RECOGNITION_BROADCASTER_ID:owner};
+ const fetchImpl=async()=>{throw Error('no API call expected')};
+ for(const observation of [undefined,null,{id:'123',category:'VRChat',viewers:0,startedAt:new Date(start).toISOString()}]){
+  const result=await syncTwitchHistory(env,{now:new Date(start+300000),observation,fetchImpl});assert.equal(result.ok,true);
+ }
+ const r=await readTwitchHistory(env,{now:new Date(start+300000)});assert.equal(r.summary.observedSlots,1);assert.equal(r.summary.peakObserved,0);
+});
