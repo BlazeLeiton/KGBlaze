@@ -55,7 +55,7 @@ function cleanTwitch(r){
 export async function syncPartnershipsAudience(env,{now=new Date(),fetchImpl=fetch,manual=false}={}){
  if(!env.DB||!Number.isFinite(now.getTime()))return fail('not_configured');
  if(!PROVIDERS.some(p=>enabled(env,p)))return fail('disabled');
- const time=now.getTime(),utcDay=Math.floor(time/DAY)*DAY;
+ const time=now.getTime(),utcDay=Math.floor((time-9*HOUR)/DAY)*DAY+9*HOUR;
  try{
   await ensure(env);await purgeExpired(env,time);
   const outcome={};

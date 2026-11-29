@@ -71,3 +71,5 @@ test('API.SH manual action requires explicit confirmation and does not run witho
  const r=await worker.fetch(new Request(url,{method:'POST',headers:{...headers,'X-Relight-Preview-Only':'partnerships-apish-refresh'}}),env,{});
  assert.equal(r.status,503);assert.equal((await r.json()).status,'disabled');
 });
+
+test('audience daily boundary is 09:00 UTC rather than midnight',async()=>{const env={...envBase,DB:db()},calls=[];await syncPartnershipsAudience(env,{now:new Date('2026-11-29T09:00:00Z'),fetchImpl:provider(calls)});const before=await syncPartnershipsAudience(env,{now:new Date('2026-11-30T08:00:00Z'),fetchImpl:provider(calls)});assert.equal(before.outcome.youtube,'already_collected');const after=await syncPartnershipsAudience(env,{now:new Date('2026-11-30T09:00:00Z'),fetchImpl:provider(calls)});assert.equal(after.outcome.youtube,'ok');assert.equal(calls.length,12);});

@@ -606,6 +606,13 @@ export default {
    // fail without preventing the other. No Twitch polling every 5 minutes.
    await Promise.all([
     (async()=>{
+     const slot=new Date(controller.scheduledTime),now=new Date();
+     if(!Number.isFinite(+slot))return;
+     try{if(env.PARTNERSHIPS_YOUTUBE_ENABLED==='true'||env.PARTNERSHIPS_TWITCH_ENABLED==='true'){const r=await syncPartnershipsAudience(env,{now});if(!r.ok)console.warn('Daily audience:',r.reason);}}catch{console.warn('Daily audience unavailable');}
+     // Follow audience collection so the daily history can reuse its follower count.
+     try{if(env.TWITCH_HISTORY_ENABLED==='true'){const r=await syncTwitchHistory(env,{now,slot});if(!r.ok)console.warn('Daily Twitch metadata:',r.reason);}}catch{console.warn('Daily Twitch metadata unavailable');}
+    })(),
+    (async()=>{
      if(env.PARTNERSHIPS_APISH_ENABLED!=='true')return;
      try{const status=await syncAPISHGrowth(env);if(!['ok','already_attempted'].includes(status))console.warn('Daily Twitch growth:',status);}
      catch{console.warn('Daily Twitch growth unavailable');}
@@ -652,12 +659,12 @@ export default {
    }catch{console.warn('Active broadcast sync unavailable')}
   }
   // Independent private aggregate cache. Daily success gate and hourly error backoff in D1.
-  if(env.PARTNERSHIPS_YOUTUBE_ENABLED==='true'||env.PARTNERSHIPS_TWITCH_ENABLED==='true'){
+  if(slot.getUTCMinutes()===0&&slot.getUTCHours()>9&&(env.PARTNERSHIPS_YOUTUBE_ENABLED==='true'||env.PARTNERSHIPS_TWITCH_ENABLED==='true')){
    try{const r=await syncPartnershipsAudience(env,{now});if(!r.ok)console.warn('Partnerships audience:',r.reason);else for(const [provider,status] of Object.entries(r.outcome))if(!['ok','already_collected','cooldown','disabled'].includes(status))console.warn('Partnerships audience:',provider,status);}
    catch{console.warn('Partnerships audience unavailable');}
   }
   if(env.TWITCH_HISTORY_ENABLED==='true'){
-   try{const r=await syncTwitchHistory(env,{now,slot,observation:twitchObservation});if(!r.ok)console.warn('Twitch private history:',r.reason);}
+   try{const r=await syncTwitchHistory(env,{now,slot,observation:twitchObservation,metadata:slot.getUTCHours()>9});if(!r.ok)console.warn('Twitch private history:',r.reason);}
    catch{console.warn('Twitch private history unavailable');}
   }
   if(env.MUSIC_RADAR_ENABLED==='true'&&slot.getUTCMinutes()===0){

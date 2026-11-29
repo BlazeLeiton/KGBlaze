@@ -28,3 +28,5 @@ test('shared observation records no additional requests or offline samples betwe
  }
  const r=await readTwitchHistory(env,{now:new Date(start+300000)});assert.equal(r.summary.observedSlots,1);assert.equal(r.summary.peakObserved,0);
 });
+
+test('daily metadata never runs before 09:00 UTC; observation sampling stays independent',async()=>{const env={DB:db(),TWITCH_HISTORY_ENABLED:'true',TWITCH_CLIENT_ID:'history-schedule-fixture',TWITCH_CLIENT_SECRET:'fixture',TWITCH_RECOGNITION_BROADCASTER_ID:owner};let calls=0;const fetchImpl=async()=>{calls++;throw Error('unavailable')};const t=new Date('2026-11-29T08:00:00Z');assert.equal((await syncTwitchHistory(env,{now:t,fetchImpl})).ok,true);assert.equal(calls,0);const at=new Date('2026-11-29T09:00:00Z');assert.equal((await syncTwitchHistory(env,{now:at,fetchImpl,metadata:false})).ok,true);assert.equal(calls,0);});
