@@ -42,3 +42,23 @@ test('canonical private lifecycle/history routes reach authentication; root alia
  const get=await worker.fetch(new Request(base+'/departures/api/admin/partnerships/twitch-eventsub',{headers}),env,{});
  assert.equal(get.status,503);assert.equal((await get.json()).reason,'disabled_or_secret_missing');
 });
+
+test('EventSub management separates app token failures, list failures and registration; never returns upstream secrets',async()=>{
+ const configured={...env,TWITCH_CLIENT_ID:'lifecycle-management-fixture',TWITCH_CLIENT_SECRET:'fixture-client-secret'};
+ let mode='token-fail',calls=[];
+ const fetchImpl=async(url,init)=>{
+  calls.push({url,method:init.method||'GET',redirect:init.redirect});
+  assert.equal(init.redirect,'manual');
+  if(url.includes('id.twitch.tv'))return mode==='token-fail'?Response.json({message:'secret must not escape'},{status:401}):Response.json({access_token:'fixture-token',expires_in:3600});
+  if(mode==='list-fail')throw Error('secret must not escape');
+  if(mode==='list-http')return Response.json({message:'secret must not escape'},{status:403});
+  if(mode==='list-json')return new Response('not JSON');
+  if(mode==='list-schema')return Response.json({});
+  if(init.method==='POST')return Response.json({data:[]},{status:202});
+  return Response.json({data:[],pagination:{}});
+ };
+ for(const [m,reason] of [['token-fail','app_token_unavailable'],['list-fail','eventsub_list_fetch_failed'],['list-http','eventsub_list_http_403'],['list-json','eventsub_list_invalid_json'],['list-schema','eventsub_list_invalid_schema']]){
+  mode=m;assert.deepEqual(await manageTwitchLifecycle(configured,{fetchImpl,now}),{ok:false,reason});
+ }
+ mode='success';const r=await manageTwitchLifecycle(configured,{register:true,fetchImpl,now});assert.deepEqual(r,{ok:true,states:{'stream.online':'registration_requested','stream.offline':'registration_requested','channel.update':'registration_requested'}});assert.equal(calls.filter(x=>x.method==='POST'&&x.url.includes('eventsub')).length,3);
+});
