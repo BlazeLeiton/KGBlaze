@@ -41,3 +41,7 @@ Owner requested continuation of deployment. Enable the direct Partnerships and p
 
 ### Original stills integrated
 The reattached Stage 44 source PNGs were successfully materialized with their exact conversation references, converted without cropping to 1440x810 WebP and transferred with matching Git blob SHAs. Gallery includes both full frames, park then interior. The existing square crop stays in Timeline and the project card, avoiding a duplicate in the gallery. Reserve 04 and 05 for up to two new frames. No audience or contact gate changes.
+
+
+### CP05 — four-frame Limbo gallery
+Owner supplied two further original stills, beach and scene by the wall. Both are integrated as 1440x810 WebP with full frame preserved and byte-verified Git blobs. Four localized gallery entries; original Timeline/card crop retained separately. No generated art or new disclosure of audience data. No contact or public gate changes.
