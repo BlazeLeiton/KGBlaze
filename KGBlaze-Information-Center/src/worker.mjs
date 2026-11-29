@@ -7,7 +7,7 @@ import {runScheduledYouTubeSync} from './youtube-sync.mjs';
 import {PARTNERSHIP_PATHS,partnershipsPage} from './partnerships-page.mjs';
 import {projectPartnershipsAudience} from './partnerships-projection.mjs';
 import {PARTNERSHIPS_CONTACT_PATH,contactAvailable,handlePartnershipContact} from './partnerships-http.mjs';
-import {readPartnershipContactInbox,deletePartnershipContact,purgePartnershipContact} from './partnerships-contact.mjs';
+import {readPartnershipContactInbox,deletePartnershipContact,purgePartnershipContact,testPartnershipContactEmail} from './partnerships-contact.mjs';
 import {syncPartnershipsAudience,readPartnershipsAudience,deletePartnershipsAudience} from './partnerships-audience.mjs';
 import {syncAPISHGrowth} from './partnerships-apish.mjs';
 import {syncTwitchHistory,readTwitchHistory,deleteTwitchHistory} from './twitch-history.mjs';
@@ -214,6 +214,9 @@ async function handler(req,env){
   if(url.origin!=='https://kgblaze.dpdns.org'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin))return err(403,'ORIGIN_NOT_ALLOWED');
   const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow, noarchive'};
   if(method==='GET'){const r=await readPartnershipContactInbox(env);return json(r,r.ok?200:503,headers);}
+  if(method==='POST'&&url.searchParams.get('action')==='test-email'&&req.headers.get('X-Relight-Preview-Only')==='partnerships-contact-test-email'){
+   const r=await testPartnershipContactEmail(env);return json(r,r.ok?200:r.status,headers);
+  }
   if(method==='POST'&&url.searchParams.get('action')==='delete'&&req.headers.get('X-Relight-Preview-Only')==='partnerships-contact-delete'){const r=await deletePartnershipContact(env,url.searchParams.get('id'));return json(r,r.ok?200:r.status,headers);}
   return json({ok:false,error:'INVALID_ACTION'},400,headers);
  }

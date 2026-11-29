@@ -20,7 +20,23 @@ export async function purgePartnershipContact(env,{now=new Date()}={}){
  await env.DB.prepare("DELETE FROM partnerships_contact_inbox WHERE received_ms<?").bind(+now-TTL).run();
  await env.DB.prepare("DELETE FROM partnerships_contact_daily WHERE day_ms<?").bind(Math.floor(+now/DAY)*DAY-DAY).run();
 }
-export const partnershipContactReady=env=>env.PARTNERSHIPS_CONTACT_ENABLED==='true'&&env.DB&&typeof env.PARTNERSHIPS_EMAIL?.send==='function'&&mailbox(env.PARTNERSHIPS_EMAIL_FROM)&&mailbox(env.PARTNERSHIPS_EMAIL_TO);
+const mailReady=env=>Boolean(env.DB&&typeof env.PARTNERSHIPS_EMAIL?.send==='function'&&mailbox(env.PARTNERSHIPS_EMAIL_FROM)&&mailbox(env.PARTNERSHIPS_EMAIL_TO));
+export const partnershipContactReady=env=>env.PARTNERSHIPS_CONTACT_ENABLED==='true'&&mailReady(env);
+// Owner-only delivery smoke. No visitor data, supplied addresses or public gate override.
+export async function testPartnershipContactEmail(env,{now=new Date()}={}){
+ if(!mailReady(env)||!Number.isFinite(+now))return fail(503,'contact_unavailable');
+ const day=Math.floor(+now/DAY)*DAY;
+ try{
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS partnerships_contact_test (slot INTEGER PRIMARY KEY CHECK(slot=1), attempted_ms INTEGER NOT NULL)").run();
+  await env.DB.prepare("INSERT OR IGNORE INTO partnerships_contact_test(slot,attempted_ms) VALUES (1,0)").run();
+  const claim=await env.DB.prepare("UPDATE partnerships_contact_test SET attempted_ms=? WHERE slot=1 AND attempted_ms<?").bind(+now,day).run();
+  if(claim.meta?.changes!==1)return fail(429,'already_attempted');
+ }catch{return fail(503,'contact_unavailable');}
+ try{
+  const result=await env.PARTNERSHIPS_EMAIL.send({from:env.PARTNERSHIPS_EMAIL_FROM,to:env.PARTNERSHIPS_EMAIL_TO,subject:'[KGBlaze Partnerships] Prueba técnica de recepción',text:'Prueba controlada de Email Sending de KGBlaze Partnerships. No es una propuesta real. Fecha UTC: '+now.toISOString()});
+  return result&&typeof result.messageId==='string'&&result.messageId?{ok:true,delivery:'accepted'}:fail(503,'delivery_unconfirmed');
+ }catch{return fail(503,'delivery_failed');}
+}
 export async function receivePartnershipContact(env,d,{now=new Date(),verified=false}={}){
  if(!partnershipContactReady(env)||!Number.isFinite(+now))return fail(503,'contact_unavailable');
  if(!verified)return fail(403,'verification_required');
