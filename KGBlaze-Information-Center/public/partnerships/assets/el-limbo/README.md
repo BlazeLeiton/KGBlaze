@@ -1,5 +1,8 @@
 # El limbo — original film stills
 
-The existing approved Timeline image is reused at /about/timeline/assets/el-limbo.png (no duplicate). Both Stage 44 source files were located and visually verified in the owner's library: `image(20261129-014716).png` (warm interior scene) and `image(20261129-014909).png` (park scene, source of Timeline crop). Raw-byte export from the library was unavailable in this conversation; neither source has been transferred to GitHub. Preserve the existing Timeline crop, and add the recovered interior and full park still after authorized file transfer and editorial review. Add only owner-approved authentic scene stills, no generated art, no raw credit screenshots, no unnecessary personal identification.
+Both original source PNGs supplied by the owner were retrieved and converted to 1440 × 810 WebP, retaining the complete frame with no redraw or generative modification. The existing square Timeline crop stays unchanged and serves as project card artwork, not a duplicate in the gallery.
 
-Reserved additions: still-02.webp, still-03.webp, still-04.webp (first recovered original plus up to two new frames). Register each actual file with trilingual caption in src/partnerships-limbo.mjs; routes derive from that allowlist and stay gated. No placeholder images or broken requests. Do not change Timeline's selected square crop.
+- still-02.webp — park, source image(20261129-014909).png, 87,540 bytes, Git blob ee7ec5119076a1a2d00470e47eea72e0278ad500.
+- still-03.webp — interior, source image(20261129-014716).png, 29,860 bytes, Git blob ceecd2a1601c7ca59f4a8024db2a6df0f1e4bc18.
+
+Reserve still-04.webp and still-05.webp for two more approved authentic stills. Add each actual file and localized caption in src/partnerships-limbo.mjs. No missing placeholders, raw credit screenshots or generated art.
