@@ -9,9 +9,10 @@ const reports=Object.freeze({
  country:{metrics:'views,estimatedMinutesWatched',dimensions:'country',sort:'-views',maxResults:'250'},
  demographics:{metrics:'viewerPercentage',dimensions:'ageGroup,gender',sort:'gender,ageGroup'}
 });
+// workerd only supports manual/follow. Reject all non-2xx without following redirects or forwarding credentials.
 async function json(fetchImpl,url,headers,options={}){
  try{
-  const response=await fetchImpl(url,{...options,headers,redirect:'error'});
+  const response=await fetchImpl(url,{...options,headers,redirect:'manual'});
   if(!response.ok)return fail('http_'+response.status);
   return {ok:true,data:await response.json()};
  }catch{return fail('request_failed');}

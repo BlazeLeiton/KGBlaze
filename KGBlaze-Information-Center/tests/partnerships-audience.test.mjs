@@ -11,6 +11,7 @@ function db(){
  return {prepare(query){const stmt=sql.prepare(query);let args=[];return {bind(...a){args=a;return this},async run(){const r=stmt.run(...args);return {meta:{changes:Number(r.changes)}}},async first(){return stmt.get(...args)??null},async all(){return {results:stmt.all(...args)}}}}};
 }
 function provider(calls,deny=false){return async(url,options={})=>{
+ assert.equal(options.redirect,'manual','Cloudflare Workers rejects redirect:error');
  const u=new URL(url);calls.push(u.hostname+u.pathname);
  if(u.hostname==='oauth2.googleapis.com'){assert.equal(options.body.get('refresh_token'),'fixture-refresh');return deny?response({},400):response({access_token:'fixture-access',token_type:'Bearer',expires_in:3600});}
  if(u.hostname==='www.googleapis.com'){return response({items:[{id:owner,snippet:{publishedAt:'2018-01-01T12:00:00Z'},statistics:{hiddenSubscriberCount:false,subscriberCount:'1230'}}]});}

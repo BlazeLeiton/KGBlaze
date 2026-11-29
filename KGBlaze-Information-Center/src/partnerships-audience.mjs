@@ -18,7 +18,7 @@ export async function readYouTubeAudience(env,{now=new Date(),fetchImpl=fetch}={
  try{
   const u=new URL('https://www.googleapis.com/youtube/v3/channels');
   for(const [k,v] of Object.entries({part:'snippet,statistics',id:OWNER,key:env.YOUTUBE_API_KEY}))u.searchParams.set(k,v);
-  const res=await fetchImpl(u.toString(),{redirect:'error'});
+  const res=await fetchImpl(u.toString(),{redirect:'manual'});
   if(!res.ok)return fail('data_api_http_'+res.status);
   const d=await res.json();channel=d?.items?.length===1?d.items[0]:null;
  }catch{return fail('data_api_unavailable');}

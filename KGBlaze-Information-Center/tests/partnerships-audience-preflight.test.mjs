@@ -26,3 +26,10 @@ test('Twitch validates owner and returns only aggregate follower count and live 
  const bad=await readTwitchAudienceSnapshot({clientId:'c',userToken:'t',fetchImpl:async()=>response({user_id:'wrong',client_id:'c'})});
  assert.equal(bad.reason,'wrong_owner_or_client');
 });
+
+test('Cloudflare-compatible fetch uses manual redirects and rejects 3xx without forwarding credentials',async()=>{
+ let calls=0;const fetchImpl=async(url,opt)=>{calls++;assert.equal(opt.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://example.invalid/'}});};
+ const auth=await refreshYouTubeAnalyticsAccess({clientId:'c',clientSecret:'s',refreshToken:'r',fetchImpl});assert.deepEqual(auth,{ok:false,reason:'http_302'});
+ const twitch=await readTwitchAudienceSnapshot({clientId:'c',userToken:'t',fetchImpl});assert.deepEqual(twitch,{ok:false,reason:'http_302'});
+ const report=await readYouTubeAudienceReport({accessToken:'t',startDate:'2026-01-01',endDate:'2026-01-31',report:'totals',fetchImpl});assert.deepEqual(report,{ok:false,reason:'http_302'});assert.equal(calls,3);
+});
