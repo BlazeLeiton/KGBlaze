@@ -29,3 +29,7 @@ Owner requested composition directly in the page rather than a merged image. Rep
 
 ## CP05 — El limbo expandable film gallery
 Reuse Stage 44 selected square crop (Git blob 3a9ec90c4cb2326d29bc950db4e529d117d28dde) without duplication or changing Timeline. The other Stage 44 original candidate was requested but not recovered as a file; do not invent or replace it. Reserve up to three additional slots in public/partnerships/assets/el-limbo/ and register only verified uploaded files in src/partnerships-limbo.mjs. Featured card links to expandable portfolio entry. Facts from editorial V08: announced premiere, July 2025 KGBlaze screening, precise on-screen credits using artistic alias, no raw credits. Full credits, posters and additional stills remain pending verified assets/editorial review. All public gates unchanged.
+
+
+### Stage 44 source recovery
+Both original uploaded stills are located and visually verified in the owner's library: image(20261129-014716).png (interior) and image(20261129-014909).png (park). The library did not authorize raw-byte materialization in this session. The existing approved Timeline crop remains the only deployed-source still in the gallery manifest; no missing-image placeholders. Keep slots extensible for the two recovered sources and further approved stills.
