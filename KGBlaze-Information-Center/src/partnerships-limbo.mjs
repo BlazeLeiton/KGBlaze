@@ -2,7 +2,9 @@
 export const LIMBO_STILLS=[
  {src:'/partnerships/assets/el-limbo/still-02.webp',label:['Escena del parque','Park scene','公園の場面']},
  {src:'/partnerships/assets/el-limbo/still-03.webp',label:['Escena interior','Interior scene','室内の場面']},
- // Reserved additions: still-04.webp and still-05.webp; existing square crop remains the project card and Timeline artwork.
+ {src:'/partnerships/assets/el-limbo/still-04.webp',label:['Escena en la playa','Beach scene','浜辺の場面']},
+ {src:'/partnerships/assets/el-limbo/still-05.webp',label:['Escena junto al muro','Scene by the wall','壁際の場面']},
+ // Existing square crop remains the project card and Timeline artwork.
 ];
 export const LIMBO_ASSET_PATHS=new Set(LIMBO_STILLS.filter(x=>/^\/partnerships\/assets\/el-limbo\/still-(02|03|04|05)\.webp$/.test(x.src)).map(x=>x.src));
 export const LIMBO_FACTS=[
