@@ -65,7 +65,7 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
  const widths=[320,360,390,760,1024,1440];
  const matrix=locales.flatMap(l=>widths.map(w=>({l,w})));
  const probe=String.raw`<script>
- window.addEventListener('load',async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('.journey-visual img')];const d=document.documentElement,c=[...document.querySelectorAll('.journey-event')],major=document.querySelector('.journey-event.feature h4'),minor=document.querySelector('.journey-event.minor h4');const menu=document.getElementById('menu-open'),overlay=document.getElementById('menu-overlay');const m={width:innerWidth,overflow:d.scrollWidth-d.clientWidth,cards:c.length,media:images.length,clipped:c.filter(x=>x.scrollWidth>x.clientWidth+2).length,major:parseFloat(getComputedStyle(major).fontSize),minor:parseFloat(getComputedStyle(minor).fontSize),columns:getComputedStyle(document.querySelector('.journey-cards')).gridTemplateColumns.split(' ').length,header:document.querySelector('header').getBoundingClientRect().height,mobile:getComputedStyle(menu).display!=='none'};parent.postMessage(m,'*')});
+ window.addEventListener('load',async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('.journey-visual img')];const d=document.documentElement,c=[...document.querySelectorAll('.journey-event')],major=document.querySelector('.journey-event.feature h4'),minor=document.querySelector('.journey-event.minor h4');const menu=document.getElementById('menu-open'),overlay=document.getElementById('menu-overlay');const visuals=[...document.querySelectorAll('.journey-visual.pictogram,.journey-visual.wordmark,.journey-visual.platform')],unframed=visuals.every(el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage==='none'&&parseFloat(s.borderTopWidth)===0&&parseFloat(s.borderRightWidth)===0&&parseFloat(s.borderBottomWidth)===0&&parseFloat(s.borderLeftWidth)===0}),pictogramSize=Math.min(...[...document.querySelectorAll('.journey-visual.pictogram svg')].map(el=>el.getBoundingClientRect().width)),contrast=[...document.querySelectorAll('.journey-visual.light-ink img,.journey-visual.edge-contrast img')].every(el=>getComputedStyle(el).filter!=='none');const m={width:innerWidth,unframed,pictogramSize,contrast,overflow:d.scrollWidth-d.clientWidth,cards:c.length,media:images.length,clipped:c.filter(x=>x.scrollWidth>x.clientWidth+2).length,major:parseFloat(getComputedStyle(major).fontSize),minor:parseFloat(getComputedStyle(minor).fontSize),columns:getComputedStyle(document.querySelector('.journey-cards')).gridTemplateColumns.split(' ').length,header:document.querySelector('header').getBoundingClientRect().height,mobile:getComputedStyle(menu).display!=='none'};parent.postMessage(m,'*')});
  </script>`;
  const server=createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost');
@@ -89,7 +89,7 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
   const actual=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));
   assert.equal(actual.length,matrix.length,JSON.stringify(actual));
   for(const a of actual){
-   assert.ok(a.overflow<=2,JSON.stringify(a));assert.equal(a.clipped,0,JSON.stringify(a));assert.ok(a.media>=24,JSON.stringify(a));assert.equal(a.cards,TIMELINE_EVENTS.filter(e=>e.title).length);
+   assert.ok(a.overflow<=2,JSON.stringify(a));assert.equal(a.clipped,0,JSON.stringify(a));assert.ok(a.media>=24,JSON.stringify(a));assert.equal(a.unframed,true,JSON.stringify(a));assert.ok(a.pictogramSize>=(a.width<=760?32:40),JSON.stringify(a));assert.equal(a.contrast,true,JSON.stringify(a));assert.equal(a.cards,TIMELINE_EVENTS.filter(e=>e.title).length);
    assert.ok(a.major>=24&&a.minor>=16,JSON.stringify(a));assert.equal(a.mobile,a.width<=760,JSON.stringify(a));
    if(a.width<=390)assert.equal(a.columns,1,JSON.stringify(a));
    if(a.width>=1024)assert.equal(a.columns,2,JSON.stringify(a));
@@ -184,3 +184,11 @@ test('Editorial archive uses only local verified images; preserves links, notes 
  assert.equal(routePortalRequest(new Request(origin+'/about/timeline/assets/unknown.png')).response.status,404);
  assert.equal(routePortalRequest(new Request(origin+'/about/timeline/assets/el-limbo.png',{method:'POST'})).response.status,405);
 });
+
+ test('Wordmarks retain original files and apply contrast only where needed',()=>{
+ const html=timelinePage(home,'es');
+ assert.doesNotMatch(html,/class="journey-visual wordmark dark"/);
+ for(const name of ['jedi-survivor','tower-of-fantasy','little-nightmares-original','little-nightmares-ii'])assert.ok(html.includes('class="journey-visual wordmark light-ink" aria-hidden="true"><img src="/about/timeline/assets/'+name+'.png"'),name);
+ for(const name of ['skywalker-saga','hogwarts-legacy','needy-streamer-overload','palworld'])assert.ok(html.includes('class="journey-visual wordmark edge-contrast" aria-hidden="true"><img src="/about/timeline/assets/'+name+'.png"'),name);
+ assert.ok(html.includes('class="journey-visual wordmark" aria-hidden="true"><img src="/about/timeline/assets/jedi-fallen-order.png"'));
+ });
