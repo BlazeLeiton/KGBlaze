@@ -4,6 +4,7 @@ import {EMPTY_AGENDA,normalizeEditorial,publishReconcile,publicAgenda,toSyncEnve
 import {runManualYouTubePreflight} from '../experiments/youtube-matching/preflight.mjs';
 import {readYouTubeKnownVideos} from '../experiments/youtube-matching/read-only-source.mjs';
 import {runScheduledYouTubeSync} from './youtube-sync.mjs';
+import {syncPartnershipsAudience,readPartnershipsAudience,deletePartnershipsAudience} from './partnerships-audience.mjs';
 import {musicRadarView,syncMusicRadar} from './music-publication-radar.mjs';
 import {MUSIC_RADAR_HTML} from './music-radar-page.mjs';
 import {ACTIVE_BROADCASTS_KEY,projectActiveBroadcasts,syncActiveBroadcasts} from './active-broadcasts.mjs';
@@ -202,6 +203,19 @@ async function handler(req,env){
  if(method==='OPTIONS')return Object.keys(cors).length?new Response(null,{status:204,headers:cors}):err(403,'ORIGIN_NOT_ALLOWED');
  if(req.headers.has('Origin')&&!Object.keys(cors).length)return err(403,'ORIGIN_NOT_ALLOWED');
  if(!await authorized(req,env))return json({ok:false,error:'UNAUTHORIZED'},401,cors);
+ if(path==='/api/admin/partnerships/audience'){
+  if(url.origin!=='https://kgblaze.dpdns.org'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin))return err(403,'ORIGIN_NOT_ALLOWED');
+  const headers={'Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow, noarchive'};
+  if(method==='GET'){const result=await readPartnershipsAudience(env);return json(result,result.ok?200:503,headers);}
+  if(method==='POST'){
+   const action=url.searchParams.get('action');
+   if(action!=='refresh'&&action!=='delete')return json({ok:false,error:'INVALID_ACTION'},400,headers);
+   if(req.headers.get('X-Relight-Preview-Only')!=='partnerships-'+action)return json({ok:false,error:'EXPLICIT_CONFIRMATION_REQUIRED'},400,headers);
+   const result=action==='refresh'?await syncPartnershipsAudience(env,{manual:true}):await deletePartnershipsAudience(env);
+   return json(result,result.ok?200:503,headers);
+  }
+  return json({ok:false,error:'METHOD_NOT_ALLOWED'},405,headers);
+ }
  // Independent from Terminal editorial state and its YouTube sync. Never
  // start high-privilege OAuth from a file:// or third-party Origin.
  if(path.startsWith('/api/admin/recognition/twitch/')){
@@ -613,6 +627,11 @@ export default {
     const result=await syncActiveBroadcasts(env,{now,slot,sharedIds});
     if(result?.ok===false&&result.reason!=='concurrent_update')console.warn('Active broadcasts:',result.reason);
    }catch{console.warn('Active broadcast sync unavailable')}
+  }
+  // Independent private aggregate cache. Daily success gate and hourly error backoff in D1.
+  if(env.PARTNERSHIPS_YOUTUBE_ENABLED==='true'||env.PARTNERSHIPS_TWITCH_ENABLED==='true'){
+   try{const r=await syncPartnershipsAudience(env,{now});if(!r.ok)console.warn('Partnerships audience:',r.reason);else for(const [provider,status] of Object.entries(r.outcome))if(!['ok','already_collected','cooldown','disabled'].includes(status))console.warn('Partnerships audience:',provider,status);}
+   catch{console.warn('Partnerships audience unavailable');}
   }
   if(env.MUSIC_RADAR_ENABLED==='true'&&slot.getUTCMinutes()===0){
    try{const result=await syncMusicRadar(env,{now,slot});if(!result.ok)console.warn('Music radar:',result.reason);}

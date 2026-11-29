@@ -25,6 +25,7 @@ export function routePortalRequest(request){
  // may write on the custom domain. No public endpoint is made writable.
  const methods={
   '/departures/api/admin/publish':['POST'],
+  '/departures/api/admin/partnerships/audience':['GET','POST'],
   '/departures/api/admin/preview':['POST'],
   '/departures/api/admin/snapshot':['GET','HEAD'],
   '/departures/api/admin/sync':['GET','HEAD'],
@@ -101,7 +102,7 @@ export function routePortalRequest(request){
   '/api/admin/recognition/twitch/disconnect',
   '/api/admin/recognition/twitch/members/status',
   '/api/admin/recognition/twitch/members/sync',
-  '/api/admin/recognition/twitch/members/consent','/api/admin/music-radar'];
+  '/api/admin/recognition/twitch/members/consent','/api/admin/music-radar','/api/admin/partnerships/audience'];
  if(internalPath.startsWith('/api')&&!publicAPI.includes(internalPath)&&
     !adminAPI.includes(internalPath))
   return {response:error(404,'NOT_FOUND')};

@@ -20,6 +20,9 @@ binding = "BROWSER"
 # Identificador público del canal ya guardado en Cloudflare Dashboard.
 # Mantener en sincronía los deployments de GitHub; NO incluir secretos aquí.
 [vars]
+# Private audience snapshots; no public projection. Existing owner authorization only.
+PARTNERSHIPS_YOUTUBE_ENABLED = "true"
+PARTNERSHIPS_TWITCH_ENABLED = "true"
 # Public numeric broadcaster ID confirmed in Cloudflare production settings.
 TWITCH_RECOGNITION_BROADCASTER_ID = "70386764"
 # CP05: enables only private, ADMIN_TOKEN-protected owner OAuth start and

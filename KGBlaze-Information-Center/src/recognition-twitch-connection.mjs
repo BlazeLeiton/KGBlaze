@@ -16,6 +16,7 @@ import {readTwitchPrivateRosterSnapshot} from './recognition-twitch-roster-snaps
 import {discoverTwitchRecognitionCandidates,MAX_TWITCH_TRACKED_MEMBERS} from './recognition-twitch-discovery.mjs';
 import {getPrivateTwitchCacheMeta,commitPrivateTwitchActiveRoster} from './recognition-twitch-active-cache.mjs';
 
+import {readTwitchAudienceSnapshot} from './partnerships-audience-preflight.mjs';
 const fail=reason=>({ok:false,reason});
 const ENC_SECRET='RECOGNITION_TWITCH_TOKEN_KEY_B64';
 const encoder=new TextEncoder();
@@ -506,4 +507,34 @@ export async function syncStoredTwitchActiveSubscribers(env,{
   }
   return fail('token_unauthorized');
  }catch{return fail('private_sync_unavailable');}
+}
+
+/** Internal aggregate-only audience read; reuses the existing encrypted owner grant
+ * and CAS refresh flow. Never returns decrypted credentials or follower identities. */
+export async function readStoredTwitchAudienceSnapshot(env,{now=new Date(),fetchImpl=fetch}={}){
+ if(!ready(env)||env.PARTNERSHIPS_TWITCH_ENABLED!=='true')return fail('disabled_or_not_configured');
+ const key=await encryptionKey(env);if(!key)return fail('missing_encryption_key');
+ const owner=env.TWITCH_RECOGNITION_BROADCASTER_ID;
+ if(owner!=='70386764'||!Number.isFinite(now.getTime()))return fail('owner_mismatch');
+ const readRow=()=>env.DB.prepare('SELECT owner_id,access_ciphertext,access_nonce,expires_at_ms FROM recognition_twitch_oauth_credentials WHERE slot=1').first();
+ try{
+  let row=await readRow();if(!row||row.owner_id!==owner)return fail('connection_missing');
+  if(!Number.isFinite(row.expires_at_ms)||row.expires_at_ms<=now.getTime()+60000){
+   const rotated=await refreshStoredTwitchOwnerConnection(env,{now:()=>now.getTime(),fetchImpl});
+   if(!rotated.ok)return fail('token_refresh_unavailable');
+   row=await readRow();if(!row||row.owner_id!==owner)return fail('connection_missing');
+  }
+  for(let attempt=0;attempt<2;attempt++){
+   const token=await decryptToken(key,row.access_ciphertext,row.access_nonce,owner,'access');
+   const result=await readTwitchAudienceSnapshot({clientId:env.TWITCH_CLIENT_ID,userToken:token,fetchImpl,now});
+   if(result.reason==='http_401'&&attempt===0){
+    const rotated=await refreshStoredTwitchOwnerConnection(env,{now:()=>now.getTime(),fetchImpl});
+    if(!rotated.ok)return fail('token_refresh_unavailable');
+    row=await readRow();if(!row||row.owner_id!==owner)return fail('connection_missing');
+    continue;
+   }
+   return result;
+  }
+  return fail('http_401');
+ }catch{return fail('audience_unavailable');}
 }
