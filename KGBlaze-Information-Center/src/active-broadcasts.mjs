@@ -118,7 +118,7 @@ export async function refreshActiveYouTube(env,prior,{now,slot,sharedIds,fetchIm
 }
 
 let appCache=null;
-async function twitchToken(env,fetchImpl,now){
+export async function twitchToken(env,fetchImpl,now){
  if(appCache?.client===env.TWITCH_CLIENT_ID&&appCache.until>now+60000)
   return appCache.token;
  const r=await read('https://id.twitch.tv/oauth2/token',{

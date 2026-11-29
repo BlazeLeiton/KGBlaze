@@ -23,6 +23,8 @@ binding = "BROWSER"
 # Private audience snapshots; no public projection. Existing owner authorization only.
 PARTNERSHIPS_YOUTUBE_ENABLED = "true"
 PARTNERSHIPS_TWITCH_ENABLED = "true"
+# Private rolling 90-day public broadcast aggregates; no viewer identities or public projection.
+TWITCH_HISTORY_ENABLED = "true"
 # Public numeric broadcaster ID confirmed in Cloudflare production settings.
 TWITCH_RECOGNITION_BROADCASTER_ID = "70386764"
 # CP05: enables only private, ADMIN_TOKEN-protected owner OAuth start and
