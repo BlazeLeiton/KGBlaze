@@ -122,7 +122,7 @@ test('Public series links match the verified Studio playlist IDs in all locales'
  const html=timelinePage(home,l);
  const payload=JSON.parse(html.match(/id="journey-locales">([\s\S]*?)<\/script>/)[1]);
  const matches=[...html.matchAll(/<h4><a href="([^"]+)"[^>]*><span data-journey-loc="(\d+)">/g)];
- assert.equal(matches.length,21);
+ assert.equal(matches.length,24);
  assert.equal((html.match(/class="journey-date"><span data-journey-loc=/g)||[]).length,TIMELINE_EVENTS.filter(e=>e.title).length);
  for(const [title,id] of Object.entries(expected)){
  const e=TIMELINE_EVENTS.find(e=>(Array.isArray(e.title)?e.title[0]:e.title)===title);
@@ -130,5 +130,20 @@ test('Public series links match the verified Studio playlist IDs in all locales'
  const value=Array.isArray(e.title)?e.title[i]:e.title;
  assert.ok(matches.some(m=>m[1]==='https://www.youtube.com/playlist?list='+id&&payload.values[+m[2]][i]===value),title+' '+l);
  }
+ }
+});
+
+test('Contextual actions match linked titles and translate in all locales',()=>{
+ for(const [i,l] of locales.entries()){
+ const html=timelinePage(home,l);
+ const titles=[...html.matchAll(/<h4><a href="([^"]+)"/g)].map(m=>m[1]);
+ const actions=[...html.matchAll(/<a class="journey-action" href="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(titles.length,24);
+ assert.deepEqual(actions,titles);
+ assert.ok(html.includes(['Ver cortometraje','Watch short film','短編映画を見る'][i]));
+ assert.ok(html.includes(['Ver concierto','Watch concert','コンサートを見る'][i]));
+ assert.ok(html.includes('https://drive.google.com/file/d/1QI7pT7rgvaopOoMIt4F5YlSOB_mDOJIf/view'));
+ assert.ok(html.includes('https://www.youtube.com/watch?v=cg5N4YDEZPo'));
+ assert.doesNotMatch(html,/content:\s*" ↗"/);
  }
 });
