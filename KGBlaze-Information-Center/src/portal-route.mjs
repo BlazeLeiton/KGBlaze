@@ -54,12 +54,16 @@ export function routePortalRequest(request){
   url.pathname='/departures/dashboard/library/';
   return {response:Response.redirect(url.toString(),308)};
  }
- // Temporary privacy URL for OAuth branding; keep independent of navigation.
- if(url.pathname==='/privacy'||url.pathname==='/privacy/'||url.pathname==='/privacy-notice'){
-  url.pathname='/privacy-notice/';
+ // Provisional legal pages are direct, read-only public routes.
+ if(url.pathname==='/privacy'||url.pathname==='/privacy-notice'||url.pathname==='/privacy-notice/'){
+  url.pathname='/privacy/';
   return {response:new Response(null,{status:307,headers:{Location:url.toString(),'Cache-Control':'no-store'}})};
  }
- if(url.pathname==='/privacy-notice/')return {request,isPortal:true};
+ if(url.pathname==='/terms-of-service'||url.pathname==='/tos'||url.pathname==='/tos/'){
+  url.pathname='/terms-of-service/';
+  return {response:new Response(null,{status:307,headers:{Location:url.toString(),'Cache-Control':'no-store'}})};
+ }
+ if(url.pathname==='/privacy/'||url.pathname==='/terms-of-service/')return {request,isPortal:true};
  if(url.pathname===TIMELINE_PATH.slice(0,-1)){url.pathname=TIMELINE_PATH;return {response:Response.redirect(url.toString(),308)};}
  if(url.pathname===TIMELINE_PATH)return {request,isPortal:true};
  // The portal root is the new KGBlaze home; the existing Terminal stays at /departures/.

@@ -1,4 +1,4 @@
-// Temporary, standalone public privacy notice. No client-side tracking or data collection.
+// Standalone provisional public privacy notice. No client-side tracking or data collection.
 const html=`<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aviso de privacidad | KGBlaze Integrated Services</title>
 <style>body{margin:0;background:#f2f2f0;color:#142345;font:16px/1.7 system-ui,sans-serif}header{background:#020c41;color:#fff;padding:30px max(20px,calc((100% - 840px)/2))}header p{margin:0;color:#a5ebff}h1{font-size:1.8rem;line-height:1.3}main{max-width:840px;padding:24px 20px 48px;margin:auto}section{margin:0 0 32px;padding:24px;background:white;border-radius:8px;border:1px solid #dce3ef}a{color:#005daa}header a{color:#a5ebff}nav{display:flex;flex-wrap:wrap;gap:16px}h2{font-size:1.35rem;margin:0 0 12px}h3{font-size:1.05rem;margin-bottom:4px}p{margin-top:6px;overflow-wrap:anywhere}footer{font-size:.875rem}</style></head>
@@ -15,7 +15,7 @@ const html=`<!doctype html>
 <h3>取得するデータと利用目的</h3><p>YouTubeの公開動画・ライブ配信情報を、配信予定の表示や楽曲公開の確認に利用しています。準備中のYouTube Analytics連携では、チャンネル所有者の読み取り専用の許可に基づき、視聴回数、再生時間、視聴者属性などの集計データを取得する予定です。収益情報は要求しません。YouTubeメンバーシップへのアクセスは必要な許可を得るまで無効です。Twitchでは配信情報および非公開のサブスク認識機能に必要なサブスクリプション・同意情報を利用します。必要な同意なくメンバーやサブスクライバーの個人識別情報を公開することは予定していません。</p>
 <h3>利用・保管・提供</h3><p>データは上記の機能の運用、動作確認、必要に応じた集計統計・配信予定の表示に使用します。インフラはCloudflare上で運用しています。非公開の認証情報は公開コンテンツに含めず、シークレットまたは暗号化された保管方法で保護します。トークンや非公開のアカウント情報は公開しません。個人データの販売やGoogleデータを利用したパーソナライズ広告は行いません。Google APIから取得する情報の利用および移転は、限定利用要件を含む<a href="https://developers.google.com/terms/api-services-user-data-policy">Google APIサービスのユーザーデータポリシー</a>に従います。</p>
 <h3>保管期間・アクセス権の取り消し・削除</h3><p>運用記録等は、各サービスの規約および適用される義務に従い、許可された機能に必要な範囲で保管します。現時点でAnalytics連携によるデータ保存や自動同期は行っていません。所有者は<a href="https://myaccount.google.com/connections">Googleアカウント</a>または<a href="https://www.twitch.tv/settings/connections">Twitchの接続設定</a>からアクセス権を取り消せます。データの開示・訂正・削除については、KGBlaze Integrated Servicesの同意画面に表示されるサポートメールアドレスまでお問い合わせください。新しいデータ処理機能の有効化前に本通知を更新します。</p></section>
-<footer><a href="/">KGBlaze — Home</a></footer></main></body></html>`;
+<footer><a href="/">KGBlaze — Home</a> · <a href="/terms-of-service/">Terms of Service</a></footer></main></body></html>`;
 export function privacyNotice(request){
  return new Response(request.method==='HEAD'?null:html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
 }

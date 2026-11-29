@@ -9,6 +9,7 @@ import {MUSIC_RADAR_HTML} from './music-radar-page.mjs';
 import {ACTIVE_BROADCASTS_KEY,projectActiveBroadcasts,syncActiveBroadcasts} from './active-broadcasts.mjs';
 import {routePortalRequest} from './portal-route.mjs';
 import {privacyNotice} from './privacy-notice.mjs';
+import {termsOfService} from './terms-of-service.mjs';
 import {TIMELINE_PATH,timelinePage,timelineLocale} from './timeline-page.mjs';
 import {TWITCH_OWNER_CALLBACK_PATH} from './recognition-twitch-oauth.mjs';
 import {RECOGNITION_PUBLIC_PATH,readPublicTwitchRecognition,
@@ -405,7 +406,8 @@ export default {
     if(!home.ok)return err(503,'HOME_ASSET_UNAVAILABLE');
     return new Response(req.method==='HEAD'?null:home.body,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
    }
-   if(routed.isPortal&&dashboardPath==='/privacy-notice/')return privacyNotice(req);
+   if(routed.isPortal&&dashboardPath==='/privacy/')return privacyNotice(req);
+   if(routed.isPortal&&dashboardPath==='/terms-of-service/')return termsOfService(req);
    if(routed.isPortal&&dashboardPath===TIMELINE_PATH){
     if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
     if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
