@@ -20,13 +20,17 @@ binding = "BROWSER"
 # Identificador público del canal ya guardado en Cloudflare Dashboard.
 # Mantener en sincronía los deployments de GitHub; NO incluir secretos aquí.
 [vars]
+# Private audience snapshots; no public projection. Existing owner authorization only.
 # Contact remains closed until end-to-end email and Turnstile verification.
 PARTNERSHIPS_CONTACT_ENABLED = "false"
 PARTNERSHIPS_EMAIL_FROM = "partnerships@kgblaze.dpdns.org"
-
-# Private audience snapshots; no public projection. Existing owner authorization only.
+PARTNERSHIPS_PUBLIC_ENABLED = "false"
+PARTNERSHIPS_AUDIENCE_PUBLIC_ENABLED = "false"
+PARTNERSHIPS_APISH_PUBLIC_ENABLED = "false"
 PARTNERSHIPS_YOUTUBE_ENABLED = "true"
 PARTNERSHIPS_TWITCH_ENABLED = "true"
+# Supplemental owner-channel growth; one attempt per UTC day, daily 09:00 UTC.
+PARTNERSHIPS_APISH_ENABLED = "true"
 # Private rolling 90-day public broadcast aggregates; no viewer identities or public projection.
 TWITCH_HISTORY_ENABLED = "true"
 # Lifecycle EventSub is owner-authorized; fail closed until the independent secret exists.
@@ -113,6 +117,7 @@ namespace_id = "1001"
 binding = "DB"
 database_name = "kgblaze-terminal"
 database_id = "d48b2cf2-cb29-48f1-bb50-1d0a4f66ba37"
+
 
 # Native Email Sending: only the technical KGBlaze sender. Free account
 # permits verified destinations only; owner recipient is a dashboard secret,
