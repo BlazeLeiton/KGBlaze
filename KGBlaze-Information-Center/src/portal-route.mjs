@@ -20,13 +20,12 @@ export function routePortalRequest(request){
  if(url.hostname!==PORTAL_HOST)return {request,isPortal:false};
  // Stage 43 CP24: fan login was an unrequested detour. Keep former URLs
  // permanently closed while owner-only Helix subscription reads continue.
- if(url.pathname==='/twitch/member/callback'||
+ if(url.pathname===PARTNERSHIPS_CONTACT_PATH||url.pathname==='/twitch/member/callback'||
     url.pathname.startsWith('/departures/api/recognition/twitch/'))
   return {response:error(404,'NOT_FOUND')};
  // Only the dashboard's existing token-protected admin publish endpoints
  // may write on the custom domain. No public endpoint is made writable.
  const methods={
-  [PARTNERSHIPS_CONTACT_PATH]:['POST'],
   '/departures/api/admin/partnerships/contact':['GET','POST'],
   '/departures/api/admin/publish':['POST'],
   '/departures/api/admin/partnerships/audience':['GET','POST'],
@@ -71,7 +70,7 @@ export function routePortalRequest(request){
   url.pathname='/terms-of-service/';
   return {response:new Response(null,{status:307,headers:{Location:url.toString(),'Cache-Control':'no-store'}})};
  }
- if(PARTNERSHIP_PATHS.has(url.pathname)||url.pathname===PARTNERSHIPS_CONTACT_PATH)return {request,isPortal:true};
+ if(PARTNERSHIP_PATHS.has(url.pathname))return {request,isPortal:true};
  if(url.pathname==='/privacy/'||url.pathname==='/terms-of-service/')return {request,isPortal:true};
  if(url.pathname===TIMELINE_PATH.slice(0,-1)){url.pathname=TIMELINE_PATH;return {response:Response.redirect(url.toString(),308)};}
  if(TIMELINE_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};
