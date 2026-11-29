@@ -5,6 +5,8 @@
  * The viewer currently requests root /api/public; keep a public-only alias
  * for compatibility. /departures/api/public is the canonical API path.
  */
+import {PARTNERSHIP_PATHS} from './partnerships-page.mjs';
+import {PARTNERSHIPS_CONTACT_PATH} from './partnerships-http.mjs';
 import {TIMELINE_PATH} from './timeline-page.mjs';
 import {TIMELINE_ASSET_PATHS} from './timeline-media.mjs';
 import {artworkSources,releaseArtwork} from './music-artwork.mjs';
@@ -24,6 +26,8 @@ export function routePortalRequest(request){
  // Only the dashboard's existing token-protected admin publish endpoints
  // may write on the custom domain. No public endpoint is made writable.
  const methods={
+  [PARTNERSHIPS_CONTACT_PATH]:['POST'],
+  '/departures/api/admin/partnerships/contact':['GET','POST'],
   '/departures/api/admin/publish':['POST'],
   '/departures/api/admin/partnerships/audience':['GET','POST'],
   '/departures/api/admin/partnerships/twitch-eventsub':['GET','POST'],
@@ -67,6 +71,7 @@ export function routePortalRequest(request){
   url.pathname='/terms-of-service/';
   return {response:new Response(null,{status:307,headers:{Location:url.toString(),'Cache-Control':'no-store'}})};
  }
+ if(PARTNERSHIP_PATHS.has(url.pathname)||url.pathname===PARTNERSHIPS_CONTACT_PATH)return {request,isPortal:true};
  if(url.pathname==='/privacy/'||url.pathname==='/terms-of-service/')return {request,isPortal:true};
  if(url.pathname===TIMELINE_PATH.slice(0,-1)){url.pathname=TIMELINE_PATH;return {response:Response.redirect(url.toString(),308)};}
  if(TIMELINE_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};
@@ -105,7 +110,7 @@ export function routePortalRequest(request){
   '/api/admin/recognition/twitch/members/status',
   '/api/admin/recognition/twitch/members/sync',
   '/api/admin/recognition/twitch/members/consent','/api/admin/music-radar','/api/admin/partnerships/audience',
-  '/api/admin/partnerships/twitch-eventsub','/api/admin/partnerships/twitch-history'];
+  '/api/admin/partnerships/twitch-eventsub','/api/admin/partnerships/twitch-history','/api/admin/partnerships/contact'];
  if(internalPath.startsWith('/api')&&!publicAPI.includes(internalPath)&&
     !adminAPI.includes(internalPath))
   return {response:error(404,'NOT_FOUND')};
