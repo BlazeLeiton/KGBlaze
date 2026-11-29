@@ -65,7 +65,7 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
  const widths=[320,360,390,760,1024,1440];
  const matrix=locales.flatMap(l=>widths.map(w=>({l,w})));
  const probe=String.raw`<script>
- window.addEventListener('load',async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('.journey-visual img')];const d=document.documentElement,c=[...document.querySelectorAll('.journey-event')],major=document.querySelector('.journey-event.feature h4'),minor=document.querySelector('.journey-event.minor h4');const menu=document.getElementById('menu-open'),overlay=document.getElementById('menu-overlay');const visuals=[...document.querySelectorAll('.journey-visual.pictogram,.journey-visual.wordmark,.journey-visual.platform')],unframed=visuals.every(el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage==='none'&&parseFloat(s.borderTopWidth)===0&&parseFloat(s.borderRightWidth)===0&&parseFloat(s.borderBottomWidth)===0&&parseFloat(s.borderLeftWidth)===0}),pictogramSize=Math.min(...[...document.querySelectorAll('.journey-visual.pictogram svg')].map(el=>el.getBoundingClientRect().width)),contrast=[...document.querySelectorAll('.journey-visual.light-ink img,.journey-visual.edge-contrast img')].every(el=>getComputedStyle(el).filter!=='none');const m={width:innerWidth,unframed,pictogramSize,contrast,overflow:d.scrollWidth-d.clientWidth,cards:c.length,media:images.length,clipped:c.filter(x=>x.scrollWidth>x.clientWidth+2).length,major:parseFloat(getComputedStyle(major).fontSize),minor:parseFloat(getComputedStyle(minor).fontSize),columns:getComputedStyle(document.querySelector('.journey-cards')).gridTemplateColumns.split(' ').length,header:document.querySelector('header').getBoundingClientRect().height,mobile:getComputedStyle(menu).display!=='none'};parent.postMessage(m,'*')});
+ window.addEventListener('load',async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('.journey-visual img')];const d=document.documentElement,c=[...document.querySelectorAll('.journey-event')],major=document.querySelector('.journey-event.feature h4'),minor=document.querySelector('.journey-event.minor h4');const menu=document.getElementById('menu-open'),overlay=document.getElementById('menu-overlay');const visuals=[...document.querySelectorAll('.journey-visual.pictogram,.journey-visual.wordmark,.journey-visual.platform')],unframed=visuals.every(el=>{const s=getComputedStyle(el);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage==='none'&&parseFloat(s.borderTopWidth)===0&&parseFloat(s.borderRightWidth)===0&&parseFloat(s.borderBottomWidth)===0&&parseFloat(s.borderLeftWidth)===0}),pictogramSize=Math.min(...[...document.querySelectorAll('.journey-visual.pictogram svg')].map(el=>el.getBoundingClientRect().width)),contrast=[...document.querySelectorAll('.journey-visual.light-ink img,.journey-visual.edge-contrast img')].every(el=>getComputedStyle(el).filter!=='none');const logo=name=>document.querySelector('.journey-visual img[src$="/'+name+'.png"]'),plus=logo('ddlc-plus'),tower=logo('tower-of-fantasy'),fit=['little-nightmares-original','skywalker-saga'].every(name=>{const el=logo(name),a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return getComputedStyle(el).objectFit==='contain'&&a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom}),adjusted=getComputedStyle(plus).objectFit==='cover'&&tower.getBoundingClientRect().width>tower.parentElement.getBoundingClientRect().width*1.7;const m={width:innerWidth,unframed,pictogramSize,contrast,fit,adjusted,overflow:d.scrollWidth-d.clientWidth,cards:c.length,media:images.length,clipped:c.filter(x=>x.scrollWidth>x.clientWidth+2).length,major:parseFloat(getComputedStyle(major).fontSize),minor:parseFloat(getComputedStyle(minor).fontSize),columns:getComputedStyle(document.querySelector('.journey-cards')).gridTemplateColumns.split(' ').length,header:document.querySelector('header').getBoundingClientRect().height,mobile:getComputedStyle(menu).display!=='none'};parent.postMessage(m,'*')});
  </script>`;
  const server=createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost');
@@ -89,7 +89,7 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
   const actual=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));
   assert.equal(actual.length,matrix.length,JSON.stringify(actual));
   for(const a of actual){
-   assert.ok(a.overflow<=2,JSON.stringify(a));assert.equal(a.clipped,0,JSON.stringify(a));assert.ok(a.media>=24,JSON.stringify(a));assert.equal(a.unframed,true,JSON.stringify(a));assert.ok(a.pictogramSize>=(a.width<=760?32:40),JSON.stringify(a));assert.equal(a.contrast,true,JSON.stringify(a));assert.equal(a.cards,TIMELINE_EVENTS.filter(e=>e.title).length);
+   assert.ok(a.overflow<=2,JSON.stringify(a));assert.equal(a.clipped,0,JSON.stringify(a));assert.ok(a.media>=23,JSON.stringify(a));assert.equal(a.unframed,true,JSON.stringify(a));assert.ok(a.pictogramSize>=(a.width<=760?32:40),JSON.stringify(a));assert.equal(a.contrast,true,JSON.stringify(a));assert.equal(a.fit,true,JSON.stringify(a));assert.equal(a.adjusted,true,JSON.stringify(a));assert.equal(a.cards,TIMELINE_EVENTS.filter(e=>e.title).length);
    assert.ok(a.major>=24&&a.minor>=16,JSON.stringify(a));assert.equal(a.mobile,a.width<=760,JSON.stringify(a));
    if(a.width<=390)assert.equal(a.columns,1,JSON.stringify(a));
    if(a.width>=1024)assert.equal(a.columns,2,JSON.stringify(a));
@@ -105,7 +105,7 @@ test('Chrome: language buttons translate in place, preserving DOM and linked tit
  await new Promise(done=>server.listen(0,'127.0.0.1',done));
  try{
  const result=await new Promise((resolve,reject)=>{const c=spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--window-size=390,900','--virtual-time-budget=15000','--dump-dom','http://127.0.0.1:'+server.address().port+'/about/timeline/'],{stdio:['ignore','pipe','pipe']});let out='',err='';c.stdout.on('data',b=>out+=b);c.stderr.on('data',b=>err=(err+b).slice(-2000));c.on('error',reject);c.on('close',code=>resolve({code,out,err}));});
- assert.equal(result.code,0,result.err);const m=result.out.match(/data-locale-qa="([^"]+)"/);assert.ok(m,'Missing live locale probe');const a=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));assert.deepEqual(a,{jp:true,en:true,es:true,same:true,link:true,images:24,broken:0,menu:true,diagonal:'none',nav:1});
+ assert.equal(result.code,0,result.err);const m=result.out.match(/data-locale-qa="([^"]+)"/);assert.ok(m,'Missing live locale probe');const a=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));assert.deepEqual(a,{jp:true,en:true,es:true,same:true,link:true,images:23,broken:0,menu:true,diagonal:'none',nav:1});
  }finally{await new Promise(done=>server.close(done))}
 });
 
@@ -168,7 +168,7 @@ test('Editorial archive uses only local verified images; preserves links, notes 
  for(const l of locales){
  const html=timelinePage(home,l);
  const urls=[...html.matchAll(/src="(\/about\/timeline\/assets\/[^"]+)"/g)].map(m=>m[1]);
- assert.equal(urls.length,18);
+ assert.equal(urls.length,17);
  for(const url of urls){assert.ok(readFileSync(new URL('../public'+url,import.meta.url)).length>100);assert.equal(routePortalRequest(new Request(origin+url)).isPortal,true)}
  assert.match(html,/src="\/about\/timeline\/assets\/el-limbo.png"/);
  assert.match(html,/src="\/about\/timeline\/assets\/ddlc.png"/);
@@ -192,3 +192,9 @@ test('Editorial archive uses only local verified images; preserves links, notes 
  for(const name of ['skywalker-saga','hogwarts-legacy','needy-streamer-overload','palworld'])assert.ok(html.includes('class="journey-visual wordmark edge-contrast" aria-hidden="true"><img src="/about/timeline/assets/'+name+'.png"'),name);
  assert.ok(html.includes('class="journey-visual wordmark" aria-hidden="true"><img src="/about/timeline/assets/jedi-fallen-order.png"'));
  });
+
+test('HogwartsCraft and LumosCraft share the approved wand; Cobblepals retains Minecraft pending review',()=>{
+ const html=timelinePage(home,'es');
+ assert.equal((html.match(/data-icon="wand-sparkles"/g)||[]).length,2);
+ assert.equal((html.match(/src="\/about\/timeline\/assets\/minecraft\.png"/g)||[]).length,1);
+});
