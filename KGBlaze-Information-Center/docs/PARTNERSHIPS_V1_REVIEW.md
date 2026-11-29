@@ -33,3 +33,7 @@ Reuse Stage 44 selected square crop (Git blob 3a9ec90c4cb2326d29bc950db4e529d117
 
 ### Stage 44 source recovery
 Both original uploaded stills are located and visually verified in the owner's library: image(20261129-014716).png (interior) and image(20261129-014909).png (park). The library did not authorize raw-byte materialization in this session. The existing approved Timeline crop remains the only deployed-source still in the gallery manifest; no missing-image placeholders. Keep slots extensible for the two recovered sources and further approved stills.
+
+
+## CP05 — Direct URL review release
+Owner requested continuation of deployment. Enable the direct Partnerships and portfolio routes for browser review, retaining noindex/nofollow, no-store, no Home announcement or navigation promotion, and all contact intake and audience/third-party publication flags disabled. This is accessible to anyone with the link; it is not an authenticated private preview. Existing approved public Timeline image only; additional recovered originals not exportable in this session. Canonical trailing-slash redirects and explicit route tests. No new data or artwork. Final navigation and public audience approval remain separate.
