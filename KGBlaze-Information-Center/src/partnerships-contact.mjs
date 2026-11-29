@@ -20,9 +20,9 @@ export async function purgePartnershipContact(env,{now=new Date()}={}){
  await env.DB.prepare("DELETE FROM partnerships_contact_inbox WHERE received_ms<?").bind(+now-TTL).run();
  await env.DB.prepare("DELETE FROM partnerships_contact_daily WHERE day_ms<?").bind(Math.floor(+now/DAY)*DAY-DAY).run();
 }
-const ready=env=>env.PARTNERSHIPS_CONTACT_ENABLED==='true'&&env.DB&&typeof env.PARTNERSHIPS_EMAIL?.send==='function'&&mailbox(env.PARTNERSHIPS_EMAIL_FROM)&&mailbox(env.PARTNERSHIPS_EMAIL_TO);
+export const partnershipContactReady=env=>env.PARTNERSHIPS_CONTACT_ENABLED==='true'&&env.DB&&typeof env.PARTNERSHIPS_EMAIL?.send==='function'&&mailbox(env.PARTNERSHIPS_EMAIL_FROM)&&mailbox(env.PARTNERSHIPS_EMAIL_TO);
 export async function receivePartnershipContact(env,d,{now=new Date(),verified=false}={}){
- if(!ready(env)||!Number.isFinite(+now))return fail(503,'contact_unavailable');
+ if(!partnershipContactReady(env)||!Number.isFinite(+now))return fail(503,'contact_unavailable');
  if(!verified)return fail(403,'verification_required');
  const v=validatePartnershipContact(d);if(!v.ok)return v;
  const day=Math.floor(+now/DAY)*DAY,id=crypto.randomUUID(),a=v.data;

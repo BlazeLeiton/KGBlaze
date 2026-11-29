@@ -4,6 +4,10 @@ import {EMPTY_AGENDA,normalizeEditorial,publishReconcile,publicAgenda,toSyncEnve
 import {runManualYouTubePreflight} from '../experiments/youtube-matching/preflight.mjs';
 import {readYouTubeKnownVideos} from '../experiments/youtube-matching/read-only-source.mjs';
 import {runScheduledYouTubeSync} from './youtube-sync.mjs';
+import {PARTNERSHIP_PATHS,partnershipsPage} from './partnerships-page.mjs';
+import {projectPartnershipsAudience} from './partnerships-projection.mjs';
+import {PARTNERSHIPS_CONTACT_PATH,contactAvailable,handlePartnershipContact} from './partnerships-http.mjs';
+import {readPartnershipContactInbox,deletePartnershipContact,purgePartnershipContact} from './partnerships-contact.mjs';
 import {syncPartnershipsAudience,readPartnershipsAudience,deletePartnershipsAudience} from './partnerships-audience.mjs';
 import {syncAPISHGrowth} from './partnerships-apish.mjs';
 import {syncTwitchHistory,readTwitchHistory,deleteTwitchHistory} from './twitch-history.mjs';
@@ -206,6 +210,13 @@ async function handler(req,env){
  if(method==='OPTIONS')return Object.keys(cors).length?new Response(null,{status:204,headers:cors}):err(403,'ORIGIN_NOT_ALLOWED');
  if(req.headers.has('Origin')&&!Object.keys(cors).length)return err(403,'ORIGIN_NOT_ALLOWED');
  if(!await authorized(req,env))return json({ok:false,error:'UNAUTHORIZED'},401,cors);
+ if(path==='/api/admin/partnerships/contact'){
+  if(url.origin!=='https://kgblaze.dpdns.org'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin))return err(403,'ORIGIN_NOT_ALLOWED');
+  const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow, noarchive'};
+  if(method==='GET'){const r=await readPartnershipContactInbox(env);return json(r,r.ok?200:503,headers);}
+  if(method==='POST'&&url.searchParams.get('action')==='delete'&&req.headers.get('X-Relight-Preview-Only')==='partnerships-contact-delete'){const r=await deletePartnershipContact(env,url.searchParams.get('id'));return json(r,r.ok?200:r.status,headers);}
+  return json({ok:false,error:'INVALID_ACTION'},400,headers);
+ }
  if(path==='/api/admin/partnerships/twitch-eventsub'){
   if(url.origin!=='https://kgblaze.dpdns.org'||(req.headers.has('Origin')&&req.headers.get('Origin')!==url.origin))return err(403,'ORIGIN_NOT_ALLOWED');
   if(method!=='GET'&&(method!=='POST'||req.headers.get('X-Relight-Preview-Only')!=='twitch-eventsub-register'))return err(400,'EXPLICIT_CONFIRMATION_REQUIRED');
@@ -438,6 +449,22 @@ export default {
     if(!home.ok)return err(503,'HOME_ASSET_UNAVAILABLE');
     return new Response(req.method==='HEAD'?null:home.body,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
    }
+   if(routed.isPortal&&dashboardPath===PARTNERSHIPS_CONTACT_PATH)return handlePartnershipContact(req,env);
+   if(routed.isPortal&&PARTNERSHIP_PATHS.has(dashboardPath)){
+    if(env.PARTNERSHIPS_PUBLIC_ENABLED!=='true')return err(404,'NOT_FOUND');
+    if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
+    if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
+    const home=await env.ASSETS.fetch(new Request(new URL('/home.html',requestURL),{method:'GET'}));
+    if(!home.ok)return err(503,'HOME_ASSET_UNAVAILABLE');
+    const lang=timelineLocale(req),contact=contactAvailable(env);
+    let audience={};
+    if(env.PARTNERSHIPS_AUDIENCE_PUBLIC_ENABLED==='true'){
+     const data=await readPartnershipsAudience(env);
+     audience=projectPartnershipsAudience(data,{includeThirdParty:env.PARTNERSHIPS_APISH_PUBLIC_ENABLED==='true'});
+    }
+    const csp="default-src 'none'; script-src 'unsafe-inline'"+(contact?" https://challenges.cloudflare.com":"")+"; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self'; connect-src 'self'; "+(contact?"frame-src https://challenges.cloudflare.com; ":"")+"base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
+    return new Response(req.method==='HEAD'?null:partnershipsPage(await home.text(),lang,dashboardPath.endsWith('/portfolio/'),audience,{siteKey:contact?env.TURNSTILE_SITE_KEY:null}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':csp}});
+   }
    if(routed.isPortal&&dashboardPath==='/privacy/')return privacyNotice(req);
    if(routed.isPortal&&dashboardPath==='/terms-of-service/')return termsOfService(req);
    if(routed.isPortal&&TIMELINE_ASSET_PATHS.has(dashboardPath)){
@@ -601,6 +628,7 @@ export default {
  // the independent opt-in, and no HTTP endpoint can trigger this handler.
  async scheduled(controller,env,_ctx){
   if(controller?.cron===SOCIAL_PREVIEW_CRON){
+   if(env.PARTNERSHIPS_CONTACT_RETENTION_ENABLED==='true'||env.PARTNERSHIPS_CONTACT_ENABLED==='true'){try{await purgePartnershipContact(env);}catch{console.warn('Partnerships contact retention unavailable');}}
    // The existing UTC 09:00 daily slot = 03:00 in Mexico City year-round.
    // Social preview and private recognition run independently; either can
    // fail without preventing the other. No Twitch polling every 5 minutes.

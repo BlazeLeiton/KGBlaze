@@ -23,6 +23,7 @@ binding = "BROWSER"
 # Private audience snapshots; no public projection. Existing owner authorization only.
 # Contact remains closed until end-to-end email and Turnstile verification.
 PARTNERSHIPS_CONTACT_ENABLED = "false"
+PARTNERSHIPS_CONTACT_RETENTION_ENABLED = "false"
 PARTNERSHIPS_EMAIL_FROM = "partnerships@kgblaze.dpdns.org"
 PARTNERSHIPS_PUBLIC_ENABLED = "false"
 PARTNERSHIPS_AUDIENCE_PUBLIC_ENABLED = "false"

@@ -9,3 +9,6 @@ Cloudflare verification: kgblaze.dpdns.org Email Sending enabled, DNS configured
 
 ## Continuity 29 Nov 2026
 Streams Charts was discarded by the owner. Discord Widget is the candidate for replacement by the dedicated KGBlaze panel extension; preserve the other extensions and the editorial panels. No Twitch panel work now. Main reconciliation preserves daily API.SH. Public release, audience and third-party projection gates remain disabled. Average watch duration and matched-period Mexico watch-time share are included in the review renderer; disabled providers and stale supplemental source dates are suppressed. Public metric approval remains pending.
+
+
+Server-side integration candidate: gated portal routes and private admin inbox; Turnstile Siteverify validates exact hostname and action, bounded JSON and origin before D1 or mail. Daily purge tied to independent retention gate, which must remain enabled after intake closes. Public pages, contact and metric gates all false. Client widget and trilingual privacy copy still need completion and end-to-end verification. No real send or deployment.
