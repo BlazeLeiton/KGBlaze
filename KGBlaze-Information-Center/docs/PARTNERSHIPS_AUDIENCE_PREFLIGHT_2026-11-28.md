@@ -1,0 +1,11 @@
+# Partnerships — API bridge preflight (2026-11-28)
+This candidate is deliberately unmounted. No public endpoint, automatic writes, schema changes, cron or secret rotation. Existing Terminal/recognition/radar stay unchanged. Tests use synthetic fixtures, not live accounts.
+YouTube: existing Data API key cannot read private Analytics. Enable YouTube Analytics API in the existing Google project, authorize owner separately with yt-analytics.readonly (no monetary scope). Verify OAuth audience status: external Testing refresh tokens normally expire after seven days. Store a distinct analytics refresh credential in Cloudflare secrets, never GitHub or chat; keep memberships grant untouched. Query explicit owner channel, totals, country, demographics. Preserve original metrics and period; API may withhold rows or lag, do not substitute zero; date bounds requested, not proof of data completeness. Reporting API optional, not necessary for first direct queries. Validate with real account before mounting and publishing. Members API allowlist remains separate and closed.
+Twitch: reuse KGBlaze Integrated Services owner token/client via existing encrypted vault when wired; validate owner/client and read current total followers and live viewer_count only. Do not change subscription consent scopes or refresh flow. Helix does not expose historical Creator Dashboard channel audience metrics; analytics endpoints are games/extensions. Historical dashboard snapshot remains as dated source. No scraping or pretending sampled CCV/unique viewers are Twitch official metrics. EventSub online/offline and future sampling may be evaluated separately; no subscription creation or listener at this stage. No individual follower data retained. Existing verified Twitch owner OAuth scope is channel:read:subscriptions; followers total may be returned without moderator:read:followers but real request must be tested; request extra scope only if justified.
+Official references:
+https://developers.google.com/youtube/analytics/reference/reports/query
+https://developers.google.com/youtube/analytics/channel_reports
+https://developers.google.com/identity/protocols/oauth2/
+https://dev.twitch.tv/docs/api/reference/channels#get-channel-followers
+https://dev.twitch.tv/docs/api/reference/streams
+https://dev.twitch.tv/docs/api/reference/analytics
