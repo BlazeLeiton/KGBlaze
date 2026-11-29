@@ -22,3 +22,23 @@ test('EventSub is disabled by default and verifies challenge, signatures, owner,
  assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM twitch_lifecycle_events').first()).n,2);
  assert.equal((await manageTwitchLifecycle({...env,TWITCH_EVENTSUB_SECRET:undefined})).ok,false);
 });
+
+import worker from '../src/worker.mjs';
+import {routePortalRequest} from '../src/portal-route.mjs';
+test('canonical private lifecycle/history routes reach authentication; root aliases and other methods stay blocked',async()=>{
+ const base='https://kgblaze.dpdns.org',env={ADMIN_TOKEN:'fixture-admin',DB:db()},headers={Authorization:'Bearer fixture-admin'};
+ for(const route of ['twitch-eventsub','twitch-history']){
+  const path='/departures/api/admin/partnerships/'+route;
+  for(const method of ['GET','POST']){
+   const req=new Request(base+path,{method});
+   assert.equal(new URL(routePortalRequest(req).request.url).pathname,'/api/admin/partnerships/'+route);
+   assert.equal((await worker.fetch(req,env,{})).status,401);
+  }
+  assert.equal((await worker.fetch(new Request(base+path,{method:'PUT',headers}),env,{})).status,405);
+  assert.equal((await worker.fetch(new Request(base+'/api/admin/partnerships/'+route,{headers}),env,{})).status,404);
+  assert.equal((await worker.fetch(new Request(base+path,{method:'POST',headers}),env,{})).status,400);
+  assert.equal((await worker.fetch(new Request(base+path,{headers:{...headers,Origin:'https://example.org'}}),env,{})).status,403);
+ }
+ const get=await worker.fetch(new Request(base+'/departures/api/admin/partnerships/twitch-eventsub',{headers}),env,{});
+ assert.equal(get.status,503);assert.equal((await get.json()).reason,'disabled_or_secret_missing');
+});
