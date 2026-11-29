@@ -6,7 +6,7 @@ const menuLabels=['Abrir menú lateral','Open side menu','メニューを開く'
 const labelSet=(lang,i)=>({...KG_CHROME_LABELS_V1[lang],musicNav:KG_CHROME_LABELS_V1[lang].music,communityNav:KG_CHROME_LABELS_V1[lang].community,music:KG_CHROME_LABELS_V1[lang].music.replace(/ ▾$/,''),community:KG_CHROME_LABELS_V1[lang].community.replace(/ ▾$/,''),back:['← Volver','← Back','← 戻る'][i]});
 const links={
  'Sueño Liminal':'https://www.youtube.com/watch?v=cg5N4YDEZPo',
- 'El Limbo · Estreno en el canal':'https://drive.google.com/file/d/1QI7pT7rgvaopOoMIt4F5YlSOB_mDOJIf/view',
+ 'El limbo · Estreno en el canal':'https://drive.google.com/file/d/1QI7pT7rgvaopOoMIt4F5YlSOB_mDOJIf/view',
  'Find Love or Die Trying: Til Death Do Us Part':'https://www.youtube.com/playlist?list=PLEnd6SFhXSllP2CSY41GvJ-NJ0ixqFmam',
  "Star Wars Jedi: Fallen Order":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlm6FvGF8Xhkqe_BysACq9WT",
  "Star Wars Jedi: Survivor":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlm6FvGF8Xhkqe_BysACq9WT",
@@ -20,7 +20,7 @@ const links={
  "LumosCraft":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlkZtlIfNxNo4jGUWfVkSlnj",
  "Cobblepals":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlk45LcLf6EMmqiQQSbmqDTm",
  "Hogwarts Legacy":"https://www.youtube.com/playlist?list=PLEnd6SFhXSln0corKAWMl4_NEPfGTMRYm",
- 'Doki Doki Reading Club':'https://www.youtube.com/channel/UCP6n-0Km8sV0tXSXN5VC7jA',
+ 'AdaShima and Chill':'https://www.youtube.com/channel/UCP6n-0Km8sV0tXSXN5VC7jA',
  'LEGO Star Wars: The Skywalker Saga':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlkRqqzuYa-tk4AWSvK5D4uE',
  'Tower of Fantasy':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlm96Rkc7wMk-KORK6IG3Cht',
  'Only One Yell':'https://www.youtube.com/watch?v=aqNZaI72bGM',
