@@ -65,10 +65,11 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
  const widths=[320,360,390,760,1024,1440];
  const matrix=locales.flatMap(l=>widths.map(w=>({l,w})));
  const probe=String.raw`<script>
- window.addEventListener('load',async()=>{await document.fonts.ready;const d=document.documentElement,c=[...document.querySelectorAll('.journey-event')],major=document.querySelector('.journey-event.feature h4'),minor=document.querySelector('.journey-event.minor h4');const menu=document.getElementById('menu-open'),overlay=document.getElementById('menu-overlay');const m={width:innerWidth,overflow:d.scrollWidth-d.clientWidth,cards:c.length,clipped:c.filter(x=>x.scrollWidth>x.clientWidth+2).length,major:parseFloat(getComputedStyle(major).fontSize),minor:parseFloat(getComputedStyle(minor).fontSize),columns:getComputedStyle(document.querySelector('.journey-cards')).gridTemplateColumns.split(' ').length,header:document.querySelector('header').getBoundingClientRect().height,mobile:getComputedStyle(menu).display!=='none'};parent.postMessage(m,'*')});
+ window.addEventListener('load',async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('.journey-visual img')];await Promise.all(images.map(img=>{img.loading='eager';return img.decode().catch(()=>{})}));const d=document.documentElement,c=[...document.querySelectorAll('.journey-event')],major=document.querySelector('.journey-event.feature h4'),minor=document.querySelector('.journey-event.minor h4');const menu=document.getElementById('menu-open'),overlay=document.getElementById('menu-overlay');const m={width:innerWidth,overflow:d.scrollWidth-d.clientWidth,cards:c.length,media:images.length,broken:images.filter(img=>!img.naturalWidth).length,clipped:c.filter(x=>x.scrollWidth>x.clientWidth+2).length,major:parseFloat(getComputedStyle(major).fontSize),minor:parseFloat(getComputedStyle(minor).fontSize),columns:getComputedStyle(document.querySelector('.journey-cards')).gridTemplateColumns.split(' ').length,header:document.querySelector('header').getBoundingClientRect().height,mobile:getComputedStyle(menu).display!=='none'};parent.postMessage(m,'*')});
  </script>`;
  const server=createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost');
+  if(/^\/about\/timeline\/assets\/[a-z0-9-]+\.(png|jpg)$/.test(u.pathname)){res.writeHead(200,{'Content-Type':u.pathname.endsWith('.jpg')?'image/jpeg':'image/png'});res.end(readFileSync(new URL('../public'+u.pathname,import.meta.url)));return}
   if(u.pathname==='/music/assets/typography-v1.css'){res.writeHead(200,{'Content-Type':'text/css'});res.end(fonts);return}
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
   if(u.pathname==='/outer'){
@@ -88,7 +89,7 @@ test('Chrome: nine year groups and all cards fit at desktop and mobile widths in
   const actual=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));
   assert.equal(actual.length,matrix.length,JSON.stringify(actual));
   for(const a of actual){
-   assert.ok(a.overflow<=2,JSON.stringify(a));assert.equal(a.clipped,0,JSON.stringify(a));assert.equal(a.cards,TIMELINE_EVENTS.filter(e=>e.title).length);
+   assert.ok(a.overflow<=2,JSON.stringify(a));assert.equal(a.clipped,0,JSON.stringify(a));assert.equal(a.broken,0,JSON.stringify(a));assert.ok(a.media>=24,JSON.stringify(a));assert.equal(a.cards,TIMELINE_EVENTS.filter(e=>e.title).length);
    assert.ok(a.major>=24&&a.minor>=16,JSON.stringify(a));assert.equal(a.mobile,a.width<=760,JSON.stringify(a));
    if(a.width<=390)assert.equal(a.columns,1,JSON.stringify(a));
    if(a.width>=1024)assert.equal(a.columns,2,JSON.stringify(a));
@@ -163,19 +164,23 @@ test('Contextual actions match linked titles and translate in all locales',()=>{
  }
  });
 
-test('Editorial archive uses only local verified images; preserves links, notes and all locales',()=>{
+test('Editorial archive uses only local verified images; preserves links, notes and all locales',async()=>{
  for(const l of locales){
  const html=timelinePage(home,l);
  const urls=[...html.matchAll(/src="(\/about\/timeline\/assets\/[^"]+)"/g)].map(m=>m[1]);
- assert.equal(urls.length,19);
+ assert.equal(urls.length,18);
  for(const url of urls){assert.ok(readFileSync(new URL('../public'+url,import.meta.url)).length>100);assert.equal(routePortalRequest(new Request(origin+url)).isPortal,true)}
  assert.match(html,/src="\/about\/timeline\/assets\/el-limbo.png"/);
  assert.match(html,/src="\/about\/timeline\/assets\/ddlc.png"/);
  assert.match(html,/data-icon="flag"/);
  assert.match(html,/data-icon="plane-takeoff"/);
  assert.match(html,/data-icon="drama"/);
+ for(const icon of ["drama","music","book-open","clapperboard","gamepad-2","flag","wand-sparkles","users","plane-takeoff"])assert.ok(html.includes(`data-icon="${icon}"`),icon);
  assert.equal((html.match(/<a class="journey-action"/g)||[]).length,24);
  }
+ const imageURL=origin+'/about/timeline/assets/el-limbo.png';
+ const actualAsset={ASSETS:{fetch:async request=>new Response(readFileSync(new URL('../public'+new URL(request.url).pathname,import.meta.url)),{headers:{'Content-Type':'image/png'}})}};
+ const response=await worker.fetch(new Request(imageURL),actualAsset,{});assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'image/png');assert.ok((await response.arrayBuffer()).byteLength>100);
  assert.equal(routePortalRequest(new Request(origin+'/about/timeline/assets/unknown.png')).response.status,404);
  assert.equal(routePortalRequest(new Request(origin+'/about/timeline/assets/el-limbo.png',{method:'POST'})).response.status,405);
 });
