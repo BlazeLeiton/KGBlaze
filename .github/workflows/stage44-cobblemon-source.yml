@@ -1,0 +1,41 @@
+name: Stage 44 Cobblemon source retrieval
+on:
+  push:
+    branches: [relight/stage44-cobblemon-source]
+    paths: [.github/workflows/stage44-cobblemon-source.yml]
+permissions:
+  contents: read
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve approved original emblem
+        run: |
+          curl --fail --location --max-time 30 'https://avatars.githubusercontent.com/u/119088786?v=4' -o /tmp/cobblemon-original
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          from collections import deque
+          import base64, io
+          im=Image.open('/tmp/cobblemon-original').convert('RGBA')
+          w,h=im.size
+          p=im.load()
+          q=deque([(x,0) for x in range(w)]+[(x,h-1) for x in range(w)]+[(0,y) for y in range(h)]+[(w-1,y) for y in range(h)])
+          seen=set()
+          while q:
+              x,y=q.popleft()
+              if (x,y) in seen or not (0<=x<w and 0<=y<h): continue
+              seen.add((x,y))
+              r,g,b,a=p[x,y]
+              if a==0 or (min(r,g,b)>=225 and max(r,g,b)-min(r,g,b)<=20):
+                  p[x,y]=(r,g,b,0)
+                  q.extend(((x-1,y),(x+1,y),(x,y-1),(x,y+1)))
+          im=im.crop(im.getbbox())
+          im.thumbnail((256,256), Image.Resampling.LANCZOS)
+          buf=io.BytesIO()
+          im.save(buf,format='PNG',optimize=True)
+          data=base64.b64encode(buf.getvalue()).decode()
+          print('ASSET_BEGIN')
+          for i in range(0,len(data),2000): print('ASSET:'+data[i:i+2000])
+          print('ASSET_END')
+          PY
