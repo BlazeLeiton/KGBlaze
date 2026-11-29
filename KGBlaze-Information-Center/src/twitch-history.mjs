@@ -57,7 +57,7 @@ async function daily(env,fetchImpl,token,time,day){
  if(![channel,videos,clips,profile,schedule,teams,emotes,badges,extensions,cheermotes].some(x=>x.ok)&&followers===null)return;
  await env.DB.prepare("INSERT OR IGNORE INTO twitch_history_daily(day_ms,payload) VALUES (?,?)").bind(day,JSON.stringify({source:'twitch_helix',observedAt:new Date(time).toISOString(),followers,channel,videos,clips,profile,schedule,teams,emotes,badges,extensions,cheermotes})).run();
 }
-export async function syncTwitchHistory(env,{now=new Date(),slot=now,fetchImpl=fetch,observation}={}){
+export async function syncTwitchHistory(env,{now=new Date(),slot=now,fetchImpl=fetch,observation,metadata=true}={}){
  if(!valid(env)||!Number.isFinite(+now)||!Number.isFinite(+slot))return bad('disabled_or_not_configured');
  const time=+now,t=Math.floor(+slot/STEP)*STEP,day=Math.floor(time/DAY)*DAY;
  if(t>time||time-t>STEP*2)return bad('invalid_slot');
@@ -75,7 +75,7 @@ export async function syncTwitchHistory(env,{now=new Date(),slot=now,fetchImpl=f
    if(!id(s.id)||!num(s.viewers)||!date(s.startedAt)||Date.parse(s.startedAt)>time+30000)return bad('invalid_stream_response');
    await env.DB.prepare("INSERT OR IGNORE INTO twitch_history_samples(slot_ms,stream_id,category,viewers,started_at) VALUES (?,?,?,?,?)").bind(t,s.id,str(s.category),s.viewers,s.startedAt).run();
   }
-  if(new Date(t).getUTCMinutes()===0){
+  if(metadata&&new Date(t).getUTCHours()>=9&&new Date(t).getUTCMinutes()===0){
    const existing=await env.DB.prepare("SELECT day_ms FROM twitch_history_daily WHERE day_ms=?").bind(day).first();
    if(!existing){const token=await twitchToken(env,fetchImpl,time);await daily(env,fetchImpl,token,time,day);}
   }
