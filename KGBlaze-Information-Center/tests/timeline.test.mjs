@@ -31,7 +31,7 @@ test('timeline is explicitly routed; aliases and method restrictions stay narrow
  assert.equal(head.status,200);assert.equal(await head.text(),'');
 });
 test('approved chronology and three complete localizations, preserving hierarchy and privacy',()=>{
- assert.equal(TIMELINE_EVENTS.length,53);
+ assert.equal(TIMELINE_EVENTS.length,54);
  for(const v of [...Object.values(TIMELINE_COPY),...Object.values(TIMELINE_KINDS),...TIMELINE_EVENTS.flatMap(e=>[e.title,e.desc,e.d,e.stat])])if(Array.isArray(v)){assert.equal(v.length,3);assert.ok(v.every(s=>typeof s==='string'&&s.length))}
  const count=TIMELINE_EVENTS.filter(e=>e.title).length;
  for(const lang of locales){
@@ -147,3 +147,18 @@ test('Contextual actions match linked titles and translate in all locales',()=>{
  assert.doesNotMatch(html,/content:\s*" ↗"/);
  }
 });
+
+ test('Partnerships factual synchronization preserves chronology, localized titles and contextual actions',()=>{
+ const title=e=>Array.isArray(e.title)?e.title[0]:e.title;
+ const production=TIMELINE_EVENTS.find(e=>title(e)==='El limbo · Producción');
+ const preview=TIMELINE_EVENTS.find(e=>title(e)==='El limbo · Avant-première');
+ const channel=TIMELINE_EVENTS.find(e=>title(e)==='El limbo · Estreno en el canal');
+ assert.equal(production.y,'2022');assert.equal(preview.y,'2024');assert.equal(channel.y,'2025');
+ assert.equal(preview.d[0],'16 de mayo');assert.match(preview.desc[0],/anunciada/);
+ assert.equal(channel.title[1],'Limbo · Channel premiere');assert.equal(channel.title[2],'Limbo・チャンネル初公開');
+ const concert=TIMELINE_EVENTS.find(e=>title(e)==='Sueño Liminal');assert.equal(concert.d[0],'21 de febrero');assert.match(concert.desc[2],/VTuberデビュー2周年/);
+ for(const [i,l] of locales.entries()){
+ const html=timelinePage(home,l);assert.ok(html.includes('Nuqleo'));assert.ok(html.includes('AdaShima and Chill'));assert.ok(html.includes('Doki Doki Reading Club'));assert.ok(html.includes('cg5N4YDEZPo'));
+ assert.ok(html.includes(['El limbo · Avant-première','Limbo · Preview screening','Limbo・先行上映'][i]));
+ }
+ });

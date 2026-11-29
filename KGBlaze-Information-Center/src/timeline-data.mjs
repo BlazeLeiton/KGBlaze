@@ -165,9 +165,9 @@ export const TIMELINE_EVENTS=[
       "El libro de la vida・スペイン公演"
     ],
     "desc": [
-      "Funciones de teatro musical en Castilla y León, España. Participación actoral acreditada mediante certificado.",
-      "Musical theatre performances in Castile and León, Spain. Acting participation confirmed by a certificate.",
-      "スペインのカスティーリャ・イ・レオン州でミュージカルに出演。参加証明書あり。"
+      "Participación como General Posada (padre de María) en cinco funciones de teatro musical en Castilla y León, España. Participación acreditada mediante certificado.",
+      "Portrayal of General Posada (María's father) in five musical theatre performances in Castile and León, Spain. Participation confirmed by a certificate.",
+      "スペインのカスティーリャ・イ・レオン州で全5公演のミュージカルにポサダ将軍（マリアの父）役で出演。参加証明書あり。"
     ],
     "stat": [
       "5 funciones",
@@ -251,11 +251,11 @@ export const TIMELINE_EVENTS=[
     "k": "reading",
     "c": "reading",
     "s": "wide",
-    "title": "Doki Doki Reading Club",
+    "title": "AdaShima and Chill",
     "desc": [
-      "Proyecto colectivo de lectura dramatizada con interpretación de voces, que abarcó los primeros once volúmenes de Adachi y Shimamura, además de historias y textos complementarios.",
-      "A collaborative dramatic reading project featuring voice acting, covering the first eleven volumes of Adachi and Shimamura, as well as supplementary stories and texts.",
-      "登場人物の声を演じ分ける共同朗読企画。『安達としまむら』の第1巻から第11巻までをはじめ、関連する物語や補足テキストも朗読。"
+      "Proyecto de lectura dramatizada en inglés de Doki Doki Reading Club, con reparto rotativo, que abarcó los primeros once volúmenes de Adachi y Shimamura y contenidos complementarios.",
+      "An English-language dramatic reading project by Doki Doki Reading Club, with a rotating cast, covering the first eleven volumes of Adachi and Shimamura and supplementary material.",
+      "Doki Doki Reading Clubによる英語の共同朗読企画。登場人物の声を演じ分け、配役を交代しながら『安達としまむら』の第1巻から第11巻までと関連作品を朗読。"
     ],
     "stat": null
   },
@@ -303,9 +303,9 @@ export const TIMELINE_EVENTS=[
     "y": "2022",
     "c": "reading",
     "desc": [
-      "Doki Doki Reading Club · En curso",
-      "Doki Doki Reading Club · Ongoing",
-      "Doki Doki Reading Club・活動継続中"
+      "AdaShima and Chill · En curso",
+      "AdaShima and Chill · Ongoing",
+      "AdaShima and Chill・活動継続中"
     ],
     "s": "continuity"
   },
@@ -468,14 +468,14 @@ export const TIMELINE_EVENTS=[
     "c": "film",
     "s": "wide",
     "title": [
-      "El Limbo · Producción",
-      "El Limbo · Production",
-      "El Limbo・制作"
+      "El limbo · Producción",
+      "Limbo · Production",
+      "Limbo・制作"
     ],
     "desc": [
-      "Participación actoral y colaboración en la producción del cortometraje.",
-      "Acting and production assistance on the short film.",
-      "短編映画に出演し、制作にも協力。"
+      "Interpretación del gerente y asistencia de campo en producción y sonido del cortometraje de ciencia ficción y terror realizado en Viviendo Cine.",
+      "Portrayal of the restaurant manager and on-set production and sound assistance in the science fiction and horror short film made at Viviendo Cine.",
+      "Viviendo CineのSF・ホラー短編映画に店長役で出演し、撮影現場で制作・録音の補助を担当。"
     ],
     "stat": null
   },
@@ -483,9 +483,9 @@ export const TIMELINE_EVENTS=[
     "y": "2023",
     "c": "reading",
     "desc": [
-      "Doki Doki Reading Club · En curso",
-      "Doki Doki Reading Club · Ongoing",
-      "Doki Doki Reading Club・活動継続中"
+      "AdaShima and Chill · En curso",
+      "AdaShima and Chill · Ongoing",
+      "AdaShima and Chill・活動継続中"
     ],
     "s": "continuity"
   },
@@ -671,9 +671,9 @@ export const TIMELINE_EVENTS=[
     "y": "2023",
     "c": "reading",
     "desc": [
-      "15 de julio · Concluye Doki Doki Reading Club",
-      "July 15 · Doki Doki Reading Club concludes",
-      "7月15日・Doki Doki Reading Clubの活動終了"
+      "15 de julio · Concluye AdaShima and Chill",
+      "July 15 · AdaShima and Chill concludes",
+      "7月15日・AdaShima and Chillの活動終了"
     ],
     "s": "continuity"
   },
@@ -721,9 +721,9 @@ export const TIMELINE_EVENTS=[
     "y": "2023",
     "c": "youtube",
     "desc": [
-      "La comunidad también crece. Durante este año concluye Doki Doki Reading Club y se celebra la llegada a los 500 suscriptores en YouTube.",
-      "The community also grows. Doki Doki Reading Club concludes this year, while the YouTube channel celebrates reaching 500 subscribers.",
-      "コミュニティも成長を続ける。Doki Doki Reading Clubが活動を終え、YouTubeではチャンネル登録者500人を達成。"
+      "La comunidad también crece. Durante este año concluye AdaShima and Chill y se celebra la llegada a los 500 suscriptores en YouTube.",
+      "The community also grows. AdaShima and Chill concludes this year, while the YouTube channel celebrates reaching 500 subscribers.",
+      "コミュニティも成長を続ける。AdaShima and Chillが活動を終え、YouTubeではチャンネル登録者500人を達成。"
     ],
     "s": "note"
   },
@@ -784,18 +784,44 @@ export const TIMELINE_EVENTS=[
   {
     "y": "2024",
     "d": [
-      "Febrero",
-      "February",
-      "2月"
+      "21 de febrero",
+      "February 21",
+      "2月21日"
     ],
     "k": "concert",
     "c": "music",
     "s": "major",
-    "title": "Sueño Liminal",
+    "title": [
+      "Sueño Liminal",
+      "Liminal Dream",
+      "Sueño Liminal"
+    ],
     "desc": [
-      "Concierto conmemorativo del segundo aniversario VTuber, realizado en un estudio de grabación dedicado.",
-      "Second VTuber anniversary concert, performed in a dedicated recording studio.",
-      "VTuberデビュー2周年を記念し、専用のレコーディングスタジオでコンサートを開催。"
+      "Concierto conmemorativo del segundo aniversario del debut VTuber, realizado en el estudio de grabación de Nuqleo, espacio de la SEJUVE de Querétaro.",
+      "Concert commemorating the second anniversary of the VTuber debut, performed at the Nuqleo recording studio, a facility of the Querétaro Youth Secretariat (SEJUVE).",
+      "VTuberデビュー2周年を記念し、ケレタロ州青少年局（SEJUVE）の施設Nuqleoのレコーディングスタジオでコンサートを開催。"
+    ],
+    "stat": null
+  },
+  {
+    "y": "2024",
+    "d": [
+      "16 de mayo",
+      "May 16",
+      "5月16日"
+    ],
+    "k": "premiere",
+    "c": "film",
+    "s": "wide",
+    "title": [
+      "El limbo · Avant-première",
+      "Limbo · Preview screening",
+      "Limbo・先行上映"
+    ],
+    "desc": [
+      "Avant-première anunciada por Viviendo Cine en Cinépolis Forjadores, La Paz, Baja California Sur.",
+      "Preview screening announced by Viviendo Cine at Cinépolis Forjadores, La Paz, Baja California Sur.",
+      "Viviendo Cineがバハ・カリフォルニア・スル州ラパスのCinépolis Forjadoresでの先行上映を告知。"
     ],
     "stat": null
   },
@@ -914,14 +940,14 @@ export const TIMELINE_EVENTS=[
     "c": "film",
     "s": "major feature",
     "title": [
-      "El Limbo · Estreno en el canal",
-      "El Limbo · Channel premiere",
-      "El Limbo・チャンネル初公開"
+      "El limbo · Estreno en el canal",
+      "Limbo · Channel premiere",
+      "Limbo・チャンネル初公開"
     ],
     "desc": [
-      "Tras su producción entre 2022 y 2023, el cortometraje finalmente llega al canal durante el especial La verdadera velada del año.",
-      "Following production in 2022–2023, the short film finally premieres on the channel during the special La verdadera velada del año.",
-      "2022年から2023年にかけて制作した短編映画を、特別配信「La verdadera velada del año」でついに公開。"
+      "Tras la avant-première anunciada en 2024, el cortometraje se presenta por primera vez en el canal durante el especial La verdadera velada del año.",
+      "Following the preview screening announced for 2024, the short film premieres on the channel during the special La verdadera velada del año.",
+      "2024年に先行上映が告知された短編映画を、特別配信「La verdadera velada del año」でチャンネル初公開。"
     ],
     "stat": null
   },
