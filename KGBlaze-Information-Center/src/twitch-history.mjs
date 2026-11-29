@@ -14,7 +14,7 @@ async function ensure(db){
 async function helix(env,fetchImpl,token,path,params){
  const url=new URL('https://api.twitch.tv/helix/'+path);
  for(const [k,v] of Object.entries(params))url.searchParams.set(k,v);
- const res=await fetchImpl(url.toString(),{headers:{'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token},redirect:'error'});
+ const res=await fetchImpl(url.toString(),{headers:{'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token},redirect:'manual'});
  if(!res.ok)throw Error('provider_http_'+res.status);
  const d=await res.json();
  if(path==='schedule'){if(!d?.data||!Array.isArray(d.data.segments))throw Error('invalid_provider_response');}else if(path==='users/extensions'){if(!d?.data||typeof d.data.panel!=='object'||d.data.panel===null)throw Error('invalid_provider_response');}else if(!Array.isArray(d?.data))throw Error('invalid_provider_response');

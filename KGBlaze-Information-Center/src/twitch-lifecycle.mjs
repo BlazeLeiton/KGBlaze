@@ -36,19 +36,32 @@ export async function handleTwitchLifecycleWebhook(req,env,{now=Date.now()}={}){
 }
 export async function manageTwitchLifecycle(env,{register=false,fetchImpl=fetch,now=Date.now()}={}){
  if(!ready(env)||!env.TWITCH_CLIENT_ID||!env.TWITCH_CLIENT_SECRET)return bad('disabled_or_secret_missing');
- try{
-  const token=await twitchToken(env,fetchImpl,now),headers={'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token,'Content-Type':'application/json'},url='https://api.twitch.tv/helix/eventsub/subscriptions';
-  let after=null,complete=false;const current=[];
-  for(let i=0;i<10;i++){const r=await fetchImpl(url+(after?'?after='+encodeURIComponent(after):''),{headers,redirect:'error'});if(!r.ok)return bad('list_http_'+r.status);const d=await r.json();if(!Array.isArray(d.data))return bad('invalid_response');current.push(...d.data);after=d.pagination?.cursor;if(!after){complete=true;break;}}
-  if(!complete)return bad('list_incomplete');
-  const states={};
-  for(const [type,version] of Object.entries(VERSIONS)){
-   const match=current.find(x=>x.type===type&&x.version===version&&x.condition?.broadcaster_user_id===OWNER&&x.transport?.callback===TWITCH_LIFECYCLE_CALLBACK);
-   if(match){states[type]=match.status;continue;}
-   if(!register){states[type]='not_registered';continue;}
-   const r=await fetchImpl(url,{method:'POST',headers,redirect:'error',body:JSON.stringify({type,version,condition:{broadcaster_user_id:OWNER},transport:{method:'webhook',callback:TWITCH_LIFECYCLE_CALLBACK,secret:env.TWITCH_EVENTSUB_SECRET}})});
-   states[type]=r.ok?'registration_requested':'http_'+r.status;
-  }
-  return {ok:true,states};
- }catch{return bad('provider_unavailable')}
+ // Never return upstream bodies, credentials, callback secrets or raw exception messages.
+ // Separate authentication, network, HTTP, JSON and schema errors.
+ let token;
+ try{token=await twitchToken(env,fetchImpl,now);}catch{return bad('app_token_unavailable');}
+ const headers={'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},url='https://api.twitch.tv/helix/eventsub/subscriptions';
+ let after=null,complete=false;const current=[];
+ for(let i=0;i<10;i++){
+  let r;try{r=await fetchImpl(url+(after?'?after='+encodeURIComponent(after):''),{headers,redirect:'manual'});}catch{return bad('eventsub_list_fetch_failed');}
+  if(!r?.ok)return bad('eventsub_list_http_'+(Number.isInteger(r?.status)?r.status:'unknown'));
+  let d;try{d=await r.json();}catch{return bad('eventsub_list_invalid_json');}
+  if(!Array.isArray(d?.data))return bad('eventsub_list_invalid_schema');
+  current.push(...d.data);const next=d.pagination?.cursor;
+  if(!next){complete=true;break;}
+  if(typeof next!=='string'||next===after)return bad('eventsub_list_invalid_cursor');
+  after=next;
+ }
+ if(!complete)return bad('eventsub_list_incomplete');
+ const states={};
+ for(const [type,version] of Object.entries(VERSIONS)){
+  const match=current.find(x=>x?.type===type&&x.version===version&&x.condition?.broadcaster_user_id===OWNER&&x.transport?.callback===TWITCH_LIFECYCLE_CALLBACK);
+  if(match){states[type]=typeof match.status==='string'&&/^[a-z_]{1,64}$/.test(match.status)?match.status:'unknown';continue;}
+  if(!register){states[type]='not_registered';continue;}
+  try{
+   const r=await fetchImpl(url,{method:'POST',headers,redirect:'manual',body:JSON.stringify({type,version,condition:{broadcaster_user_id:OWNER},transport:{method:'webhook',callback:TWITCH_LIFECYCLE_CALLBACK,secret:env.TWITCH_EVENTSUB_SECRET}})});
+   states[type]=r?.ok?'registration_requested':'http_'+(Number.isInteger(r?.status)?r.status:'unknown');
+  }catch{states[type]='registration_fetch_failed';}
+ }
+ return {ok:true,states};
 }
