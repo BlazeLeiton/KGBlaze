@@ -59,7 +59,7 @@ export const TIMELINE_KINDS={
   "cover": [
     "Primer cover",
     "First cover",
-    "初のカバー曲"
+    "初の公開カバー"
   ],
   "live": [
     "Primeros directos",
@@ -117,7 +117,7 @@ export const TIMELINE_KINDS={
   "identity": [
     "Identidad VTuber",
     "VTuber identity",
-    "VTuberの姿"
+    "VTuberモデル"
   ],
   "project": [
     "Proyecto",
@@ -255,7 +255,7 @@ export const TIMELINE_EVENTS=[
     "desc": [
       "Proyecto colectivo de lectura dramatizada con interpretación de voces, que abarcó los primeros once volúmenes de Adachi y Shimamura, además de historias y textos complementarios.",
       "A collaborative dramatic reading project featuring voice acting, covering the first eleven volumes of Adachi and Shimamura, as well as supplementary stories and texts.",
-      "声の演技を交えた共同朗読プロジェクト。『安達としまむら』の第1巻から第11巻までに加え、関連する物語や補足テキストも朗読した。"
+      "登場人物の声を演じ分ける共同朗読企画。『安達としまむら』の第1巻から第11巻までをはじめ、関連する物語や補足テキストも朗読。"
     ],
     "stat": null
   },
@@ -277,7 +277,7 @@ export const TIMELINE_EVENTS=[
     "desc": [
       "Mashup de las versiones de yanaginagi y Nao Toyama del opening de Oregairu Zoku.",
       "A mashup of the yanaginagi and Nao Toyama versions of the Oregairu Zoku opening theme.",
-      "『やはり俺の青春ラブコメはまちがっている。続』のオープニング曲を、やなぎなぎ版と東山奈央版のマッシュアップで制作。"
+      "『やはり俺の青春ラブコメはまちがっている。続』のオープニングテーマ「春擬き」のやなぎなぎ版と東山奈央版をマッシュアップ。"
     ],
     "stat": null
   },
@@ -295,7 +295,7 @@ export const TIMELINE_EVENTS=[
     "desc": [
       "Publicación del primer cover en español, del tema de cierre de Selection Project, interpretado originalmente por 9-tie.",
       "The first Spanish-language cover, of the Selection Project ending theme originally performed by 9-tie.",
-      "初のスペイン語カバー曲を公開。原曲は9-tieが歌う『SELECTION PROJECT』のエンディングテーマ。"
+      "初のカバー楽曲をスペイン語で公開。原曲は9-tieが歌う『SELECTION PROJECT』のエンディングテーマ。"
     ],
     "stat": null
   },
@@ -713,7 +713,7 @@ export const TIMELINE_EVENTS=[
     "desc": [
       "Cobertura y comentario en directo de una carrera de Fórmula 1.",
       "Live coverage and commentary of a Formula 1 race.",
-      "F1グランプリのライブ実況・解説を実施。"
+      "F1グランプリの同時視聴・実況を実施。"
     ],
     "stat": null
   },
@@ -795,7 +795,7 @@ export const TIMELINE_EVENTS=[
     "desc": [
       "Concierto conmemorativo del segundo aniversario VTuber, realizado en un estudio de grabación dedicado.",
       "Second VTuber anniversary concert, performed in a dedicated recording studio.",
-      "VTuber活動2周年を記念し、専用のレコーディングスタジオでコンサートを開催。"
+      "VTuberデビュー2周年を記念し、専用のレコーディングスタジオでコンサートを開催。"
     ],
     "stat": null
   },
@@ -848,7 +848,7 @@ export const TIMELINE_EVENTS=[
     "title": [
       "suscriptores en YouTube",
       "YouTube subscribers",
-      "YouTubeチャンネル登録者"
+      "YouTubeチャンネル登録者数"
     ],
     "desc": null,
     "stat": [
@@ -881,7 +881,7 @@ export const TIMELINE_EVENTS=[
     "desc": [
       "Fórmula 1 · Coberturas y comentarios en directo durante la temporada, incluido el Gran Premio de la Ciudad de México 2024 (27 de octubre).",
       "Formula 1 · Live coverage and commentary throughout the season, including the 2024 Mexico City Grand Prix (October 27).",
-      "F1・シーズンを通じて複数のグランプリをライブ実況・解説。10月27日には2024年メキシコシティGPを配信。"
+      "F1・シーズンを通じてグランプリの同時視聴・実況を実施。10月27日には2024年メキシコシティGPを取り上げた。"
     ],
     "s": "note"
   },
@@ -938,12 +938,12 @@ export const TIMELINE_EVENTS=[
     "title": [
       "Rediseño mayor de los avatares",
       "Major avatar redesign",
-      "アバターの大幅リニューアル"
+      "VTuberモデルの大幅リニューアル"
     ],
     "desc": [
       "El especial también presenta una renovación de los avatares, con corrección de tonos de piel, nuevos detalles y elementos adicionales.",
       "The special also introduces redesigned avatars with adjusted skin tones, refined details and additional assets.",
-      "同じ特別配信で、肌の色味の調整や細部の改善、新たなパーツの追加を行ったアバターも披露。"
+      "同じ特別配信で、肌の色味の調整や細部の改善、新たなパーツの追加を行ったVTuberモデルもお披露目。"
     ],
     "stat": null
   },
@@ -1017,7 +1017,7 @@ export const TIMELINE_EVENTS=[
     "desc": [
       "Fórmula 1 · Continúan las coberturas y comentarios de carreras durante la temporada.",
       "Formula 1 · Live race coverage and commentary continues throughout the season.",
-      "F1・シーズンを通じたレースのライブ実況・解説を継続。"
+      "F1・シーズンを通じてレースの同時視聴・実況を継続。"
     ],
     "s": "note"
   },
