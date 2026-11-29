@@ -26,6 +26,8 @@ export function routePortalRequest(request){
  const methods={
   '/departures/api/admin/publish':['POST'],
   '/departures/api/admin/partnerships/audience':['GET','POST'],
+  '/departures/api/admin/partnerships/twitch-eventsub':['GET','POST'],
+  '/departures/api/admin/partnerships/twitch-history':['GET','POST'],
   '/departures/api/admin/preview':['POST'],
   '/departures/api/admin/snapshot':['GET','HEAD'],
   '/departures/api/admin/sync':['GET','HEAD'],
@@ -102,7 +104,8 @@ export function routePortalRequest(request){
   '/api/admin/recognition/twitch/disconnect',
   '/api/admin/recognition/twitch/members/status',
   '/api/admin/recognition/twitch/members/sync',
-  '/api/admin/recognition/twitch/members/consent','/api/admin/music-radar','/api/admin/partnerships/audience'];
+  '/api/admin/recognition/twitch/members/consent','/api/admin/music-radar','/api/admin/partnerships/audience',
+  '/api/admin/partnerships/twitch-eventsub','/api/admin/partnerships/twitch-history'];
  if(internalPath.startsWith('/api')&&!publicAPI.includes(internalPath)&&
     !adminAPI.includes(internalPath))
   return {response:error(404,'NOT_FOUND')};
