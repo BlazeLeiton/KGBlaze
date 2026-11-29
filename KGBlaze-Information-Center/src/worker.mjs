@@ -4,7 +4,7 @@ import {EMPTY_AGENDA,normalizeEditorial,publishReconcile,publicAgenda,toSyncEnve
 import {runManualYouTubePreflight} from '../experiments/youtube-matching/preflight.mjs';
 import {readYouTubeKnownVideos} from '../experiments/youtube-matching/read-only-source.mjs';
 import {runScheduledYouTubeSync} from './youtube-sync.mjs';
-import {PARTNERSHIP_PATHS,PARTNERSHIP_HERO_ASSET,partnershipsPage} from './partnerships-page.mjs';
+import {PARTNERSHIP_PATHS,PARTNERSHIP_HERO_ASSETS,partnershipsPage} from './partnerships-page.mjs';
 import {projectPartnershipsAudience} from './partnerships-projection.mjs';
 import {PARTNERSHIPS_CONTACT_PATH} from './partnerships-http.mjs';
 import {readPartnershipContactInbox,deletePartnershipContact,purgePartnershipContact} from './partnerships-contact.mjs';
@@ -450,7 +450,7 @@ export default {
     return new Response(req.method==='HEAD'?null:home.body,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
    }
    if(routed.isPortal&&dashboardPath===PARTNERSHIPS_CONTACT_PATH)return err(404,'NOT_FOUND');
-   if(routed.isPortal&&dashboardPath===PARTNERSHIP_HERO_ASSET){
+   if(routed.isPortal&&PARTNERSHIP_HERO_ASSETS.has(dashboardPath)){
     if(env.PARTNERSHIPS_PUBLIC_ENABLED!=='true')return err(404,'NOT_FOUND');
     if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
     return env.ASSETS.fetch(routed.request);

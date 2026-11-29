@@ -1,3 +1,8 @@
-# Partnerships original profile composition
+# Partnerships original profile artwork layers
 
-Required file: `hero-duo.webp` (1120 × 760, alpha WebP). Original artwork only; no redrawing or generated images. Expected Git blob SHA: `4a6dea0faca94632c1d65498a96d865e73282d3f`. Keep draft until uploaded and verified.
+Place these two transparent WebP files in this directory (no merged hero required):
+
+- `hero-male.webp` — 1080 × 995, 63,098 bytes, Git blob SHA `87386f1bdaaf3c219518aacbc07beb36394ad023`
+- `hero-female.webp` — 840 × 1285, 131,030 bytes, Git blob SHA `20d30be5d8bf1a670b48419ff6b8f842969f0178`
+
+Both use the owner's supplied original illustrations; cropped to omit unused margins/lower body, no generated artwork or distortion. Position, scale, stacking and shared fade are controlled in partnerships-page.mjs. Keep draft until both binaries are uploaded and visual review is complete.
