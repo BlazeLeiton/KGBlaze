@@ -1,4 +1,4 @@
-name: Recover timeline historical thumbnails
+name: Recover timeline historical thumbnails and game logos
 on:
   push:
     branches: [relight/timeline-media-recovery]
@@ -52,6 +52,54 @@ jobs:
               manifest[slug]=result
           (root/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
           print(json.dumps(manifest,ensure_ascii=False,indent=2))
+          PY
+      - name: Validate transparent game logos
+        run: |
+          python - <<'PY'
+          import urllib.request, json, io, hashlib
+          from pathlib import Path
+          from PIL import Image
+          root=Path('docs/timeline-media-recovery/logos')
+          root.mkdir(parents=True,exist_ok=True)
+          base='https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'
+          legacy='https://cdn.cloudflare.steamstatic.com/steam/apps/'
+          urls={
+            'skywalker-saga':[base+'920210/logo.png',legacy+'920210/logo.png'],
+            'jedi-fallen-order':[base+'1172380/logo.png',legacy+'1172380/logo.png'],
+            'tower-of-fantasy':[base+'2064650/6f1f8668533bbed94943bc280d38cae91b7f7800/logo.png',legacy+'2064650/logo.png'],
+            'hogwarts-legacy':[base+'990080/e2ce25b57c0c7c6526dc0ad4f4a6715dc0db59ce/logo.png',legacy+'990080/logo.png'],
+            'little-nightmares-original':[legacy+'424840/logo.png','https://www.pngkit.com/png/detail/275-2754357_bandai-namco-entertainment-europe-and-titan-comics-little.png'],
+            'little-nightmares-ii':[base+'860510/logo.png',legacy+'860510/logo.png'],
+            'needy-streamer-overload':[base+'1451940/logo.png',legacy+'1451940/logo.png'],
+            'ddlc':[base+'698780/logo.png',legacy+'698780/logo.png'],
+            'ddlc-plus':['https://serenityforge.com/media/pages/games/doki-doki-literature-club-plus/press-kit/ed3f0c34be-1623434941/game-logo.png',base+'1388880/b3b0a0662562fd5f39163b238b954af3c7b62bd5/logo.png'],
+            'palworld':[base+'1623730/logo.png',legacy+'1623730/logo.png']
+          }
+          m={}
+          for name,candidates in urls.items():
+              result={'attempts':[]}
+              for url in candidates:
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
+                      with urllib.request.urlopen(req,timeout=12) as response:
+                          raw=response.read(6000001)
+                      with Image.open(io.BytesIO(raw)) as im:
+                          im.load()
+                          if im.format!='PNG': raise ValueError('Not PNG')
+                          alpha=im.convert('RGBA').getchannel('A')
+                          h=alpha.histogram()
+                          n=im.width*im.height
+                          if h[0]/n<.05 or sum(h[1:])/n<.01: raise ValueError('No meaningful transparency or blank')
+                          if min(alpha.getpixel(p) for p in [(0,0),(im.width-1,0),(0,im.height-1),(im.width-1,im.height-1)])!=0: raise ValueError('No transparent corner')
+                          result.update(source=url,size=list(im.size),mode=im.mode,transparent_pixels=h[0],transparent_pct=round(100*h[0]/n,2),sha256=hashlib.sha256(raw).hexdigest(),path=str(root/(name+'.png')))
+                          (root/(name+'.png')).write_bytes(raw)
+                          # small preview for inspection, no edits to original
+                          prev=im.convert('RGBA');prev.thumbnail((480,280));prev.save(root/(name+'-preview.png'))
+                      break
+                  except Exception as e: result['attempts'].append({'url':url,'error':str(e)})
+              m[name]=result
+          (root/'manifest.json').write_text(json.dumps(m,indent=2)+'\n')
+          print(json.dumps(m,indent=2))
           PY
       - name: Preserve recovered assets only in review branch
         run: |
