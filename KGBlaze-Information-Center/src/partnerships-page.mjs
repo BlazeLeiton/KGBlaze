@@ -4,7 +4,7 @@ import {KG_CHROME_LABELS_V1} from './site-chrome-contract.mjs';
 import {V05_CSS,V05_VIEWS} from './partnerships-v05-template.mjs';
 const slugs=['rebel-mix','libro-vida','el-limbo','adashima','sueno-liminal'];
 export const PARTNERSHIP_PATHS=new Set(['/partnerships/','/partnerships/portfolio/',...slugs.map(x=>'/partnerships/portfolio/'+x+'/')]);
-export const PARTNERSHIP_HERO_ASSETS=new Set(['/partnerships/assets/hero-male.webp','/partnerships/assets/hero-female.webp','/partnerships/assets/adashima-v1-ch1.png','/partnerships/assets/libro-vida/certificado-publico.webp','/partnerships/assets/el-limbo/still-06.webp']);
+export const PARTNERSHIP_HERO_ASSETS=new Set(['/partnerships/assets/hero-male.webp','/partnerships/assets/hero-female.webp','/partnerships/assets/adashima-v1-ch1.png','/partnerships/assets/libro-vida/certificado-publico.webp','/partnerships/assets/el-limbo/still-06.webp',"/partnerships/assets/libro-vida/prensa-portada-20180328.jpg","/partnerships/assets/libro-vida/prensa-elenco-20180328.jpg","/partnerships/assets/libro-vida/gira-bambalinas-20180405.webp","/partnerships/assets/libro-vida/gira-madrid-20180329.webp","/partnerships/assets/libro-vida/gira-preparacion-20180405.webp"]);
 const langs=['es','en','ja'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const local=(es,en,ja)=>'<span data-en="'+esc(en)+'" data-es="'+esc(es)+'" data-ja="'+esc(ja)+'">'+esc(es)+'</span>';
