@@ -218,3 +218,5 @@ test('Simplified breadcrumb is localized without changing the page heading',()=>
  const headings=['Trayectoria artística','Artistic journey','活動の歩み'];
  for(const [i,l] of locales.entries()){const html=timelinePage(home,l);assert.ok(html.includes('<title>'+headings[i]+' | KGBlaze</title>'));const crumb=html.match(/<div class="journey-crumb">([\s\S]*?)<\/div>/);assert.ok(crumb);assert.equal(crumb[1].replace(/<[^>]+>/g,'').trim(),expected[i]);}
 });
+
+ test('international source-work titles preserve the local performance identity and linked project brands',()=>{const b=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El libro de la vida · Gira por España');assert.deepEqual(b.title,['El libro de la vida · Gira por España','The Book of Life · Spain tour','ブック・オブ・ライフ ～マノロの数奇な冒険～・スペイン公演']);const p=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El corazón delator');assert.deepEqual(p.title,['El corazón delator','The Tell-Tale Heart','告げ口する心臓']);assert.ok(TIMELINE_EVENTS.some(e=>e.desc?.[2]?.includes('ヘアスプレー')));assert.ok(TIMELINE_EVENTS.some(e=>Array.isArray(e.title)&&e.title[0]==='Palworld · Viajes Puchamon'&&e.title[2].includes('パルワールド')));});

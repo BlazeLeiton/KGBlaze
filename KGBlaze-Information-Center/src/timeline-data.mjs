@@ -166,8 +166,8 @@ export const TIMELINE_EVENTS=[
     "s": "major feature",
     "title": [
       "El libro de la vida · Gira por España",
-      "El libro de la vida · Spain tour",
-      "El libro de la vida・スペイン公演"
+      "The Book of Life · Spain tour",
+      "ブック・オブ・ライフ ～マノロの数奇な冒険～・スペイン公演"
     ],
     "desc": [
       "Participación como General Posada (padre de María) en cinco funciones de teatro musical en Castilla y León, España. Participación acreditada mediante certificado.",
@@ -214,8 +214,8 @@ export const TIMELINE_EVENTS=[
     "s": "wide",
     "title": [
       "El corazón delator",
-      "The Tell-Tale Heart (El corazón delator)",
-      "El corazón delator（告げ口心臓）"
+      "The Tell-Tale Heart",
+      "告げ口する心臓"
     ],
     "desc": [
       "Nueva participación escénica durante la etapa universitaria.",
@@ -425,7 +425,7 @@ export const TIMELINE_EVENTS=[
     "title": [
       "Tower of Fantasy",
       "Tower of Fantasy",
-      "幻塔 (Tower of Fantasy)"
+      "Tower of Fantasy（幻塔）"
     ],
     "desc": [
       "Inicio de una de las series más importantes y duraderas del canal.",
@@ -742,7 +742,7 @@ export const TIMELINE_EVENTS=[
     "k": "series",
     "c": "teal",
     "s": "minor wide",
-    "title": "Palworld · Viajes Puchamon",
+    "title": ["Palworld · Viajes Puchamon","Palworld · Viajes Puchamon","Palworld / パルワールド · Viajes Puchamon"],
     "desc": null,
     "stat": null
   },
