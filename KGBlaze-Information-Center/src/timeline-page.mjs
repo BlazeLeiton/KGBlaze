@@ -22,7 +22,7 @@ const links={
  "Cobblepals":"https://www.youtube.com/playlist?list=PLEnd6SFhXSlk45LcLf6EMmqiQQSbmqDTm",
  "Hogwarts Legacy":"https://www.youtube.com/playlist?list=PLEnd6SFhXSln0corKAWMl4_NEPfGTMRYm",
  'AdaShima and Chill':'https://www.youtube.com/channel/UCP6n-0Km8sV0tXSXN5VC7jA',
- 'LEGO Star Wars: The Skywalker Saga':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlkRqqzuYa-tk4AWSvK5D4uE',
+ 'LEGO Star Wars: La Saga de Skywalker':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlkRqqzuYa-tk4AWSvK5D4uE',
  'Tower of Fantasy':'https://www.youtube.com/playlist?list=PLEnd6SFhXSlm96Rkc7wMk-KORK6IG3Cht',
  'Only One Yell':'https://www.youtube.com/watch?v=aqNZaI72bGM',
  'Debut de Blaze Leiton':'https://www.youtube.com/watch?v=IYz__Ei5AcA',

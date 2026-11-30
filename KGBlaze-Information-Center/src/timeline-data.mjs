@@ -365,7 +365,7 @@ export const TIMELINE_EVENTS=[
     "c": "blue",
     "s": "minor",
     "title": [
-      "LEGO Star Wars: The Skywalker Saga",
+      "LEGO Star Wars: La Saga de Skywalker",
       "LEGO Star Wars: The Skywalker Saga",
       "レゴ スター・ウォーズ／スカイウォーカー・サーガ"
     ],
