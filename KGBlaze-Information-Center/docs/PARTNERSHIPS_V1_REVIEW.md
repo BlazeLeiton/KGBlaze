@@ -49,3 +49,7 @@ Owner supplied two further original stills, beach and scene by the wall. Both ar
 
 ## V05 release candidate
 Owner approved general page and option B; exact Spanish reach copy uses presencia en el extranjero. Restore recovered V05 layout with seven allowlisted paths (main, catalogue, five details), shared chrome, locale persistence, real audience projection, historical Twitch dated aggregates and no public third-party growth. No image generation or contact backend. Existing thumbnails only; missing media stay as text. Detailed project editorial review follows. Public audience flag requested by owner; raw storage remains restricted. CI and deployment must be verified separately.
+
+
+## V06 production refinements
+Fix unreachable duplicate carousel positions (clamped, distinct stops, responsive dots, arrow endpoints); compact hero with original art; localize affiliation names from official YouTube/Twitch/Epic documentation; Twitch hours beside followers and full-width community engagement beneath geography. Animate numeric labels and graph bars once per panel intersection, reduced-motion and no-JS fallbacks. YouTube geography uses same-period total views, no renormalization or invented countries; disclose partial report coverage. Observed public 29,938 views, Mexico 20.7%, Peru 1.9%, Nicaragua 1.3%, Argentina 0.4%, Bolivia 0.3%, US 0.2%; privacy limits possible, actual omitted rows not verified. No changes to data source gates or other surfaces.
