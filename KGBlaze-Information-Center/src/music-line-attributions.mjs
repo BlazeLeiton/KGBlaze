@@ -82,13 +82,14 @@ export const lineAttributions={
     ['Todos','Todos','Todos','Todos','unattributed','Todos','unattributed','Todos'],
     Array(8).fill('Todos'),
     Array(2).fill('Todos')
-   ]
+   ],
+   tv:[Array(4).fill('Todos'),['unattributed','unattributed','Todos','Todos','Live · Ichiko','Fu · Tokage','Yuki','Yuki'],['Todos','Tokage','Todos','Fu','Todos','Ichiko','Live'],['Todos','Todos','Todos','Todos','Todos','Todos','unattributed','unattributed'],Array(2).fill('Todos')]
   },
-  // Confirmed visual switches in the full video; applies to both same-text releases.
+  // Confirmed full-size switches; TV uses the first four stanzas plus the closing stanza.
   cuts:{
    '1:0':[{through:'despierte ',voice:'live'},{voice:'ichiko'}],
    '1:1':[{through:'El ruido, más menos cero en la ciudad ',voice:'fu'},{voice:'tokage'}],
-   '3:7':[{through:'Bien, lo que tu tengas',voice:'live'},{voice:'shared'}],
+   '3:7':[{through:'Bien, lo que tú tengas',voice:'live'},{voice:'shared'}],
    '10:4':[{through:'millón ',voice:'tokage'},{through:'atestiguan ',voice:'fu'},{voice:'ichiko'}],
    '3:2':[{through:'Jugarás en libertad ',voice:'live'},{voice:'ichiko'}],
    '3:6':[{through:'Hasta amanecer no acaba ',voice:'ichiko'},{voice:'tokage'}],
@@ -219,8 +220,7 @@ export function colorDivisionFromReference(lyric,slug){
  if(!lyric?.text||!spec||!palette)return lyric;
  const stanzas=lyric.text.trim().split(/\n\s*\n/).map(x=>x.split('\n'));
  const lineLabels=spec.versionLines?.[lyric.version||'full']||spec.lines;
- // The Gimi Gimi full and TV adaptations currently carry the same text,
- // but are kept as independent named versions.
+ // Full and TV are independent lyric versions.
  if(lineLabels&&(lineLabels.length!==stanzas.length||stanzas.some((rows,i)=>lineLabels[i].length!==rows.length)))
   throw new Error('Source/line division mismatch: '+slug);
  const partsFor=(line,cuts,key)=>{
