@@ -81,3 +81,14 @@ test('Book of Life and Limbo share gallery headings; Book of Life keeps four til
   assert.doesNotThrow(()=>new Function(h.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1]));
  }
 });
+
+test('all five Book of Life images are local and available, with one-way stable timeline links',()=>{
+ const files=['prensa-portada-20180328.jpg','prensa-elenco-20180328.jpg','gira-bambalinas-20180405.webp','gira-madrid-20180329.webp','gira-preparacion-20180405.webp'];
+ for(const f of files){const b=readFileSync(new URL('../public/partnerships/assets/libro-vida/'+f,import.meta.url));assert.ok(b.length>10000);if(f.endsWith('.jpg'))assert.equal(b.subarray(0,2).toString('hex'),'ffd8');else assert.equal(b.subarray(8,12).toString(),'WEBP');}
+ for(const lang of ['es','en','ja']){
+  for(const [slug,ids] of Object.entries({'libro-vida':['libro-vida-gira-2018'],'el-limbo':['el-limbo-produccion','el-limbo-avant-premiere','el-limbo-estreno-canal'],'rebel-mix':['rebel-mix-first-cover'],'adashima':['adashima-lectura'],'sueno-liminal':['sueno-liminal-concierto']})){
+   const page=partnershipsPage(home,lang,'/partnerships/portfolio/'+slug+'/');for(const id of ids)assert.ok(page.includes('href="/about/timeline/#'+id+'"'));
+  }
+  for(const page of [partnershipsPage(home,lang),partnershipsPage(home,lang,true),partnershipsPage(home,lang,'/partnerships/portfolio/libro-vida/')])assert.ok(page.includes('/partnerships/assets/libro-vida/prensa-portada-20180328.jpg'));
+ }
+});
