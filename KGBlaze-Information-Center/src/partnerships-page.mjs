@@ -8,7 +8,7 @@ export const PARTNERSHIP_HERO_ASSETS=new Set(['/partnerships/assets/hero-male.we
 const langs=['es','en','ja'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const local=(es,en,ja)=>'<span data-en="'+esc(en)+'" data-es="'+esc(es)+'" data-ja="'+esc(ja)+'">'+esc(es)+'</span>';
-const projectTimelineTitles={'rebel-mix':['Only One Yell'],'libro-vida':['El libro de la vida · Gira por España'],'el-limbo':['El limbo · Producción','El limbo · Avant-première','El limbo · Estreno en el canal'],adashima:['AdaShima and Chill'],'sueno-liminal':['Sueño Liminal']};
+const projectTimelineTitles={'rebel-mix':['Only one yell'],'libro-vida':['El libro de la vida · Gira por España'],'el-limbo':['El limbo · Producción','El limbo · Avant-première','El limbo · Estreno en el canal'],adashima:['AdaShima and Chill'],'sueno-liminal':['Sueño Liminal']};
 const eventLoc=x=>local(...(Array.isArray(x)?x:[x,x,x]));
 function portfolioTimeline(slug){const names=projectTimelineTitles[slug]||[];return TIMELINE_EVENTS.filter(e=>names.includes(Array.isArray(e.title)?e.title[0]:e.title)).map(e=>renderTimelineCard({...e,d:(Array.isArray(e.d)?e.d:[e.d,e.d,e.d]).map((x,i)=>String(x).includes(e.y)?x:i===2?e.y+'年・'+x:x+' · '+e.y)},eventLoc,e=>eventLoc(e.title),()=>'<a class="journey-action" href="/about/timeline/">'+local('Ver trayectoria ›','View timeline ›','歩みを見る ›')+'</a>')).join('')}
 const subjects=['Propuesta de colaboración | KGBlaze','Collaboration proposal | KGBlaze','コラボレーションのご提案 | KGBlaze'];
