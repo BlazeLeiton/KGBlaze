@@ -1,4 +1,4 @@
-import {TIMELINE_EVENTS,TIMELINE_KINDS} from './timeline-data.mjs';
+import {TIMELINE_EVENTS} from './timeline-data.mjs';
 import {renderTimelineCard,TIMELINE_CARD_CSS} from './timeline-page.mjs';
 import {KG_CHROME_LABELS_V1} from './site-chrome-contract.mjs';
 import {V05_CSS,V05_VIEWS} from './partnerships-v05-template.mjs';

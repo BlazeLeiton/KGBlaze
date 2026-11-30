@@ -1367,8 +1367,7 @@ test('Gimi Full and TV preserve every character with panel-documented roles',()=
   assert.equal(c.colorStanzas.map(st=>st.map(li=>li.map(p=>p.text).join('')).join('\n')).join('\n\n'),l.text);
   assert.deepEqual(c.colorStanzas[1][0].map(p=>p.voice),['live','ichiko']);
   assert.deepEqual(c.colorStanzas[1][1].map(p=>p.voice),['fu','tokage']);
-  assert.deepEqual(c.colorStanzas[4].map(li=>li[0].voice),['ichiko','live','fu','tokage']);
-  assert.deepEqual(c.colorStanzas[7].map(li=>li[0].voice),['yuki','tokage','fu','ichiko','live']);
+  if(version==='full'){assert.deepEqual(c.colorStanzas[4].map(li=>li[0].voice),['ichiko','live','fu','tokage']);assert.deepEqual(c.colorStanzas[7].map(li=>li[0].voice),['yuki','tokage','fu','ichiko','live']);}else{assert.equal(c.colorStanzas.length,5);assert.deepEqual(c.colorStanzas[4].map(li=>li[0].voice),['shared','shared']);}
   assert.deepEqual(c.colorStanzas[3][6].map(p=>p.voice),['ichiko','tokage']);
   assert.equal(c.colorLegend.length,5);
  }
@@ -1476,3 +1475,5 @@ test('Kenka and Ain\'t Backing Down retain approved main/secondary words and uni
   assert.match(html,/secondary-part/);
  }
 });
+
+test('CP02 official Butter-Fly tri title and canonical URL preserve existing media and data key',()=>{const s=songs.find(x=>x.slug==='butter-fly');assert.equal(s.title,'Butter-Fly ~tri.Version~');assert.equal(s.versions[0].videoId,'szD0mwa7KIY');for(const lang of ['es','en','ja']){const h=musicPage('/music/songs/butter-fly-tri/',new URLSearchParams({lang}));assert.ok(h.includes('https://kgblaze.dpdns.org/music/songs/butter-fly-tri/'));assert.ok(h.includes('szD0mwa7KIY'));assert.ok(h.includes(lang==='ja'?'Butter-Fly～tri.Version～':'Butter-Fly ~tri.Version~'));}});

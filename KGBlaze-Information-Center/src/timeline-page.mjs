@@ -75,8 +75,7 @@ export function timelinePage(home,locale='es'){
  for(const event of TIMELINE_EVENTS){
   if(year!==event.y){if(year)body+='</div></section>';year=event.y;body+='<section class="journey-year"><h3>'+esc(year)+'</h3><div class="journey-cards">'}
   if(event.s==='note'||event.s==='continuity'){body+='<div class="journey-'+event.s+' '+esc(event.c)+'">'+localized(event.desc)+'</div>';continue}
-  const sub=event.s.includes('sub'),stat=event.stat?'<div class="journey-stat">'+localized(event.stat)+'</div>':'';
-  const paired=event.y==='2026'&&(event.c==='pokemon'||event.title==='Cobblepals');
+  const sub=event.s.includes('sub');
   const card=renderTimelineCard(event,localized,eventTitle,eventAction);
   body+=sub?'<div class="journey-sub">'+card+'</div>':card;
  }
