@@ -93,6 +93,8 @@ export function routePortalRequest(request){
  // Only the Worker handler can redeem it; raw API aliases remain blocked.
  if(url.pathname==='/twitch/oauth/callback')
   return {request,isPortal:true};
+ // Historical public Butter-Fly URL is an exact read-only redirect to the tri edition.
+ if(/^\/music\/songs\/butter-fly\/?$/.test(url.pathname)){url.pathname='/music/songs/butter-fly-tri/';return {response:Response.redirect(url.toString(),308)};}
  // Unlisted public Music pages, read-only; no new admin or API aliases.
  if(MUSIC_PATHS.has(url.pathname)||MUSIC_LEGACY_PATHS.has(url.pathname)||MUSIC_DATA_PATHS.has(url.pathname)||url.pathname===MUSIC_TYPE_PATH||artworkSources.has(url.pathname)||Object.values(releaseArtwork).some(a=>(a.image===url.pathname&&a.image.startsWith('/music-artwork/'))||a.compositePath===url.pathname))return {request,isPortal:true};
  if(!url.pathname.startsWith('/departures/'))
