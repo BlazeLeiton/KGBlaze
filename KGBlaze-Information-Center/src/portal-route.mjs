@@ -71,7 +71,7 @@ export function routePortalRequest(request){
   url.pathname='/terms-of-service/';
   return {response:new Response(null,{status:307,headers:{Location:url.toString(),'Cache-Control':'no-store'}})};
  }
- if(url.pathname==='/partnerships'||url.pathname==='/partnerships/portfolio'){
+ if(!url.pathname.endsWith('/')&&PARTNERSHIP_PATHS.has(url.pathname+'/')){
   url.pathname+='/';return {response:new Response(null,{status:308,headers:{Location:url.toString(),'Cache-Control':'no-store'}})};
  }
  if(PARTNERSHIP_PATHS.has(url.pathname)||PARTNERSHIP_HERO_ASSETS.has(url.pathname)||LIMBO_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};

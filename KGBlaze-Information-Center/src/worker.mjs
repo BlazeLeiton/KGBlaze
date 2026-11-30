@@ -468,8 +468,8 @@ export default {
      const data=await readPartnershipsAudience(env);
      audience=projectPartnershipsAudience(data,{includeThirdParty:env.PARTNERSHIPS_APISH_PUBLIC_ENABLED==='true'});
     }
-    const csp="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
-    return new Response(req.method==='HEAD'?null:partnershipsPage(await home.text(),lang,dashboardPath.endsWith('/portfolio/'),audience),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':csp}});
+    const csp="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self' https://i.ytimg.com; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
+    return new Response(req.method==='HEAD'?null:partnershipsPage(await home.text(),lang,dashboardPath,audience),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':csp}});
    }
    if(routed.isPortal&&dashboardPath==='/privacy/')return privacyNotice(req);
    if(routed.isPortal&&dashboardPath==='/terms-of-service/')return termsOfService(req);

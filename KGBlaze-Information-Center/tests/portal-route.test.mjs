@@ -98,10 +98,10 @@ test('Partnerships review URLs and art follow the public gate; submissions remai
  const {env}=setup();
  const home=readFileSync(new URL('../public/home.html',import.meta.url),'utf8');
  env.ASSETS={fetch:async req=>new Response(new URL(req.url).pathname==='/home.html'?home:'ART',{headers:{'Content-Type':new URL(req.url).pathname.endsWith('.webp')?'image/webp':'text/html'}})};
- for(const path of ['/partnerships/','/partnerships/portfolio/','/partnerships/assets/hero-male.webp','/partnerships/assets/hero-female.webp','/partnerships/assets/el-limbo/still-02.webp','/partnerships/assets/el-limbo/still-03.webp','/partnerships/assets/el-limbo/still-04.webp','/partnerships/assets/el-limbo/still-05.webp']){
+ for(const path of ['/partnerships/','/partnerships/portfolio/','/partnerships/portfolio/el-limbo/','/partnerships/portfolio/rebel-mix/','/partnerships/assets/hero-male.webp','/partnerships/assets/hero-female.webp','/partnerships/assets/el-limbo/still-02.webp','/partnerships/assets/el-limbo/still-03.webp','/partnerships/assets/el-limbo/still-04.webp','/partnerships/assets/el-limbo/still-05.webp']){
   assert.equal((await worker.fetch(new Request(base+path),env)).status,404);
   const res=await worker.fetch(new Request(base+path),{...env,PARTNERSHIPS_PUBLIC_ENABLED:'true'});assert.equal(res.status,200);
-  if(path.endsWith('/')){assert.equal(res.headers.get('X-Robots-Tag'),'noindex, nofollow');assert.ok((await res.text()).includes('p-hero'));}
+  if(path.endsWith('/')){assert.equal(res.headers.get('X-Robots-Tag'),'noindex, nofollow');assert.ok((await res.text()).includes('p-surface'));}
  }
  for(const path of ['/partnerships','/partnerships/portfolio']){const res=await worker.fetch(new Request(base+path+'?lang=en'),env);assert.equal(res.status,308);assert.equal(res.headers.get('Location'),base+path+'/?lang=en');}
  assert.equal((await worker.fetch(new Request(base+'/partnerships/api/contact',{method:'POST'}),{...env,PARTNERSHIPS_PUBLIC_ENABLED:'true',PARTNERSHIPS_CONTACT_ENABLED:'true'})).status,404);
