@@ -18,7 +18,8 @@ export function carouselStops(offsets,max){
 }
 export function nearestCarouselStop(stops,left){let best=0;for(let i=1;i<stops.length;i++)if(Math.abs(stops[i].x-left)<Math.abs(stops[best].x-left))best=i;return best;}
 const metric=(value,label)=>'<div class="metric"><strong>'+esc(value)+'</strong><span>'+label+'</span></div>';
-const period=(s,e)=>'<p class="period-label">'+local('Periodo: '+s+' — '+e,'Period: '+s+' — '+e,'対象期間：'+s+'〜'+e)+'</p>';
+const jpDate=s=>s.replace(/^(\d{4})-(\d{2})-(\d{2})$/,(_,y,m,d)=>y+'年'+Number(m)+'月'+Number(d)+'日');
+const period=(s,e)=>'<p class="period-label">'+local('Periodo: '+s+' — '+e,'Period: '+s+' — '+e,'集計期間：'+jpDate(s)+'〜'+jpDate(e))+'</p>';
 const unavailable=()=>'<p class="period-label">'+local('Datos temporalmente no disponibles.','Data temporarily unavailable.','現在データを取得できません。')+'</p>';
 const same=(a,b)=>a&&b&&a.start===b.start&&a.end===b.end;
 const pct=n=>Number.isFinite(n)&&n>=0&&n<=100;
@@ -45,8 +46,8 @@ function youtube(a){
   const scale=geographyScale(other.map(c=>c.views/r.views*100));
   let emphasis='';
   if(mx){emphasis='<div><b>'+fmt(mx.views/r.views*100,1)+'%</b><span>'+local('de las vistas anuales','of annual views','年間視聴回数の割合')+'</span></div>';
-   if(num(mx.minutes)&&r.minutes>0&&mx.minutes<=r.minutes)emphasis+='<div><b>'+fmt(mx.minutes/r.minutes*100,1)+'%</b><span>'+local('del tiempo anual','of annual watch time','年間総再生時間の割合')+'</span></div>';}
-  geography='<div class="geo"><strong>'+local('Distribución geográfica','Audience geography','視聴者の地域')+'</strong><div class="yt-geography">'+(mx?'<div class="mx-column"><strong>'+countryLabel('MX')+'</strong><div class="country-emphasis">'+emphasis+'</div></div>':'')+(other.length?'<div class="yt-other-countries"><strong>'+local('Otros países principales','Other leading countries','その他の主な視聴国')+'</strong>'+'<div class="geo-axis"><span></span><span class="geo-ticks"><span>0%</span><span>'+scale+'%</span></span><span></span></div>'+other.map(c=>bar(countryLabel(c.code),c.views/r.views*100,scale)).join('')+'</div>':'')+'</div><p class="partial-note">'+local('Porcentajes sobre el total de vistas. La distribución geográfica puede ser parcial.','Shares of total views. Geographic data may be incomplete.','総視聴回数に対する割合。地域別データは一部に限られる場合があります。')+'</p></div>';
+   if(num(mx.minutes)&&r.minutes>0&&mx.minutes<=r.minutes)emphasis+='<div><b>'+fmt(mx.minutes/r.minutes*100,1)+'%</b><span>'+local('del tiempo de reproducción anual','of annual watch time','年間総再生時間の割合')+'</span></div>';}
+  geography='<div class="geo"><strong>'+local('Distribución geográfica','Audience geography','視聴者の地域')+'</strong><div class="yt-geography">'+(mx?'<div class="mx-column"><strong>'+countryLabel('MX')+'</strong><div class="country-emphasis">'+emphasis+'</div></div>':'')+(other.length?'<div class="yt-other-countries"><strong>'+local('Otros países principales','Other leading countries','その他の主な視聴国')+'</strong>'+other.map(c=>bar(countryLabel(c.code),c.views/r.views*100,scale)).join('')+'</div>':'')+'</div><p class="partial-note">'+local('Los porcentajes de vistas se calculan sobre el total. La distribución geográfica puede ser parcial.','View percentages are based on total views. Geographic data may be incomplete.','視聴回数の割合は総視聴回数に基づいています。地域別データは一部のみ表示される場合があります。')+(other.length?' '+local('Las barras de otros países se amplían para facilitar la lectura.','Bars for other countries are shown on an expanded scale for readability.','その他の国のグラフは見やすさのために拡大表示しています。'):'')+'</p></div>';
  }
  if(y?.demographicPeriod){
   let d='';if(num(y.ages?.['age18-24'])&&num(y.ages?.['age25-34']))d+=bar(local('18–34 años','Ages 18–34','18〜34歳'),y.ages['age18-24']+y.ages['age25-34']);
