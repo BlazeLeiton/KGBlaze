@@ -66,3 +66,18 @@ test('all five public renderers reconcile shared locale when restoring or return
   for(const token of ['kgblaze.locale.v1','kgblaze_lang',"addEventListener('storage'","addEventListener('pageshow'","addEventListener('visibilitychange'"])assert.ok(source.includes(token),file+' '+token);
  }
 });
+
+test('Book of Life and Limbo share gallery headings; Book of Life keeps four tiles and fifth cover in viewer',()=>{
+ for(const [lang,title] of [['es','Galería'],['en','Gallery'],['ja','ギャラリー']]){
+  const h=partnershipsPage(home,lang,'/partnerships/portfolio/libro-vida/'),limbo=partnershipsPage(home,lang,'/partnerships/portfolio/el-limbo/');
+  for(const page of [h,limbo])assert.ok(page.includes('<h2><span data-en="Gallery" data-es="Galería" data-ja="ギャラリー">'+title+'</span></h2>'));
+  const grid=h.match(/<div class="film-grid" data-gallery>([\s\S]*?)<\/div>/)[1];
+  const files=[...grid.matchAll(/src="[^"]*\/libro-vida\/([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(files,['gira-madrid-20180329.webp','gira-preparacion-20180405.webp','prensa-elenco-20180328.jpg','gira-bambalinas-20180405.webp']);
+  assert.equal((h.match(/data-gallery-credit="universal"/g)||[]).length,2);
+  assert.match(h,/data-gallery-open data-gallery-cover/);
+  assert.equal((grid.match(/data-gallery-open/g)||[]).length,4);
+  assert.match(h,/class="gallery-credit" hidden/);
+  assert.doesNotThrow(()=>new Function(h.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1]));
+ }
+});
