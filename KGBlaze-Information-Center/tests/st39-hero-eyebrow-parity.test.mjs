@@ -33,3 +33,15 @@ test('Only the labels are restyled, without changing page copy, native board or 
  assert.match(home,/function synchronizeTwitchPlayer\(\)/);
  assert.match(terminalSSR,/const selectOriginal=l=>/);
 });
+
+// Both later surfaces adopt the original ST39 reference; no geometry migration.
+const partnerships=read('../src/partnerships-v05-template.mjs');
+const timeline=read('../src/timeline-page.mjs');
+test('Partnerships and Timeline hero eyebrow match Home, Rebel Mix and Terminal',()=>{
+ for(const [src,selector] of [[partnerships,'.p-surface .hero .eyebrow'],[timeline,'.journey-hero .journey-crumb']]){
+  assert.ok(src.includes(selector+'{font-size:11px;letter-spacing:.12em;font-weight:400;text-transform:uppercase;color:#A5EBFF}'));
+  assert.ok(src.includes(selector+'{font-size:11px;letter-spacing:.09em}'));
+ }
+ assert.ok(partnerships.includes('.p-surface .hero h1{font-weight:600}'));
+ assert.ok(partnerships.includes('transform-origin:100% 100%;transform:scale(1.045)'));
+});
