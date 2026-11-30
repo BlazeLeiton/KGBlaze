@@ -443,7 +443,7 @@ test('square catalog artwork prefers sourced anime editions without changing vid
  assert.match(catalog,/\.square-art\{position:relative;aspect-ratio:1\/1/);
  assert.match(catalog,/object-fit:contain/);
  for(const s of songs){
-  const card=catalog.match(/<article class="song"[^>]*>[\s\S]*?<\/article>/g).find(h=>h.includes('/music/songs/'+s.slug+'/'));
+  const card=catalog.match(/<article class="song"[^>]*>[\s\S]*?<\/article>/g).find(h=>h.includes('/music/songs/'+(s.slug==='butter-fly'?'butter-fly-tri':s.slug)+'/'));
   const first=s.versions.filter(v=>v.public!==false&&v.date).sort((a,b)=>a.date.localeCompare(b.date))[0]||s.versions.find(v=>v.public!==false);
   const art=releaseArtwork[s.slug];
   if(art?.components){assert.equal((card.match(/class="art-cell"/g)||[]).length,4);assert.match(card,/data-composite="medley"/);for(const slug of art.components)assert.ok(card.includes(artworkURL(slug)));}
@@ -451,7 +451,7 @@ test('square catalog artwork prefers sourced anime editions without changing vid
    assert.ok(card.includes('src="'+artworkURL(s.slug)+'"'));
    assert.ok(card.includes((art.framing||first.videoStatus==='blocked'||!first.videoId)?'data-fallback=""':'data-fallback="https://i.ytimg.com/vi/'+first.videoId+'/hqdefault.jpg"'));
    assert.ok(card.includes('data-art-kind="'+art.kind+'"'));
-   const h=musicPage('/music/songs/'+s.slug+'/',new URLSearchParams({lang:'es'}));
+   const h=musicPage('/music/songs/'+(s.slug==='butter-fly'?'butter-fly-tri':s.slug)+'/',new URLSearchParams({lang:'es'}));
    assert.doesNotMatch(h,/class="release-art-note"|class="video-note"/);
    if(first.videoId||first.videoStatus==='blocked')assert.match(h,first.videoStatus==='blocked'?/class="archive-video"/:/class="video-stage"/);else assert.doesNotMatch(h,/class="video-stage"/);
   }else{assert.match(card,/data-art-kind="video"/);}
@@ -704,7 +704,7 @@ test('SSSS.LYCORIS preserves album seven and official uppercase franchise names'
 
 test('reuploads retain original interpretation month and separate video publication date',()=>{
  for(const [slug,date,id] of [['alive','2022-12','p9E3jlxtRr4'],['hana-no-tou','2023-02','OVCKHOyazEQ']]){const v=songs.find(s=>s.slug===slug).versions[0];assert.equal(v.date,date);assert.equal(v.videoPublishedDate,'2023-06-01');assert.equal(v.reuploaded,true);assert.equal(v.datePrecision,'month');assert.match(v.label[0],/Original \(Resubido\)/);const h=musicPage('/music/songs/'+slug+'/',new URLSearchParams({lang:'es'}));assert.match(h,new RegExp('data-video-id="'+id+'"'));assert.match(h,/Publicación del video resubido<\/dt><dd>junio de 2023/);assert.doesNotMatch(h,/class="release-date"/);}
- for(const lang of ['es','en','ja'])for(const s of songs){const h=musicPage('/music/songs/'+s.slug+'/',new URLSearchParams({lang}));assert.doesNotMatch(h,/class="release-date"/);}
+ for(const lang of ['es','en','ja'])for(const s of songs){const h=musicPage('/music/songs/'+(s.slug==='butter-fly'?'butter-fly-tri':s.slug)+'/',new URLSearchParams({lang}));assert.doesNotMatch(h,/class="release-date"/);}
 });
 
 
@@ -743,7 +743,7 @@ test('Arcana Integrity: all works have art, individually framed jackets and medl
  for(const lang of ['es','en','ja']){
   const h=musicPage('/music/songs/',new URLSearchParams({lang}));
   assert.equal((h.match(/class="square-art"/g)||[]).length,115);
-  for(const s of songs){const card=h.match(/<article class="song"[^>]*>[\s\S]*?<\/article>/g).find(x=>x.includes('/music/songs/'+s.slug+'/'));assert.ok(card);assert.doesNotMatch(card,/data-art-kind="video"/);if(adjusted.includes(s.slug))assert.match(card,/data-fit="cover"/);}
+  for(const s of songs){const card=h.match(/<article class="song"[^>]*>[\s\S]*?<\/article>/g).find(x=>x.includes('/music/songs/'+(s.slug==='butter-fly'?'butter-fly-tri':s.slug)+'/'));assert.ok(card);assert.doesNotMatch(card,/data-art-kind="video"/);if(adjusted.includes(s.slug))assert.match(card,/data-fit="cover"/);}
   assert.match(h,/data-composite="medley"/);assert.equal((h.match(/class="art-cell"/g)||[]).length,4);
   assert.match(h,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  }

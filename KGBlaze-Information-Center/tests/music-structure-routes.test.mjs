@@ -48,7 +48,7 @@ test('All 115 song pages use canonical /music/songs/slug; old URLs only redirect
  assert.equal(MUSIC_PATHS.size,234);
  assert.equal(MUSIC_LEGACY_PATHS.size,460);
  for(const song of songs){
-  const newPath='/music/songs/'+song.slug+'/';
+  const newPath='/music/songs/'+(song.slug==='butter-fly'?'butter-fly-tri':song.slug)+'/';
   assert.ok(MUSIC_PATHS.has(newPath),song.slug);
   for(const lang of ['es','en','ja']){
    const doc=musicPage(newPath,new URLSearchParams({lang}));
@@ -113,3 +113,5 @@ test('Latin/romanized primary titles in ES/EN and Japanese source-first hierarch
  assert.match(musicPage('/music/songs/',new URLSearchParams({lang:'es'})),/<h3><span class="title-primary">Kirameki Rider☆<\/span><span class="title-secondary">キラメキライダー☆<\/span><\/h3>/);
  assert.match(musicPage('/music/songs/',new URLSearchParams({lang:'ja'})),/<h3>キラメキライダー☆ <span class="romanized">\(Kirameki Rider☆\)<\/span><\/h3>/);
 });
+
+test('old Butter-Fly URLs permanently redirect to tri canonical route with query intact',async()=>{for(const path of ['/music/songs/butter-fly','/music/songs/butter-fly/','/music/butter-fly/','/music/song/butter-fly/']){const r=await worker.fetch(request(path+'?lang=ja&version=multi'),env);assert.equal(r.status,308);assert.equal(r.headers.get('Location'),base+'/music/songs/butter-fly-tri/?lang=ja&version=multi');}assert.equal((await worker.fetch(request('/music/songs/butter-fly-tri/','HEAD'),env)).status,200);});

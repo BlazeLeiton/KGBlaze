@@ -31,7 +31,7 @@ try{
    // Test every detail route in all locales and both viewport sizes; external YouTube
    // thumbnails are not revalidated as release artwork.
    for(const s of songs){
-    const response=await page.goto(origin+'/music/songs/'+s.slug+'/?lang='+lang,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
+    const response=await page.goto(origin+'/music/songs/'+(s.slug==='butter-fly'?'butter-fly-tri':s.slug)+'/?lang='+lang,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),s.slug+' horizontal overflow');
     const video=page.locator('.video-stage,.archive-video').first();
     assert.ok(await video.count(),s.slug+' has no video/archive stage');
