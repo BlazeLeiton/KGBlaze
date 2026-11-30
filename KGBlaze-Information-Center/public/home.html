@@ -353,9 +353,9 @@ en:{about:"About Blaze",music:"Music",musicNav:"Music ▾",community:"Community"
 ja:{about:"Blazeについて",music:"音楽",musicNav:"音楽 ▾",community:"コミュニティ",communityNav:"コミュニティ ▾",departures:"出発",hero:"旅先を探そう",terminals:"ターミナルA・B",featured:"注目の動画",visitChannel:"チャンネルを見る",twitchMobileHint:"この画面ではTwitchで配信をご覧ください。",watchYT:"YouTubeで見る",watchTW:"Twitchで見る",next:"出発予定",activity:"配信・活動案内",collection:"楽曲選集",travel:"旅行情報",profile:"プロフィール",profileDesc:"活動とプロフィール",models:"モデルと姿",modelsDesc:"姿・イラスト・物語",fly:"一緒に飛ぼう",references:"設定資料",fanarts:"ファンアート",emotes:"エモート",support:"応援方法",supportDescription:"公式サポートリンク",supportShow:"詳しく見る",supportHide:"閉じる",supportHow:"Blazeを応援する方法",supportPlatforms:"応援プラットフォーム",supportKofi:"寄付 · コミッション",supportYouTube:"メンバーシップ · Supers",supportTwitch:"Bits · サブスク",supportThrone:"ウィッシュリスト",supportDetailKofi:"単発・定期の寄付とコミッションの依頼。",supportDetailYouTube:"メンバーシップ、Super Chat、Super Thanks、Super Stickers、ギフト。",supportDetailTwitch:"Bitsとサブスク（Prime・ギフトサブスクを含む）。",supportDetailThrone:"ウィッシュリストからのギフト。",supportEpic:"クリエイターサポート · コード：PADORU",supportDetailEpic:"Fortnite、Rocket League、Epic Games Storeでの対象となる購入にコードをご利用ください。",supportEpicCopied:"コードをコピーしました：PADORU",supportEpicCopyError:"コピーできませんでした。コード：PADORU",supportEpicCopyTitle:"コード PADORU をコピー",recognitionTitle:"一緒に旅してくれてありがとう",recognitionSources:"YouTubeメンバー · Twitchサブスクライバー · 継続サポーター",options:"詳しく見る →",more:"その他",back:"← 戻る"}};
 const SHARED_LOCALE_KEY='kgblaze.locale.v1';
 const validLang=value=>Object.hasOwn(LANG,value);
-function readSharedLang(){
+function readSharedLang(includeQuery=true){
  const query=new URLSearchParams(location.search).get('lang');
- if(validLang(query))return query;
+ if(includeQuery&&validLang(query))return query;
  try{const stored=localStorage.getItem(SHARED_LOCALE_KEY);if(validLang(stored))return stored}catch{}
  const cookie=document.cookie.split(';').map(part=>part.trim()).find(part=>part.startsWith('kgblaze_lang='))?.split('=')[1];
  if(validLang(cookie))return cookie;
@@ -367,20 +367,21 @@ function persistLang(value){
  try{document.cookie='kgblaze_lang='+value+'; Path=/; Max-Age=31536000; SameSite=Lax'}catch{}
  try{sessionStorage.setItem('kgblaze-home-lang',value)}catch{}
 }
-function setLang(x){
+function setLang(x,persist=true){
  const lang=validLang(x)?x:'es',t=LANG[lang];
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-i18n]').forEach(el=>{if(t[el.dataset.i18n])el.textContent=t[el.dataset.i18n]});
   document.querySelectorAll('[data-i18n-aria]').forEach(el=>{if(t[el.dataset.i18nAria])el.setAttribute('aria-label',t[el.dataset.i18nAria])});
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  const epicButton=document.getElementById('kg-support-epic');if(epicButton)epicButton.title=t.supportEpicCopyTitle;
- persistLang(lang);
+ if(persist)persistLang(lang);
  document.dispatchEvent(new CustomEvent('kgblaze:localechange',{detail:{lang}}));
 }
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 setLang(readSharedLang());
-window.addEventListener('storage',e=>{if(e.key===SHARED_LOCALE_KEY&&validLang(e.newValue)&&e.newValue!==document.documentElement.lang)setLang(e.newValue)});
-window.addEventListener('pageshow',()=>{const lang=readSharedLang();if(lang!==document.documentElement.lang)setLang(lang)});
+const syncSharedLang=()=>{const lang=readSharedLang(false);if(lang!==document.documentElement.lang)setLang(lang,false)};
+window.addEventListener('storage',e=>{if(e.key===SHARED_LOCALE_KEY||e.key===null)syncSharedLang()});
+window.addEventListener('pageshow',syncSharedLang);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSharedLang()});
 const overlay=document.getElementById('menu-overlay'),openBtn=document.getElementById('menu-open'),backBtn=document.getElementById('menu-back');
 function toggleMenu(open){overlay.classList.toggle('open',open);overlay.setAttribute('aria-hidden',String(!open));openBtn.setAttribute('aria-expanded',String(open));document.body.classList.toggle('scroll-lock',open);(open?backBtn:openBtn).focus()}
 openBtn.addEventListener('click',()=>toggleMenu(true));backBtn.addEventListener('click',()=>toggleMenu(false));overlay.addEventListener('click',e=>{if(e.target===overlay)toggleMenu(false)});overlay.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggleMenu(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))toggleMenu(false)});
