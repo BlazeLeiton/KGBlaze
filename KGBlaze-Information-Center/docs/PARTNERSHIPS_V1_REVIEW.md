@@ -45,3 +45,7 @@ The reattached Stage 44 source PNGs were successfully materialized with their ex
 
 ### CP05 — four-frame Limbo gallery
 Owner supplied two further original stills, beach and scene by the wall. Both are integrated as 1440x810 WebP with full frame preserved and byte-verified Git blobs. Four localized gallery entries; original Timeline/card crop retained separately. No generated art or new disclosure of audience data. No contact or public gate changes.
+
+
+## V05 release candidate
+Owner approved general page and option B; exact Spanish reach copy uses presencia en el extranjero. Restore recovered V05 layout with seven allowlisted paths (main, catalogue, five details), shared chrome, locale persistence, real audience projection, historical Twitch dated aggregates and no public third-party growth. No image generation or contact backend. Existing thumbnails only; missing media stay as text. Detailed project editorial review follows. Public audience flag requested by owner; raw storage remains restricted. CI and deployment must be verified separately.
