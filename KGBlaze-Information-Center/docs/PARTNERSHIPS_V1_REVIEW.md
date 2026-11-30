@@ -100,3 +100,6 @@ CP04 owner follow-up: restore both Only One Yell and Sueño Liminal in public Ti
 
 ## CP05 — owner-confirmed historical palette restoration
 Withdraw CP04 neutral-blue overrides after historical comparison and owner confirmation. Restore original shared music palette (#8E246F, #FFEDF8, #FA0073) for both music highlights; retain reading rose (#A7335D, #FFEDF4), original Lectura dramatizada / 朗読劇 and English Drama reading for AdaShima. Discard the unmerged Voz y comunidad proposal. Preserve mobile, certificate, gallery and modal repairs. Update regression expectations to original palette.
+
+## 30-nov-2026 — consolidación mayor y entrada directa (checkpoint vigente)
+PR #271–273 merged, last 664/664 tests. See [site checkpoint](RELIGHT_SITE_CHECKPOINT_2026-11-30.md) for authoritative scope, exact asset hashes, CI and deployment caveat. CP03 standalone direct routes are superseded by the shared overlay hydration: direct entry opens the project over Portfolio, preserves canonical URL, Back to portfolio without document reload, and language/history. Five local theatre photographs, selective source note, same gallery headings, no venue reference. Owner approved the major visual review; exact latest Worker deployment not independently confirmed. No further interface change in this documentation.

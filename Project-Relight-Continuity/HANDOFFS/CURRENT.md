@@ -1,5 +1,10 @@
 # Handoff actual — Project Relight / KGRP (histórico acumulativo)
 
+## 30-nov-2026 — Checkpoint vigente del sitio (PR #271–273)
+- **Referencia de aplicación:** `b1ab6fe46ed59cea081ae8c5df9c9820b96ee465`, resguardo `checkpoint/site-2026-11-30`. [Registro integral del sitio](../../KGBlaze-Information-Center/docs/RELIGHT_SITE_CHECKPOINT_2026-11-30.md). Prevalece sobre notas antiguas de UI/Portafolio; no borra historia.
+- PR #271, #272 y #273 fusionados; última CI 664/664, auditoría musical 690 fichas y 690 tarjetas; galería de cinco fotos locales, entrada directa integrada como Rebel Mix, idioma entre pestañas, enlaces unidireccionales a Trayectoria y notas de audiencia. Revisión visual mayor aprobada con correcciones posteriores; publicación exacta de #273 aún no confirmada independientemente. Mantener pendiente esa comprobación, no reabrir el sitio sin motivo.
+- PR #231 abierto; Media Kit, formulario, Members y Pokémon Journeys mantienen sus pausas/condiciones. No abrir Stage nuevo. Evaluar continuidad antes de ejecutar.
+
 ## 17-nov-2026 — KGBlaze Home V5 aprobada e implementada en rama de prueba
 - **Estado actualizado:** PR #161 **fusionada en main** (squash `9631cfd2224ff0611a6d8df3275f36934f708b2e`), CI de regresión posmerge **success** (run `44182784505`); despliegue real del dominio Cloudflare **no verificado** desde esta sesión. El creador autorizó pruebas en el servicio activo como alternativa a preview no configurado. Las maquetas de rediseño de Rebel Mix y Salidas siguen pendientes de aprobación; **no se ha cambiado su interfaz**.
 - **Checkpoint visual V5 validado por el creador:** [`RELIGHT_HOME_V5_APPROVED_CP01_2026-11-17.md`](../../KGBlaze-Information-Center/docs/RELIGHT_HOME_V5_APPROVED_CP01_2026-11-17.md). Rama de prueba `relight/kgblaze-home-v5-approved-20261117`; PR #161 abierta **sin fusionar**. Producción sigue con redirección raíz hasta aprobar merge.
