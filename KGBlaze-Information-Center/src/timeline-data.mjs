@@ -254,7 +254,7 @@ export const TIMELINE_EVENTS=[
       "March 2021 – July 2023",
       "2021年3月〜2023年7月"
     ],
-    "k": "voiceCommunity",
+    "k": "reading",
     "c": "reading",
     "s": "wide",
     "title": "AdaShima and Chill",
@@ -263,7 +263,8 @@ export const TIMELINE_EVENTS=[
       "An English-language dramatic reading project by Doki Doki Reading Club, with a rotating cast, covering the first eleven volumes of Adachi and Shimamura and supplementary material.",
       "Doki Doki Reading Clubによる英語の共同朗読企画。登場人物の声を演じ分け、配役を交代しながら『安達としまむら』の第1巻から第11巻までと関連作品を朗読。"
     ],
-    "stat": null
+    "stat": null,
+    "displayKind": "voiceCommunity"
   },
   {
     "y": "2021",
