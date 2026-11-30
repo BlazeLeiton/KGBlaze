@@ -116,9 +116,9 @@ function initializeViewerPortal(){
      never clone its controller, and never touch public/index.html or the canvas. */
   const sharedKey='kgblaze.locale.v1';
   const valid=l=>Object.hasOwn(locales,l);
-  const sharedPreference=()=>{
+  const sharedPreference=(includeQuery=true)=>{
     const requested=new URLSearchParams(location.search).get('lang');
-    if(valid(requested))return requested;
+    if(includeQuery&&valid(requested))return requested;
     try{const saved=localStorage.getItem(sharedKey);if(valid(saved))return saved}catch{}
     const cookie=document.cookie.split(';').map(v=>v.trim()).find(v=>v.startsWith('kgblaze_lang='))?.split('=')[1];
     return valid(cookie)?cookie:null;
@@ -140,14 +140,10 @@ function initializeViewerPortal(){
   for(const button of document.querySelectorAll('button[data-lang]')){
     button.addEventListener('click',()=>queueMicrotask(()=>persistShared(button.dataset.lang)));
   }
-  window.addEventListener('storage',event=>{
-    if(event.key!==sharedKey||!valid(event.newValue))return;
-    if(event.newValue!==getLanguage())selectOriginal(event.newValue);
-  });
-  window.addEventListener('pageshow',()=>{
-    const saved=sharedPreference();
-    if(saved&&saved!==getLanguage())selectOriginal(saved);
-  });
+  const syncSharedLocale=()=>{const saved=sharedPreference(false);if(saved&&saved!==getLanguage())selectOriginal(saved)};
+  window.addEventListener('storage',event=>{if(event.key===sharedKey||event.key===null)syncSharedLocale()});
+  window.addEventListener('pageshow',syncSharedLocale);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSharedLocale()});
   paint();
  }catch(err){console.error('KGBlaze V6 public chrome init failed',err)}
 }

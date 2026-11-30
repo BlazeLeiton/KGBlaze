@@ -4,7 +4,7 @@ const main=document.querySelector('main.shell'),initial=main.querySelector('#mus
 if(!initial)return;
 const locales=['es','en','ja'], key='kgblaze.locale.v1';
 const valid=l=>locales.includes(l);
-function saved(){try{return localStorage.getItem(key)}catch{return null}}
+function saved(){try{const l=localStorage.getItem(key);if(valid(l))return l}catch{}const l=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith('kgblaze_lang='))?.split('=')[1];return valid(l)?l:null}
 function save(l){try{localStorage.setItem(key,l)}catch{}try{document.cookie='kgblaze_lang='+l+'; Path=/; Max-Age=31536000; SameSite=Lax'}catch{}}
 const slugOf=u=>{const p=new URL(u,location.href).pathname.split('/').filter(Boolean);return p[0]==='music'&&p[1]==='songs'&&p.length===3?(p[2]==='butter-fly-tri'?'butter-fly':p[2]):''};
 const pathOf=slug=>slug?'/music/songs/'+(slug==='butter-fly'?'butter-fly-tri':slug)+'/':'/music/songs/';
@@ -105,7 +105,7 @@ async function showCatalog(intent={},mode='replace'){
  hide();chrome(catalog);historyState(mode==='push'?'push':'replace');
 }
 function close(){if(!active)return;if(fromCatalog){history.back();return}showCatalog().catch(console.error)}
-async function changeLocale(l){if(!valid(l)||l===locale)return;locale=l;save(l);const filters=readFilters();if(state.slug){await showSong(state,'replace');await ensureCatalog(filters)}else{await ensureCatalog(filters);chrome(catalog);historyState('replace')}}
+async function changeLocale(l,persist=true){if(!valid(l)||l===locale)return;locale=l;if(persist)save(l);const filters=readFilters();if(state.slug){await showSong(state,'replace');await ensureCatalog(filters)}else{await ensureCatalog(filters);chrome(catalog);historyState('replace')}}
 document.addEventListener('click',e=>{
  const play=e.target.closest('.video-play');if(play){const stage=play.closest('.video-stage[data-video-id]');if(stage){const id=stage.dataset.videoId;if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0&hl='+locale;f.title=play.dataset.title;f.referrerPolicy='strict-origin-when-cross-origin';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;stage.classList.add('is-playing');stage.replaceChildren(f);f.focus();return}}
  const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank')return;const u=new URL(a.href,location.href);if(!isMusic(u))return;e.preventDefault();
@@ -118,7 +118,8 @@ function preload(e){const a=e.target.closest('.song>a:first-child');if(a){const 
 document.addEventListener('pointerover',preload,{passive:true});document.addEventListener('focusin',preload);
 document.addEventListener('keydown',e=>{if(!active)return;if(e.key==='Escape'){e.preventDefault();close()}if(e.key==='Tab'){const panel=overlay.firstElementChild,nodes=[...panel.querySelectorAll('a[href],button:not([disabled]),iframe,[tabindex="0"]')].filter(x=>x.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===panel)){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 window.addEventListener('popstate',e=>{const slug=slugOf(location.href),s=e.state?.selection;fromCatalog=!!e.state?.fromCatalog;if(slug)showSong(s?.slug===slug?s:{slug,version:'',lyric:'',compare:''},'replace');else showCatalog(e.state?.filters||{},'pop').catch(console.error)});
-window.addEventListener('storage',e=>{if(e.key===key&&valid(e.newValue)&&e.newValue!==locale)changeLocale(e.newValue).catch(console.error)});
+const syncLocale=()=>{const l=saved();if(valid(l)&&l!==locale)changeLocale(l,false).catch(console.error)};
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null)syncLocale()});window.addEventListener('pageshow',syncLocale);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncLocale()});
 rewriteLinks(document);historyState('replace');
 if(state.slug){initial.remove();openNode(initial);data(state.slug).then(d=>{if(state.slug===d.slug){const n=build(d,state);openNode(n,true);historyState('replace')}}).catch(console.error);ensureCatalog().catch(console.error)}
 else{if(initial.dataset.locale!==locale)ensureCatalog(readFilters()).catch(console.error);else chrome(initial);data('').catch(()=>{});}

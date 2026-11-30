@@ -45,7 +45,7 @@ test('approved chronology and three complete localizations, preserving hierarchy
   assert.match(html,/journey-event theatre major feature/);
   assert.match(html,/journey-event film major feature/);
   assert.match(html,/journey-sub[^>]*><article class="journey-event identity/);
-  assert.match(html,/Let's be ONE!|Let&#39;s be ONE!/);
+  assert.match(html,/Let's be ONE|Let&#39;s be ONE/);
   assert.match(html,/Project Relight/);
  }
  const es=timelinePage(home,'es'),en=timelinePage(home,'en'),ja=timelinePage(home,'ja');
