@@ -4,7 +4,7 @@ import {KG_CHROME_LABELS_V1} from './site-chrome-contract.mjs';
 import {V05_CSS,V05_VIEWS} from './partnerships-v05-template.mjs';
 const slugs=['rebel-mix','libro-vida','el-limbo','adashima','sueno-liminal'];
 export const PARTNERSHIP_PATHS=new Set(['/partnerships/','/partnerships/portfolio/',...slugs.map(x=>'/partnerships/portfolio/'+x+'/')]);
-export const PARTNERSHIP_HERO_ASSETS=new Set(['/partnerships/assets/hero-male.webp','/partnerships/assets/hero-female.webp','/partnerships/assets/adashima-v1-ch1.png','/partnerships/assets/libro-vida/certificado-publico.pdf','/partnerships/assets/libro-vida/certificado-publico.webp','/partnerships/assets/el-limbo/still-06.webp']);
+export const PARTNERSHIP_HERO_ASSETS=new Set(['/partnerships/assets/hero-male.webp','/partnerships/assets/hero-female.webp','/partnerships/assets/adashima-v1-ch1.png','/partnerships/assets/libro-vida/certificado-publico.webp','/partnerships/assets/el-limbo/still-06.webp']);
 const langs=['es','en','ja'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const local=(es,en,ja)=>'<span data-en="'+esc(en)+'" data-es="'+esc(es)+'" data-ja="'+esc(ja)+'">'+esc(es)+'</span>';
@@ -104,7 +104,7 @@ export function partnershipsPage(home,locale='es',route=false,audience={}){
  document.addEventListener('click',e=>{const b=e.target.closest('#portfolio [data-filter]');if(!b)return;const k=b.dataset.filter;if(k==='all')filtersActive.clear();else if(filtersActive.has(k))filtersActive.delete(k);else filtersActive.add(k);applyFilters()});
  const base='/partnerships/portfolio/',isProject=u=>u.origin===location.origin&&/^\/partnerships\/portfolio\/(?:rebel-mix|libro-vida|el-limbo|adashima|sueno-liminal)\/$/.test(u.pathname);
  const current=new URL(location.href);
- if(current.pathname===base||isProject(current)){
+ if(current.pathname===base){
   const surface=document.querySelector('.p-surface'),initial=surface.querySelector('.view'),wrap=document.createElement('dialog');
   wrap.className='p-surface project-overlay';wrap.setAttribute('aria-labelledby','portfolio-overlay-title');wrap.innerHTML='<div class="project-overlay-panel" tabindex="-1"></div>';document.body.append(wrap);
   const panel=wrap.firstElementChild,cache=new Map(),inflight=new Map(),motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -128,8 +128,19 @@ export function partnershipsPage(home,locale='es',route=false,audience={}){
   wrap.addEventListener('cancel',e=>{e.preventDefault();requestClose()});
   document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;const u=new URL(a.href,location.href);if(isProject(u)&&(surface.contains(a)||wrap.contains(a))){e.preventDefault();show(u.pathname,activePath?'replace':'push')}else if(activePath&&wrap.contains(a)&&u.origin===location.origin&&u.pathname===base){e.preventDefault();requestClose()}});
   window.addEventListener('popstate',e=>{const u=new URL(location.href);if(isProject(u)){fromList=!!e.state?.fromList;show(u.pathname,'pop')}else if(u.pathname===base){showList('pop')}});
-  if(isProject(current)){cache.set(current.pathname,initial.cloneNode(true));history.replaceState({portfolioOverlay:true,fromList:false},'',current.pathname);render(initial,current.pathname);ensureList().catch(console.error)}else history.replaceState({portfolioList:true},'',base);
+  history.replaceState({portfolioList:true},'',base);
  }
+
+ // Certificate remains within the active project; never expose a PDF or a download action.
+ let certFocus=null;
+ document.addEventListener('click',e=>{const button=e.target.closest('[data-cert-action]');if(!button)return;const action=button.dataset.certAction,root=button.closest('.certificate-resource');if(!root)return;const dialog=root.querySelector('dialog'),image=dialog.querySelector('img'),scroll=dialog.querySelector('.certificate-scroll');
+ const zoom=()=>Number(dialog.dataset.zoom||100);function setZoom(n){n=Math.max(50,Math.min(250,n));dialog.dataset.zoom=n;image.style.width=n+'%';dialog.querySelector('output').textContent=n+'%';dialog.querySelector('[data-cert-action="out"]').disabled=n<=50;dialog.querySelector('[data-cert-action="in"]').disabled=n>=250}
+ if(action==='open'){certFocus=button;setZoom(100);dialog.showModal();scroll.scrollTop=0;scroll.scrollLeft=0;dialog.querySelector('[data-cert-action="close"]').focus()}
+ else if(action==='close'){dialog.close();certFocus?.focus({preventScroll:true})}else if(action==='in')setZoom(zoom()+25);else if(action==='out')setZoom(zoom()-25);else if(action==='reset')setZoom(100);
+ });
+ document.addEventListener('cancel',e=>{if(e.target.matches('.certificate-dialog')){e.preventDefault();e.target.close();certFocus?.focus({preventScroll:true})}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('.certificate-resource img'))e.preventDefault()});
+
  document.querySelector('.hero-art')?.addEventListener('contextmenu',e=>e.preventDefault());document.getElementById('epic-copy')?.addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText('PADORU');ok=true}catch{}const l=langs.indexOf(document.documentElement.lang);document.getElementById('epic-status').textContent=(ok?['Código copiado: PADORU','Code copied: PADORU','コードをコピーしました：PADORU']:['No se pudo copiar. Código: PADORU','Could not copy. Code: PADORU','コピーできませんでした。コード：PADORU'])[l]});})();`;
  return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(titleMap[key][i])+' | KGBlaze</title><link rel="stylesheet" href="/music/assets/typography-v1.css">'+style+'<style>'+TIMELINE_CARD_CSS+V05_CSS+'</style></head><body class="kg-partners">'+header+rail+'<div class="p-surface">'+body+'</div>'+footer+bottom+drawer+'<script type="application/json" id="p-loc">'+data+'</script><script>'+js+'</script></body></html>';
 }
