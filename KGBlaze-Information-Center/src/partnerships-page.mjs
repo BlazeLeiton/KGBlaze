@@ -67,7 +67,8 @@ export function partnershipsPage(home,locale='es',route=false,audience={}){
  const labels=Object.fromEntries(langs.map((x,j)=>[x,{...KG_CHROME_LABELS_V1[x],musicNav:KG_CHROME_LABELS_V1[x].music,communityNav:KG_CHROME_LABELS_V1[x].community,music:KG_CHROME_LABELS_V1[x].music.replace(/ ▾$/,''),community:KG_CHROME_LABELS_V1[x].community.replace(/ ▾$/,''),back:['← Volver','← Back','← 戻る'][j]}]));
  const chrome=s=>s.replace(/href="#(travel|community)"/g,'href="/#$1"').replace(/(data-i18n="([^"]+)">)[^<]*(?=<)/g,(m,p,k)=>labels[lang][k]?p+esc(labels[lang][k]):m).replace(/(data-lang="(es|en|ja)" aria-pressed=")(true|false)"/g,(_,p,k)=>p+String(k===lang)+'"');
  const header=chrome(part(home,/<header>[\s\S]*?<\/header>/)),rail=part(home,/<aside class="social"[\s\S]*?<\/aside>/),bottom=part(home,/<div class="social-bottom"[\s\S]*?<\/div>/),drawer=chrome(part(home,/<div class="overlay"[\s\S]*?<\/nav><\/div>/)),menu=part(home,/<button class="menu-trigger"[\s\S]*?<\/button>/),footer=part(home,/<footer class="kg-clean-footer"[\s\S]*?<\/footer>/),style=part(home,/<style>[\s\S]*?<\/style>/);
- body=body.replace(/(<div class="eyebrow">[\s\S]*?<\/div>|<div class="breadcrumb">[\s\S]*?<\/div>)/,'$1'+menu);
+ if(key==='home')body=body.replace(/(<h1>[\s\S]*?<\/h1>)/,'<div class="partnerships-title-row">$1'+menu+'</div>');
+ else body=body.replace(/(<div class="breadcrumb">[\s\S]*?<\/div>)/,'$1'+menu);
  body=body.replace(/(<span data-en="([^"]*)" data-es="([^"]*)" data-ja="([^"]*)">)[^<]*(<\/span>)/g,(_,p,en,es,ja,end)=>p+({es,en,ja}[lang])+end);
  if(lang==='ja')body=body.replace('data-ja-only="" hidden=""','data-ja-only=""');
  if(key==='home')body=body.replace(/aria-label="El libro de la vida" data-i="1"/,'aria-label="'+esc(titleMap['project/libro-vida'][i])+'" data-i="1"').replace(/aria-label="El limbo" data-i="2"/,'aria-label="'+esc(titleMap['project/el-limbo'][i])+'" data-i="2"');
