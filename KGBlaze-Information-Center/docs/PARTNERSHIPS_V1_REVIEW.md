@@ -70,3 +70,5 @@ Production V08 reviewed. Remove only the additional expanded-bar explanation in 
 
 ## V10 — shared ST39 hero eyebrow typography
 Owner requests matching the small introductory heading (rótulo) in Partnerships and Timeline to the already approved Home, Rebel Mix and Terminal. Use exact ST39 desktop 11px / regular 400 / .12em tracking / uppercase / #A5EBFF, mobile .09em tracking. Main heading weight 600 in Partnerships, matching existing Timeline and Rebel Mix; retain their case, wording and page-specific scale. No new rotating content inferred from ambiguous speech; existing surfaces have static kickers. No changes to original hero art, V09 anchored geometry, chronology, detail content or other site surfaces. Cross-site parity regression test extended.
+
+Final owner review: shift both original hero layers together 8 CSS pixels to the right at desktop widths (761px and above), retaining existing vertical offset, individual anchors, sizes, mask, header height and mobile composition. Include in V10 before merge.
