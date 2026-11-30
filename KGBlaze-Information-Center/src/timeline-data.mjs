@@ -164,6 +164,7 @@ export const TIMELINE_EVENTS=[
     "k": "musical",
     "c": "theatre",
     "s": "major feature",
+    "id": "libro-vida-gira-2018",
     "title": [
       "El libro de la vida · Gira por España",
       "The Book of Life · Spain tour",
@@ -256,6 +257,7 @@ export const TIMELINE_EVENTS=[
     "k": "reading",
     "c": "reading",
     "s": "wide",
+    "id": "adashima-lectura",
     "title": "AdaShima and Chill",
     "desc": [
       "Proyecto de lectura dramatizada en inglés de Doki Doki Reading Club, con reparto rotativo, que abarcó los primeros once volúmenes de Adachi y Shimamura y contenidos complementarios.",
@@ -296,6 +298,7 @@ export const TIMELINE_EVENTS=[
     "k": "cover",
     "c": "music",
     "s": "major",
+    "id": "rebel-mix-first-cover",
     "title": "Only one yell",
     "desc": [
       "Publicación del primer cover en español del tema de cierre de Selection Project, interpretado originalmente por 9-tie.",
@@ -472,6 +475,7 @@ export const TIMELINE_EVENTS=[
     "k": "cinema",
     "c": "film",
     "s": "wide",
+    "id": "el-limbo-produccion",
     "title": [
       "El limbo · Producción",
       "Limbo · Production",
@@ -800,6 +804,7 @@ export const TIMELINE_EVENTS=[
     "k": "concert",
     "c": "music",
     "s": "major",
+    "id": "sueno-liminal-concierto",
     "title": [
       "Sueño Liminal",
       "Liminal Dream",
@@ -822,6 +827,7 @@ export const TIMELINE_EVENTS=[
     "k": "premiere",
     "c": "film",
     "s": "wide",
+    "id": "el-limbo-avant-premiere",
     "title": [
       "El limbo · Avant-première",
       "Limbo · Preview screening",
@@ -948,6 +954,7 @@ export const TIMELINE_EVENTS=[
     "k": "premiere",
     "c": "film",
     "s": "major feature",
+    "id": "el-limbo-estreno-canal",
     "title": [
       "El limbo · Estreno en el canal",
       "Limbo · Channel premiere",
