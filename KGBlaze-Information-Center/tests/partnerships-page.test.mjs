@@ -37,3 +37,32 @@ test('CP03 project composition: continuous numbered encore, artwork and compact 
 test('CP03 certificate viewer uses a watermarked raster and original-on-request notice without PDF or download',()=>{const h=partnershipsPage(home,'es','/partnerships/portfolio/libro-vida/');assert.ok(h.includes('Documento original disponible previa solicitud.'));assert.ok(h.includes('Original document available upon request.'));assert.ok(h.includes('原本はご要望に応じて提供可能です。'));assert.ok(!h.includes('certificado-publico.pdf'));assert.ok(!h.includes('Descargar PDF'));});
 
 test('CP04 mobile title row, original signature raster and shared four-image gallery',()=>{for(const l of ['es','en','ja']){const p=partnershipsPage(home,l,true),b=partnershipsPage(home,l,'/partnerships/portfolio/libro-vida/'),f=partnershipsPage(home,l,'/partnerships/portfolio/el-limbo/');assert.match(p,/<div class="portfolio-title-row"><h1[^>]*>[\s\S]*?<\/h1><button class="menu-trigger"/);assert.ok(b.includes('certificado-publico.webp?v=cp04'));assert.ok(!b.includes('certificado-publico.pdf'));assert.equal((f.match(/<button type="button" data-gallery-open/g)||[]).length,4);assert.ok(f.includes('class="film-grid" data-gallery'));assert.ok(f.includes('.journey-content .music{--c:#8E246F;--t:#FFEDF8;--a:#FA0073}'));assert.ok(!f.includes('<figcaption>'));}});
+
+test('shared locale reconciles a mounted project and gallery without republishing a remote preference',()=>{
+ const html=partnershipsPage(home,'es',true);
+ const script=html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/)[1];
+ assert.doesNotThrow(()=>new Function(script));
+ const start=script.indexOf('(()=>{const d=JSON.parse'),end=script.indexOf(" const overlay=document.getElementById('menu-overlay')",start);
+ assert.ok(start>=0&&end>start);
+ const node=(dataset={},id='')=>({dataset,id,textContent:'',attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this[k]=v}});
+ let stored='es',writes=0,cookies=0,historyWrites=0;
+ const events={},documentEvents={},project=node({},'project/libro-vida'),projectLang=node({projectLang:'ja'}),back=node(),label=node({es:'Prueba',en:'Test',ja:'テスト'}),aria=node({ariaKey:'Zoom in'}),close=node(),prev=node(),next=node(),gallery=node();
+ gallery.querySelector=s=>s.includes('close')?close:s.includes('prev')?prev:next;
+ const buttons=['es','en','ja'].map(lang=>node({lang}));
+ const payload=JSON.parse(html.match(/<script type="application\/json" id="p-loc">([\s\S]*?)<\/script>/)[1]);
+ const doc={documentElement:{lang:'es'},title:'',hidden:false,get cookie(){return 'kgblaze_lang='+stored},set cookie(v){cookies++},getElementById:id=>id==='p-loc'?{textContent:JSON.stringify(payload)}:null,querySelector:s=>s.includes('project-overlay[open]')?project:null,querySelectorAll:s=>({'[data-aria-key]':[aria],'[data-es][data-en][data-ja]':[label],'[data-lang]':buttons,'[data-project-lang]':[projectLang],'.project-overlay .project-close':[back],'.gallery-dialog':[gallery]}[s]||[]),addEventListener(k,f){documentEvents[k]=f}};
+ const win={addEventListener(k,f){events[k]=f}},history={state:{portfolioOverlay:true},replaceState(){historyWrites++}};
+ new Function('document','window','localStorage','location','history',script.slice(start,end)+'})();')(doc,win,{getItem:()=>stored,setItem:(k,l)=>{stored=l;writes++}},{href:'https://kgblaze.dpdns.org/partnerships/portfolio/'},history);
+ stored='ja';events.storage({key:'kgblaze.locale.v1',newValue:'en'});
+ assert.equal(doc.documentElement.lang,'ja');assert.equal(doc.title,payload.featuredTitles[1][2]+' | KGBlaze');assert.equal(label.textContent,'テスト');assert.equal(projectLang.attrs['aria-pressed'],'true');assert.equal(back.textContent,'‹ ポートフォリオに戻る');assert.equal(gallery.attrs['aria-label'],'ギャラリー');assert.equal(aria.attrs['aria-label'],'拡大');
+ stored='en';events.pageshow();assert.equal(doc.title,'The Book of Life | KGBlaze');
+ stored='ja';documentEvents.visibilitychange();assert.equal(doc.documentElement.lang,'ja');
+ assert.equal(writes,0);assert.equal(cookies,0);assert.equal(historyWrites,0);
+ buttons[0].click();assert.equal(stored,'es');assert.equal(writes,1);assert.equal(cookies,1);
+});
+test('all five public renderers reconcile shared locale when restoring or returning to tabs',()=>{
+ for(const file of ['../public/home.html','../src/music-navigation.mjs','../src/viewer-portal-ssr.mjs','../src/timeline-page.mjs','../src/partnerships-page.mjs']){
+  const source=readFileSync(new URL(file,import.meta.url),'utf8');
+  for(const token of ['kgblaze.locale.v1','kgblaze_lang',"addEventListener('storage'","addEventListener('pageshow'","addEventListener('visibilitychange'"])assert.ok(source.includes(token),file+' '+token);
+ }
+});
