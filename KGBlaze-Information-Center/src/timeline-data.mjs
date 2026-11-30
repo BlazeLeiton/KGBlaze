@@ -31,6 +31,7 @@ export const TIMELINE_COPY={
   ]
 };
 export const TIMELINE_KINDS={
+  "voiceCommunity": ["Voz y comunidad","Voice and community","声の表現・コミュニティ"],
   "musical": [
     "Teatro musical",
     "Musical theatre",
@@ -253,7 +254,7 @@ export const TIMELINE_EVENTS=[
       "March 2021 – July 2023",
       "2021年3月〜2023年7月"
     ],
-    "k": "reading",
+    "k": "voiceCommunity",
     "c": "reading",
     "s": "wide",
     "title": "AdaShima and Chill",
@@ -742,7 +743,11 @@ export const TIMELINE_EVENTS=[
     "k": "series",
     "c": "teal",
     "s": "minor wide",
-    "title": ["Palworld · Viajes Puchamon","Palworld · Viajes Puchamon","Palworld / パルワールド · Viajes Puchamon"],
+    "title": [
+      "Palworld · Viajes Puchamon",
+      "Palworld · Viajes Puchamon",
+      "Palworld / パルワールド · Viajes Puchamon"
+    ],
     "desc": null,
     "stat": null
   },
