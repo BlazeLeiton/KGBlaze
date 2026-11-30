@@ -53,7 +53,7 @@ export const TIMELINE_KINDS={
   ],
   "reading": [
     "Lectura dramatizada",
-    "Dramatic reading",
+    "Drama reading",
     "朗読劇"
   ],
   "music": [
@@ -259,7 +259,7 @@ export const TIMELINE_EVENTS=[
     "title": "AdaShima and Chill",
     "desc": [
       "Proyecto de lectura dramatizada en inglés de Doki Doki Reading Club, con reparto rotativo, que abarcó los primeros once volúmenes de Adachi y Shimamura y contenidos complementarios.",
-      "An English-language dramatic reading project by Doki Doki Reading Club, with a rotating cast, covering the first eleven volumes of Adachi and Shimamura and supplementary material.",
+      "An English-language drama reading project by Doki Doki Reading Club, with a rotating cast, covering the first eleven volumes of Adachi and Shimamura and supplementary material.",
       "Doki Doki Reading Clubによる英語の共同朗読企画。登場人物の声を演じ分け、配役を交代しながら『安達としまむら』の第1巻から第11巻までと関連作品を朗読。"
     ],
     "stat": null
@@ -742,7 +742,11 @@ export const TIMELINE_EVENTS=[
     "k": "series",
     "c": "teal",
     "s": "minor wide",
-    "title": ["Palworld · Viajes Puchamon","Palworld · Viajes Puchamon","Palworld / パルワールド · Viajes Puchamon"],
+    "title": [
+      "Palworld · Viajes Puchamon",
+      "Palworld · Viajes Puchamon",
+      "Palworld / パルワールド · Viajes Puchamon"
+    ],
     "desc": null,
     "stat": null
   },
