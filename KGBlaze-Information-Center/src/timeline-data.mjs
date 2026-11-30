@@ -296,9 +296,9 @@ export const TIMELINE_EVENTS=[
     "k": "cover",
     "c": "music",
     "s": "major",
-    "title": "Only One Yell",
+    "title": "Only one yell",
     "desc": [
-      "Publicación del primer cover en español, del tema de cierre de Selection Project, interpretado originalmente por 9-tie.",
+      "Publicación del primer cover en español del tema de cierre de Selection Project, interpretado originalmente por 9-tie.",
       "The first Spanish-language cover, of the Selection Project ending theme originally performed by 9-tie.",
       "初のカバー楽曲をスペイン語で公開。原曲は9-tieが歌う『SELECTION PROJECT』のエンディングテーマ。"
     ],
@@ -902,7 +902,7 @@ export const TIMELINE_EVENTS=[
     "k": "music",
     "c": "music",
     "s": "minor sub",
-    "title": "Let's be ONE!",
+    "title": "Let's be ONE",
     "desc": [
       "Publicación número 1,000 y cover conmemorativo de los mil suscriptores.",
       "The channel’s 1,000th upload and a cover celebrating 1,000 subscribers.",
