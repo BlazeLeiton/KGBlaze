@@ -517,9 +517,10 @@ export default {
    if(MUSIC_LEGACY_PATHS.has(dashboardPath)){
     if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
     const legacySong=/^\/music\/(?:song\/)?([a-z0-9-]+)\/?$/.exec(dashboardPath);
-    requestURL.pathname='/music/songs/'+legacySong[1]+'/';
+    requestURL.pathname='/music/songs/'+(legacySong[1]==='butter-fly'?'butter-fly-tri':legacySong[1])+'/';
     return Response.redirect(requestURL.toString(),308);
    }
+   if(/^\/music\/songs\/butter-fly\/?$/.test(dashboardPath)){if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');requestURL.pathname='/music/songs/butter-fly-tri/';return Response.redirect(requestURL.toString(),308);}
    if(MUSIC_PATHS.has(dashboardPath)){
     if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
     if(!dashboardPath.endsWith('/')){requestURL.pathname+='/';return Response.redirect(requestURL.toString(),308);}

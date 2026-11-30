@@ -51,6 +51,8 @@ export function timelineLocale(req){
  return locales.includes(q)?q:(req.headers.get('Cookie')||'').match(/(?:^|;\s*)kgblaze_lang=(es|en|ja)(?:;|$)/)?.[1]||'es';
 }
 function part(html,pattern,label){const m=html.match(pattern);if(!m)throw new Error('Timeline chrome missing '+label);return m[0]}
+export const TIMELINE_CARD_CSS=css;
+export function renderTimelineCard(event,localized,eventTitle,eventAction){const stat=event.stat?'<div class="journey-stat">'+localized(event.stat)+'</div>':'';const paired=event.y==='2026'&&(event.c==='pokemon'||event.title==='Cobblepals');return '<article class="journey-event '+esc(event.c)+' '+esc(event.s.replace('sub','').trim())+(paired?' paired-pokemon':'')+'"><div class="journey-meta"><span class="journey-date">'+localized(event.d)+'</span><span class="journey-type">'+localized(TIMELINE_KINDS[event.k])+'</span></div><div class="journey-card-body">'+timelineVisual(event)+'<div class="journey-card-copy">'+(event.c==='youtube'?stat:'')+'<h4>'+eventTitle(event)+'</h4>'+(event.c!=='youtube'?stat:'')+(event.desc?'<p>'+localized(event.desc)+'</p>':'')+eventAction(event)+'</div></div></article>';}
 export function timelinePage(home,locale='es'){
  const lang=locales.includes(locale)?locale:'es', i=locales.indexOf(lang),loc=v=>esc(Array.isArray(v)?v[i]:v);
  const copy=TIMELINE_COPY,labels=labelSet(lang,i),values=[];
@@ -75,7 +77,7 @@ export function timelinePage(home,locale='es'){
   if(event.s==='note'||event.s==='continuity'){body+='<div class="journey-'+event.s+' '+esc(event.c)+'">'+localized(event.desc)+'</div>';continue}
   const sub=event.s.includes('sub'),stat=event.stat?'<div class="journey-stat">'+localized(event.stat)+'</div>':'';
   const paired=event.y==='2026'&&(event.c==='pokemon'||event.title==='Cobblepals');
-  const card='<article class="journey-event '+esc(event.c)+' '+esc(event.s.replace('sub','').trim())+(paired?' paired-pokemon':'')+'"><div class="journey-meta"><span class="journey-date">'+localized(event.d)+'</span><span class="journey-type">'+localized(TIMELINE_KINDS[event.k])+'</span></div><div class="journey-card-body">'+timelineVisual(event)+'<div class="journey-card-copy">'+(event.c==='youtube'?stat:'')+'<h4>'+eventTitle(event)+'</h4>'+(event.c!=='youtube'?stat:'')+(event.desc?'<p>'+localized(event.desc)+'</p>':'')+eventAction(event)+'</div></div></article>';
+  const card=renderTimelineCard(event,localized,eventTitle,eventAction);
   body+=sub?'<div class="journey-sub">'+card+'</div>':card;
  }
  if(year)body+='</div></section>';
