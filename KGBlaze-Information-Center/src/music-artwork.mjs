@@ -297,3 +297,77 @@ export function artworkURL(slug){const a=releaseArtwork[slug];return a?(a.compos
 
 // Preserved WebP snapshot is independent of the external URL and cache expiry.
 export const artworkBackupPath=path=>artworkSources.has(path)?'/music-artwork/'+path.split('/').pop()+'.webp':null;
+
+// Shared square-art presentation, corresponding to Rebel Mix's CSS.
+export const artworkCropBySlug={
+  "connect": {
+    "position": "50% 0%"
+  },
+  "miiro": {
+    "position": "100% 50%"
+  },
+  "catch-the-moment": {
+    "position": "72% 50%"
+  },
+  "crossing-field": {
+    "position": "44% 50%"
+  },
+  "mirai-connection": {
+    "position": "50% 50%"
+  },
+  "minikui-ikimono": {
+    "position": "0% 50%"
+  },
+  "otome-domo-yo": {
+    "position": "100% 0%"
+  },
+  "senaka-awase": {
+    "position": "0% 72%"
+  },
+  "lonely-feather": {
+    "position": "50% 42%"
+  },
+  "heart-no-shuchou": {
+    "position": "0% 50%"
+  },
+  "ryuusei": {
+    "position": "50% 50%"
+  },
+  "born-to-be-a-winner": {
+    "position": "50% 48%"
+  },
+  "i-wanna-be-a-hero": {
+    "position": "50% 80%"
+  },
+  "this-dream": {
+    "position": "50% 75%"
+  },
+  "battle-frontier": {
+    "position": "50% 84%"
+  },
+  "gg": {
+    "position": "50% 50%"
+  },
+  "leon-no-sabe-que-existo": {
+    "position": "50% 50%",
+    "transform": "scale(1.3333333333)",
+    "origin": "0% 50%"
+  }
+};
+export const artworkCropByFrame={
+  "oregairu-yukitoki": {
+    "position": "50% 40%",
+    "transform": "scale(1.157)",
+    "origin": "1% 50%"
+  },
+  "oregairu-harumodoki": {
+    "position": "50% 68%",
+    "transform": "translate(-22.3%,-10.8%) scale(1.60)",
+    "origin": "0 0"
+  },
+  "oregairu-megumi": {
+    "position": "50% 0%",
+    "transform": "none"
+  }
+};
+export function artworkPresentation(slug){const a=releaseArtwork[slug];if(!a)return null;const fit=a.framing||a.fit==='cover'?'cover':'contain';return {url:artworkURL(slug),fit,position:'50% 50%',...(fit==='cover'?artworkCropBySlug[slug]:{}),...(a.framing?artworkCropByFrame[a.framing]:{})};}
