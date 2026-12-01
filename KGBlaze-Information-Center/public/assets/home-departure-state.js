@@ -83,8 +83,9 @@
 /* KG DATE PRESENTATION V1 — shared portable formatter; keep copies identical. */
 function kgDateLabel(day,lang='es',style='compact'){
  const d=new Date(day+'T12:00:00Z');if(!/^\d{4}-\d\d-\d\d$/.test(day||'')||!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==day)return '';
- const [y,m,n]=day.split('-');if(style==='compact'||style==='numeric'){
-  if(lang==='ja')return (style==='numeric'?y+'年':'')+Number(m)+'月'+Number(n)+'日';
+ const [y,m,n]=day.split('-');
+ if(lang==='ja')return (style==='compact'?'':y+'年')+Number(m)+'月'+Number(n)+'日';
+ if(style==='compact'||style==='numeric'){
   return (lang==='en'?m+'/'+n:n+'/'+m)+(style==='numeric'?'/'+y:'');
  }
  return new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',year:'numeric',month:lang==='ja'?'numeric':style==='short'?'short':'long',day:'numeric'}).format(d);

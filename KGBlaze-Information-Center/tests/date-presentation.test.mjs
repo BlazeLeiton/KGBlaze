@@ -13,6 +13,8 @@ test('calendar labels respect ES EN JP order and precision',()=>{
  assert.equal(date('2026-12-02','en'),'12/02');
  assert.equal(date('2026-12-02','ja'),'12月2日');
  assert.equal(date('2026-12-02','ja','full'),'2026年12月2日');
+ assert.equal(date('2026-12-02','ja','short'),'2026年12月2日');
+ assert.equal(date('2026-12-02','en','numeric'),'12/02/2026');
  assert.equal(date('2026-12-02','es','full'),'2 de diciembre de 2026');
  assert.equal(date('2026-12-02','en','full'),'December 2, 2026');
  assert.equal(date('2026-02-30'),'');

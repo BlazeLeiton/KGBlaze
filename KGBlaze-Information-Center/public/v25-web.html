@@ -430,8 +430,9 @@ function friendlyDay(s){let d=dayDate(s);return `${DAY_NAMES[d.getUTCDay()]} ${d
 /* KG DATE PRESENTATION V1 — shared portable formatter; keep copies identical. */
 function kgDateLabel(day,lang='es',style='compact'){
  const d=new Date(day+'T12:00:00Z');if(!/^\d{4}-\d\d-\d\d$/.test(day||'')||!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==day)return '';
- const [y,m,n]=day.split('-');if(style==='compact'||style==='numeric'){
-  if(lang==='ja')return (style==='numeric'?y+'年':'')+Number(m)+'月'+Number(n)+'日';
+ const [y,m,n]=day.split('-');
+ if(lang==='ja')return (style==='compact'?'':y+'年')+Number(m)+'月'+Number(n)+'日';
+ if(style==='compact'||style==='numeric'){
   return (lang==='en'?m+'/'+n:n+'/'+m)+(style==='numeric'?'/'+y:'');
  }
  return new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',year:'numeric',month:lang==='ja'?'numeric':style==='short'?'short':'long',day:'numeric'}).format(d);
@@ -701,7 +702,7 @@ function render(){
     const opts=STATUS.map(s=>`<option value="${s}"${e.status===s?' selected':''}>${({ 'A TIEMPO':'A Tiempo','POR CONFIRMAR':'Por confirmar','REPROGRAMADO':'Reprogramado','CANCELADO':'Cancelado','EN VIVO':'En vivo','DESPEGÓ':'Despegó','DESCANSO':'Descanso','ESCALA':'En tránsito','HIATUS':'Hiatus'})[s]}</option>`).join('');
     const controlTitle=e.title|| (isPlaceholder?'HIATUS':BLANK_STATUS.has(e.status)?statusLabel(e.status,'es'):'(sin título)');
     const imageSrc=effectiveEventLogo(e);
-    div.innerHTML=`<div class="datebox">${esc(DAY_NAMES[dayDate(e.day).getUTCDay()])}<strong>${esc(e.day.slice(-2))}</strong>${esc(e.time||'—')}</div><div><div class="event-title">${imageSrc?`<img class="logo-list-thumb" loading="lazy" decoding="async" src="${esc(imageSrc)}" alt="" style="float:right;margin-left:5px">`:''}${esc(controlTitle)}</div><div class="event-more">${isPlaceholder?'Espacio disponible para una transmisión':e.origin==='tw'?'Importado de Twitch':'Añadido manualmente'}${e.extra?' · '+esc(e.extra):''}</div><div class="event-tools"><span class="tinylogos">${img}</span><select aria-label="Estado de ${esc(controlTitle)}" data-event-status="${esc(e.id)}"${isPlaceholder||isLocked?' disabled title="Emisión verificada bloqueada"':''}>${opts}</select><button data-edit="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Editar</button>${e.origin==='manual'?`<button class="danger" data-delete="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Eliminar</button>`:''}</div></div>`;
+    div.innerHTML=`<div class="datebox">${esc(kgWeekday(e.day,state.lang))}<strong>${esc(kgDateLabel(e.day,state.lang))}</strong>${esc(e.time||'—')}</div><div><div class="event-title">${imageSrc?`<img class="logo-list-thumb" loading="lazy" decoding="async" src="${esc(imageSrc)}" alt="" style="float:right;margin-left:5px">`:''}${esc(controlTitle)}</div><div class="event-more">${isPlaceholder?'Espacio disponible para una transmisión':e.origin==='tw'?'Importado de Twitch':'Añadido manualmente'}${e.extra?' · '+esc(e.extra):''}</div><div class="event-tools"><span class="tinylogos">${img}</span><select aria-label="Estado de ${esc(controlTitle)}" data-event-status="${esc(e.id)}"${isPlaceholder||isLocked?' disabled title="Emisión verificada bloqueada"':''}>${opts}</select><button data-edit="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Editar</button>${e.origin==='manual'?`<button class="danger" data-delete="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Eliminar</button>`:''}</div></div>`;
     $('eventList').append(div);
   }
   updateEventListHeight();
