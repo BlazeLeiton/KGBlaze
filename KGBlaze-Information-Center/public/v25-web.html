@@ -25,7 +25,7 @@ button:hover,.upload:hover{background:#334d7e;border-color:#67d9f7}button.primar
 .hiatus-box{border:1px solid #405376;padding:11px;background:#101c36;border-radius:8px}.hiatus-box .row>*{min-width:0}
 #fileUpload,#jsonUpload,#syncJsonUpload{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.upload{width:100%;margin-bottom:8px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .formgrid .full{grid-column:1/-1}.gates{display:flex;flex-wrap:wrap;gap:8px}.gate-choice{display:inline-flex;gap:7px;align-items:center;border:1px solid #456187;background:#0b1930;padding:7px 9px;border-radius:8px;margin:0;cursor:pointer;font-size:12px}.gate-choice img{max-width:22px;max-height:22px;object-fit:contain}
-.event-list{max-height:none;overflow:visible;margin:8px 0 0}.event-list.event-list-scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}.event{border-top:1px solid #2c405f;padding:11px 2px;display:grid;grid-template-columns:74px minmax(0,1fr);gap:11px}.event:first-child{border-top:0}.datebox{background:#0c1a33;border-radius:6px;align-self:start;text-align:center;padding:7px 3px;color:var(--sky);font-size:11px;font-weight:700}.datebox strong{font-size:21px;color:#fff;display:block;margin-top:2px}
+.event-list{max-height:none;overflow:visible;margin:8px 0 0}.event-list.event-list-scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}.event{border-top:1px solid #2c405f;padding:11px 2px;display:grid;grid-template-columns:74px minmax(0,1fr);gap:11px}.event:first-child{border-top:0}.datebox{background:#0c1a33;border-radius:6px;align-self:start;text-align:center;padding:7px 3px;color:var(--sky);font-size:11px;font-weight:700}.datebox strong{font-size:13px;white-space:nowrap;color:#fff;display:block;margin-top:2px}
 .event-title{font-size:14px;font-weight:700;overflow-wrap:anywhere}.event-more{font-size:11px;color:var(--muted);margin-top:5px}.event-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.event-tools select{font-size:11px;min-height:31px;padding:5px;max-width:156px;width:auto}.event-tools button{min-height:30px;padding:4px 8px;font-size:11px}.tinylogos{display:inline-flex;gap:5px;align-items:center;margin:0 5px}.tinylogos img{max-width:22px;max-height:20px;object-fit:contain}
 .preview{position:sticky;top:12px}.preview-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:12px}.preview-top h2{margin:0}.preview-top span{font-size:12px;color:var(--muted)}canvas{display:block;width:100%;height:auto;max-width:1080px;aspect-ratio:1;background:#061343;border:1px solid #405577;box-shadow:0 10px 35px #0008}
 .preview-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}.preview-actions>*{flex:1}.pages{display:flex;align-items:center;gap:7px;font-size:12px;color:#cdddf7}.pages button{min-width:44px}
@@ -427,22 +427,41 @@ function dayDate(s){let [y,m,d]=s.split('-').map(Number);return new Date(Date.UT
 function nextDay(s,n){let d=dayDate(s);d.setUTCDate(d.getUTCDate()+n);return ymd(d);}
 function monday(s){const d=dayDate(s);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return ymd(d);}
 function friendlyDay(s){let d=dayDate(s);return `${DAY_NAMES[d.getUTCDay()]} ${d.getUTCDate()}`;}
-function friendlyWeek(s,language='es'){
-  const a=dayDate(s),b=dayDate(nextDay(s,6));
-  if(language==='ja'){
-    const y=a.getUTCFullYear(),ya=b.getUTCFullYear(),am=a.getUTCMonth()+1,bm=b.getUTCMonth()+1;
-    if(y!==ya)return `${y}年${am}月${a.getUTCDate()}日〜${ya}年${bm}月${b.getUTCDate()}日`;
-    if(am!==bm)return `${y}年${am}月${a.getUTCDate()}日〜${bm}月${b.getUTCDate()}日`;
-    return `${y}年${am}月${a.getUTCDate()}日〜${b.getUTCDate()}日`;
-  }
-  if(language==='en'){
-    const aM=MONTHS_EN[a.getUTCMonth()].toUpperCase(), bM=MONTHS_EN[b.getUTCMonth()].toUpperCase();
-    if(a.getUTCFullYear()!==b.getUTCFullYear())return `${aM} ${a.getUTCDate()}, ${a.getUTCFullYear()} – ${bM} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
-    if(a.getUTCMonth()!==b.getUTCMonth())return `${aM} ${a.getUTCDate()} – ${bM} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
-    return `${aM} ${a.getUTCDate()}–${b.getUTCDate()}, ${b.getUTCFullYear()}`;
-  }
-  return `${a.getUTCDate()}${a.getUTCMonth()!==b.getUTCMonth()?' '+MONTHS[a.getUTCMonth()]:''} – ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+/* KG DATE PRESENTATION V1 — shared portable formatter; keep copies identical. */
+function kgDateLabel(day,lang='es',style='compact'){
+ const d=new Date(day+'T12:00:00Z');if(!/^\d{4}-\d\d-\d\d$/.test(day||'')||!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==day)return '';
+ const [y,m,n]=day.split('-');
+ if(lang==='ja')return (style==='compact'?'':y+'年')+Number(m)+'月'+Number(n)+'日';
+ if(style==='compact'||style==='numeric'){
+  return (lang==='en'?m+'/'+n:n+'/'+m)+(style==='numeric'?'/'+y:'');
+ }
+ return new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',year:'numeric',month:lang==='ja'?'numeric':style==='short'?'short':'long',day:'numeric'}).format(d);
 }
+function kgWeekLabel(start,lang='es'){
+ const a=new Date(start+'T12:00:00Z');if(!Number.isFinite(a.getTime()))return '';
+ const b=new Date(a.getTime()+6*86400000),y=a.getUTCFullYear(),z=b.getUTCFullYear(),m=a.getUTCMonth(),n=b.getUTCMonth(),d=a.getUTCDate(),e=b.getUTCDate();
+ if(lang==='ja')return y+'年'+(m+1)+'月'+d+'日〜'+(y!==z?z+'年':'')+(m!==n||y!==z?(n+1)+'月':'')+e+'日';
+ const month=x=>new Intl.DateTimeFormat(lang==='en'?'en-US':'es-MX',{timeZone:'UTC',month:'long'}).format(x);
+ if(lang==='en')return month(a)+' '+d+(y!==z?', '+y:'')+(m===n&&y===z?'–'+e:' – '+month(b)+' '+e)+', '+z;
+ return d+(m===n&&y===z?'–'+e:' de '+month(a)+(y!==z?' de '+y:'')+' – '+e)+' de '+month(b)+' de '+z;
+}
+function kgDepartureClock(event,zone){
+ const day=String(event?.day||''),time=String(event?.time||'');
+ const base={day,time:'',sourceDay:day,sourceTime:'',dateDiff:false,timeDiff:false};
+ if(!kgDateLabel(day)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return base;
+ const fields=(ms,tz)=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+ const asDay=p=>p.year+'-'+p.month+'-'+p.day,asTime=p=>p.hour+':'+p.minute;
+ const target=Date.parse(day+'T'+time+':00Z');let ms=target;
+ try{for(let i=0;i<4;i++){const p=fields(ms,'America/Mexico_City');const delta=target-Date.parse(asDay(p)+'T'+asTime(p)+':00Z');ms+=delta;if(!delta)break;}
+ const p=fields(ms,zone||Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Mexico_City'),localDay=asDay(p),localTime=asTime(p);
+ return {day:localDay,time:localTime,sourceDay:day,sourceTime:time,dateDiff:localDay!==day,timeDiff:localDay!==day||localTime!==time};
+ }catch{return {...base,time,sourceTime:time};}
+}
+function kgWeekday(day,lang='es'){
+ const d=new Date(day+'T12:00:00Z');return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',weekday:'short'}).format(d).toUpperCase():'';
+}
+/* END KG DATE PRESENTATION V1 */
+function friendlyWeek(s,language='es'){return kgWeekLabel(s,language);}
 function icsUnescape(s){return String(s||'').replace(/\\[nN]/g,' ').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\').trim();}
 const zoneFormatter=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function zoneFields(timestamp){return Object.fromEntries(zoneFormatter.formatToParts(new Date(timestamp)).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));}
@@ -480,10 +499,7 @@ function validUpdateDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!Number.is
 function markUpdated(){state.lastUpdated=todayLocalISO();}
 function localizedUpdateLabel(date,language=state.lang){
  if(!validUpdateDate(date))return '';
- const [year,month,day]=date.split('-').map(Number);
- if(language==='ja')return `最終更新 · ${year}年${month}月${day}日`;
- if(language==='en')return `LAST UPDATE · ${MONTHS_EN[month-1].slice(0,3).toUpperCase()} ${day}, ${year}`;
- return `ACTUALIZADO · ${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}/${year}`;
+ return ({es:'ACTUALIZADO',en:'LAST UPDATE',ja:'最終更新'}[language]||'ACTUALIZADO')+' · '+kgDateLabel(date,language,'numeric');
 }
 function safeClearedWeeks(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
@@ -686,7 +702,7 @@ function render(){
     const opts=STATUS.map(s=>`<option value="${s}"${e.status===s?' selected':''}>${({ 'A TIEMPO':'A Tiempo','POR CONFIRMAR':'Por confirmar','REPROGRAMADO':'Reprogramado','CANCELADO':'Cancelado','EN VIVO':'En vivo','DESPEGÓ':'Despegó','DESCANSO':'Descanso','ESCALA':'En tránsito','HIATUS':'Hiatus'})[s]}</option>`).join('');
     const controlTitle=e.title|| (isPlaceholder?'HIATUS':BLANK_STATUS.has(e.status)?statusLabel(e.status,'es'):'(sin título)');
     const imageSrc=effectiveEventLogo(e);
-    div.innerHTML=`<div class="datebox">${esc(DAY_NAMES[dayDate(e.day).getUTCDay()])}<strong>${esc(e.day.slice(-2))}</strong>${esc(e.time||'—')}</div><div><div class="event-title">${imageSrc?`<img class="logo-list-thumb" loading="lazy" decoding="async" src="${esc(imageSrc)}" alt="" style="float:right;margin-left:5px">`:''}${esc(controlTitle)}</div><div class="event-more">${isPlaceholder?'Espacio disponible para una transmisión':e.origin==='tw'?'Importado de Twitch':'Añadido manualmente'}${e.extra?' · '+esc(e.extra):''}</div><div class="event-tools"><span class="tinylogos">${img}</span><select aria-label="Estado de ${esc(controlTitle)}" data-event-status="${esc(e.id)}"${isPlaceholder||isLocked?' disabled title="Emisión verificada bloqueada"':''}>${opts}</select><button data-edit="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Editar</button>${e.origin==='manual'?`<button class="danger" data-delete="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Eliminar</button>`:''}</div></div>`;
+    div.innerHTML=`<div class="datebox">${esc(kgWeekday(e.day,state.lang))}<strong>${esc(kgDateLabel(e.day,state.lang))}</strong>${esc(e.time||'—')}</div><div><div class="event-title">${imageSrc?`<img class="logo-list-thumb" loading="lazy" decoding="async" src="${esc(imageSrc)}" alt="" style="float:right;margin-left:5px">`:''}${esc(controlTitle)}</div><div class="event-more">${isPlaceholder?'Espacio disponible para una transmisión':e.origin==='tw'?'Importado de Twitch':'Añadido manualmente'}${e.extra?' · '+esc(e.extra):''}</div><div class="event-tools"><span class="tinylogos">${img}</span><select aria-label="Estado de ${esc(controlTitle)}" data-event-status="${esc(e.id)}"${isPlaceholder||isLocked?' disabled title="Emisión verificada bloqueada"':''}>${opts}</select><button data-edit="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Editar</button>${e.origin==='manual'?`<button class="danger" data-delete="${esc(e.id)}" type="button"${isLocked?' disabled title="Emisión verificada bloqueada"':''}>Eliminar</button>`:''}</div></div>`;
     $('eventList').append(div);
   }
   updateEventListHeight();
@@ -1210,12 +1226,15 @@ ctx.save();
     let sub=(e.extra||(e.origin==='hiatus'?'':e.origin==='tw'?'TWITCH':(state.lang==='ja'?'手動登録':state.lang==='en'?'MANUAL EVENT':'EVENTO MANUAL'))).toUpperCase();
     if(sub && !((BLANK_STATUS.has(e.status)&&!e.title) && !e.extra))text(sub,X.flightText+1,y+51,fitted(sub,358,11,9,400,100),'#B9CFED',400,358,100);
 
-    const d=dayDate(e.day);
-    const dateLabel=state.lang==='ja'?`${d.getUTCDate()}日（${DAY_NAMES_JA[d.getUTCDay()]}）`:`${(state.lang==='en'?DAY_NAMES_EN:DAY_NAMES)[d.getUTCDay()]} ${d.getUTCDate()}`;
-    text(dateLabel,X.date,y+20,state.lang==='ja'?17:21,rest?'#AEB9D5':'#F6F7FF',400,undefined,state.lang==='ja'?0:75);
-    const monthLabel=state.lang==='ja'?`${d.getUTCMonth()+1}月`:(state.lang==='en'?MONTHS_EN:MONTHS)[d.getUTCMonth()].toUpperCase();
-    text(monthLabel,X.date,y+51,10,'#9DB9E8',400,undefined,75);
-    text(rest ? (e.time||'') : (e.time||'—'),X.time,y+24,21,rest?'#AEB9D5':'#F3F6FF',400,undefined,75);
+    // Editorial preview / export stays in Mexico City time.
+    const clock=kgDepartureClock(e,TZ);
+    const dateLabel=kgDateLabel(clock.day,state.lang);
+    const weekday=kgWeekday(clock.day,state.lang);
+    text(dateLabel,X.date,y+20,fitted(dateLabel,101,21,14,400,0),rest?'#AEB9D5':'#F6F7FF',400,101,0);
+    text(weekday,X.date,y+51,10,'#9DB9E8',400,101,0);
+    text(rest ? (clock.time||'') : (clock.time||'—'),X.time,y+24,21,rest?'#AEB9D5':'#F3F6FF',400,undefined,75);
+
+
     drawGate(e.platforms,X.gate,y+17);
     if(departed||cancelled)ctx.restore();
     // La insignia del CANCELADO permanece legible y magenta aunque la fila esté apagada.
@@ -1265,9 +1284,9 @@ ctx.save();
   const sloganY=1034;
   let sloganSize=16;
   const sloganParts=(state.lang==='en'||state.lang==='ja')?[
-    ['Closer to ','#B0DCF5'],['Mé','#2DBE60'],['xi','#B0DCF5'],['co','#E74D4D'],[' and the world','#B0DCF5']
+    ['Closer to ','#FFFFFF'],['Mé','#2DBE60'],['xi','#FFFFFF'],['co','#E74D4D'],[' and the world','#FFFFFF']
   ]:[
-    ['Acercando a ','#B0DCF5'],['Mé','#2DBE60'],['xi','#B0DCF5'],['co','#E74D4D'],[' y al mundo','#B0DCF5']
+    ['Acercando a ','#FFFFFF'],['Mé','#2DBE60'],['xi','#FFFFFF'],['co','#E74D4D'],[' y al mundo','#FFFFFF']
   ];
   if(state.lang==='en'||state.lang==='ja'){
     const widthMax=brandRight-brandX+3;

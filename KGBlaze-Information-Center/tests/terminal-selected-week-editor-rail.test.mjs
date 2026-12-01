@@ -6,7 +6,9 @@ const html=readFileSync(new URL('../public/v25-web.html',import.meta.url),'utf8'
 const start=html.indexOf('function render(){');
 const end=html.indexOf('// V24: Hasta siete eventos',start);
 assert.ok(start>=0&&end>start,'The hosted V25 render function must remain available');
-const renderSource=html.slice(start,end);
+const dateSource=html.match(/\/\* KG DATE PRESENTATION V1[^]*?\/\* END KG DATE PRESENTATION V1 \*\//)?.[0];
+assert.ok(dateSource,'Real date presentation helpers are available');
+const renderSource=dateSource+'\n'+html.slice(start,end);
 
 function makeEditor(initialWeek){
  const state={week:initialWeek,page:0,lang:'es',lastUpdated:'2026-11-19',hiatusWeeks:{},clearedWeeks:{}};
@@ -49,6 +51,7 @@ test('V25 editor and preview both show the selected future week, including delet
  assert.equal(app.state.week,'2026-11-23');
  assert.equal(app.eventList.children.length,1);
  assert.match(app.eventList.children[0].innerHTML,/Collab Padoru/);
+ assert.match(app.eventList.children[0].innerHTML,/<strong>26\/11<\/strong>/);
  assert.match(app.eventList.children[0].innerHTML,/data-delete="man:future"/);
  assert.doesNotMatch(app.eventList.children[0].innerHTML,/Actividad de esta semana/);
  assert.deepEqual(app.draws.at(-1).items.map(e=>e.id),['man:future']);

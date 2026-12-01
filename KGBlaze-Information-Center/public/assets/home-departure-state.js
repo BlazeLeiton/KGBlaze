@@ -80,14 +80,48 @@
   }
   return COPY[locale]?.ongoing||COPY.es.ongoing;
  }
- function formatDate(e,locale){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(e?.day||''))return '';
-  const lang=locale==='ja'?'ja-JP':locale==='en'?'en-US':'es-MX';
-  const d=new Date(e.day+'T12:00:00Z');
-  const date=new Intl.DateTimeFormat(lang,{timeZone:'UTC',year:'numeric',month:locale==='ja'?'numeric':'short',day:'numeric'}).format(d);
-  const time=/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time||'')?e.time:'';
-  return time?date+' · '+time+' · CDMX':date;
+/* KG DATE PRESENTATION V1 — shared portable formatter; keep copies identical. */
+function kgDateLabel(day,lang='es',style='compact'){
+ const d=new Date(day+'T12:00:00Z');if(!/^\d{4}-\d\d-\d\d$/.test(day||'')||!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==day)return '';
+ const [y,m,n]=day.split('-');
+ if(lang==='ja')return (style==='compact'?'':y+'年')+Number(m)+'月'+Number(n)+'日';
+ if(style==='compact'||style==='numeric'){
+  return (lang==='en'?m+'/'+n:n+'/'+m)+(style==='numeric'?'/'+y:'');
  }
+ return new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',year:'numeric',month:lang==='ja'?'numeric':style==='short'?'short':'long',day:'numeric'}).format(d);
+}
+function kgWeekLabel(start,lang='es'){
+ const a=new Date(start+'T12:00:00Z');if(!Number.isFinite(a.getTime()))return '';
+ const b=new Date(a.getTime()+6*86400000),y=a.getUTCFullYear(),z=b.getUTCFullYear(),m=a.getUTCMonth(),n=b.getUTCMonth(),d=a.getUTCDate(),e=b.getUTCDate();
+ if(lang==='ja')return y+'年'+(m+1)+'月'+d+'日〜'+(y!==z?z+'年':'')+(m!==n||y!==z?(n+1)+'月':'')+e+'日';
+ const month=x=>new Intl.DateTimeFormat(lang==='en'?'en-US':'es-MX',{timeZone:'UTC',month:'long'}).format(x);
+ if(lang==='en')return month(a)+' '+d+(y!==z?', '+y:'')+(m===n&&y===z?'–'+e:' – '+month(b)+' '+e)+', '+z;
+ return d+(m===n&&y===z?'–'+e:' de '+month(a)+(y!==z?' de '+y:'')+' – '+e)+' de '+month(b)+' de '+z;
+}
+function kgDepartureClock(event,zone){
+ const day=String(event?.day||''),time=String(event?.time||'');
+ const base={day,time:'',sourceDay:day,sourceTime:'',dateDiff:false,timeDiff:false};
+ if(!kgDateLabel(day)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return base;
+ const fields=(ms,tz)=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+ const asDay=p=>p.year+'-'+p.month+'-'+p.day,asTime=p=>p.hour+':'+p.minute;
+ const target=Date.parse(day+'T'+time+':00Z');let ms=target;
+ try{for(let i=0;i<4;i++){const p=fields(ms,'America/Mexico_City');const delta=target-Date.parse(asDay(p)+'T'+asTime(p)+':00Z');ms+=delta;if(!delta)break;}
+ const p=fields(ms,zone||Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Mexico_City'),localDay=asDay(p),localTime=asTime(p);
+ return {day:localDay,time:localTime,sourceDay:day,sourceTime:time,dateDiff:localDay!==day,timeDiff:localDay!==day||localTime!==time};
+ }catch{return {...base,time,sourceTime:time};}
+}
+function kgWeekday(day,lang='es'){
+ const d=new Date(day+'T12:00:00Z');return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',weekday:'short'}).format(d).toUpperCase():'';
+}
+/* END KG DATE PRESENTATION V1 */
+ function formatDateParts(e,locale,zone){
+  const clock=kgDepartureClock(e,zone),date=kgDateLabel(clock.day,locale,'short');
+  if(!date)return {primary:'',reference:''};
+  const primary=date+(clock.time?' · '+clock.time:'');
+  const reference=clock.timeDiff?(clock.dateDiff?kgDateLabel(clock.sourceDay,locale,'short')+' · ':'')+clock.sourceTime+' (UTC−6)':'';
+  return {primary,reference};
+ }
+ function formatDate(e,locale,zone){const p=formatDateParts(e,locale,zone);return [p.primary,p.reference].filter(Boolean).join(' · ');}
  function select(data,now=Date.now()){
   if(!data||data.schema!=='relight-public-v1'||!Array.isArray(data.events))return {kind:'unavailable'};
   const matches=data.events.map(e=>({e,sync:data.sync?.[e?.id]||{},when:start(e)}))
@@ -100,5 +134,5 @@
   const next=matches.find(x=>SCHEDULED.has(x.status)&&x.when>=now);
   return next?{...next,kind:'scheduled'}:{kind:'empty'};
  }
- scope.KGHomeDeparture=Object.freeze({COPY,COLORS,select,category,subtitle,formatDate,status,youtubeMatch,same,TZ});
+ scope.KGHomeDeparture=Object.freeze({COPY,COLORS,select,category,subtitle,formatDate,formatDateParts,status,youtubeMatch,same,TZ});
 })(typeof window==='object'?window:globalThis);
