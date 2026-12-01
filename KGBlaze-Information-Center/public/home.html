@@ -487,7 +487,7 @@ function renderDepartureBanner(){
  const labels=KGHomeDeparture.COPY[locale]||KGHomeDeparture.COPY.es;
  const chosen=departureDataUnavailable?{kind:'unavailable'}:
     lastDepartureAgenda?KGHomeDeparture.select(lastDepartureAgenda):{kind:'empty'};
- let label,title,sub,light=null;
+ let label,title,sub,reference='',light=null;
  if(chosen.kind==='unavailable'){
   label=labels.unavailableState;title=labels.unavailableTitle;sub=labels.unavailableBody;
  }else if(chosen.kind==='empty'){
@@ -495,9 +495,8 @@ function renderDepartureBanner(){
  }else{
   label=labels.states[chosen.status]||chosen.status;
   title=KGHomeDeparture.category(chosen.e)||labels.emptyTitle;
-  sub=chosen.kind==='live'
-    ?KGHomeDeparture.subtitle(chosen.e,chosen.sync,chosen.status,locale)
-    :KGHomeDeparture.formatDate(chosen.e,locale);
+  if(chosen.kind==='live')sub=KGHomeDeparture.subtitle(chosen.e,chosen.sync,chosen.status,locale);
+   else {const date=KGHomeDeparture.formatDateParts(chosen.e,locale);sub=date.primary;reference=date.reference;}
   light=KGHomeDeparture.COLORS[chosen.status]||null;
  }
  departureUI.card.dataset.bannerKind=chosen.kind;
@@ -506,6 +505,7 @@ function renderDepartureBanner(){
  departureUI.status.textContent=label;
  departureUI.title.textContent=title;
  departureUI.description.textContent=sub;
+  if(reference){const ref=document.createElement('span');ref.style.cssText='display:block;font-size:.85em;color:#B0DCF5';ref.textContent=reference;departureUI.description.append(ref);}
  departureUI.action.textContent=labels.action;
  departureUI.light.hidden=!light;
  if(light)departureUI.light.style.setProperty('--kg-light',light);

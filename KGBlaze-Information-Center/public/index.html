@@ -161,22 +161,40 @@ function dayDate(s){let [y,m,d]=s.split('-').map(Number);return new Date(Date.UT
 function nextDay(s,n){let d=dayDate(s);d.setUTCDate(d.getUTCDate()+n);return ymd(d);}
 function monday(s){const d=dayDate(s);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return ymd(d);}
 function friendlyDay(s){let d=dayDate(s);return `${DAY_NAMES[d.getUTCDay()]} ${d.getUTCDate()}`;}
-function friendlyWeek(s,language='es'){
-  const a=dayDate(s),b=dayDate(nextDay(s,6));
-  if(language==='ja'){
-    const y=a.getUTCFullYear(),ya=b.getUTCFullYear(),am=a.getUTCMonth()+1,bm=b.getUTCMonth()+1;
-    if(y!==ya)return `${y}年${am}月${a.getUTCDate()}日〜${ya}年${bm}月${b.getUTCDate()}日`;
-    if(am!==bm)return `${y}年${am}月${a.getUTCDate()}日〜${bm}月${b.getUTCDate()}日`;
-    return `${y}年${am}月${a.getUTCDate()}日〜${b.getUTCDate()}日`;
-  }
-  if(language==='en'){
-    const aM=MONTHS_EN[a.getUTCMonth()].toUpperCase(), bM=MONTHS_EN[b.getUTCMonth()].toUpperCase();
-    if(a.getUTCFullYear()!==b.getUTCFullYear())return `${aM} ${a.getUTCDate()}, ${a.getUTCFullYear()} – ${bM} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
-    if(a.getUTCMonth()!==b.getUTCMonth())return `${aM} ${a.getUTCDate()} – ${bM} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
-    return `${aM} ${a.getUTCDate()}–${b.getUTCDate()}, ${b.getUTCFullYear()}`;
-  }
-  return `${a.getUTCDate()}${a.getUTCMonth()!==b.getUTCMonth()?' '+MONTHS[a.getUTCMonth()]:''} – ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+/* KG DATE PRESENTATION V1 — shared portable formatter; keep copies identical. */
+function kgDateLabel(day,lang='es',style='compact'){
+ const d=new Date(day+'T12:00:00Z');if(!/^\d{4}-\d\d-\d\d$/.test(day||'')||!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==day)return '';
+ const [y,m,n]=day.split('-');if(style==='compact'||style==='numeric'){
+  if(lang==='ja')return (style==='numeric'?y+'年':'')+Number(m)+'月'+Number(n)+'日';
+  return (lang==='en'?m+'/'+n:n+'/'+m)+(style==='numeric'?'/'+y:'');
+ }
+ return new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',year:'numeric',month:lang==='ja'?'numeric':style==='short'?'short':'long',day:'numeric'}).format(d);
 }
+function kgWeekLabel(start,lang='es'){
+ const a=new Date(start+'T12:00:00Z');if(!Number.isFinite(a.getTime()))return '';
+ const b=new Date(a.getTime()+6*86400000),y=a.getUTCFullYear(),z=b.getUTCFullYear(),m=a.getUTCMonth(),n=b.getUTCMonth(),d=a.getUTCDate(),e=b.getUTCDate();
+ if(lang==='ja')return y+'年'+(m+1)+'月'+d+'日〜'+(y!==z?z+'年':'')+(m!==n||y!==z?(n+1)+'月':'')+e+'日';
+ const month=x=>new Intl.DateTimeFormat(lang==='en'?'en-US':'es-MX',{timeZone:'UTC',month:'long'}).format(x);
+ if(lang==='en')return month(a)+' '+d+(y!==z?', '+y:'')+(m===n&&y===z?'–'+e:' – '+month(b)+' '+e)+', '+z;
+ return d+(m===n&&y===z?'–'+e:' de '+month(a)+(y!==z?' de '+y:'')+' – '+e)+' de '+month(b)+' de '+z;
+}
+function kgDepartureClock(event,zone){
+ const day=String(event?.day||''),time=String(event?.time||'');
+ const base={day,time:'',sourceDay:day,sourceTime:'',dateDiff:false,timeDiff:false};
+ if(!kgDateLabel(day)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return base;
+ const fields=(ms,tz)=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+ const asDay=p=>p.year+'-'+p.month+'-'+p.day,asTime=p=>p.hour+':'+p.minute;
+ const target=Date.parse(day+'T'+time+':00Z');let ms=target;
+ try{for(let i=0;i<4;i++){const p=fields(ms,'America/Mexico_City');const delta=target-Date.parse(asDay(p)+'T'+asTime(p)+':00Z');ms+=delta;if(!delta)break;}
+ const p=fields(ms,zone||Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Mexico_City'),localDay=asDay(p),localTime=asTime(p);
+ return {day:localDay,time:localTime,sourceDay:day,sourceTime:time,dateDiff:localDay!==day,timeDiff:localDay!==day||localTime!==time};
+ }catch{return {...base,time,sourceTime:time};}
+}
+function kgWeekday(day,lang='es'){
+ const d=new Date(day+'T12:00:00Z');return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(({es:'es-MX',en:'en-US',ja:'ja-JP'})[lang]||'es-MX',{timeZone:'UTC',weekday:'short'}).format(d).toUpperCase():'';
+}
+/* END KG DATE PRESENTATION V1 */
+function friendlyWeek(s,language='es'){return kgWeekLabel(s,language);}
 function icsUnescape(s){return String(s||'').replace(/\\[nN]/g,' ').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\').trim();}
 const zoneFormatter=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function zoneFields(timestamp){return Object.fromEntries(zoneFormatter.formatToParts(new Date(timestamp)).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));}
@@ -190,10 +208,7 @@ function validUpdateDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')&&!Number.is
 function markUpdated(){state.lastUpdated=todayLocalISO();}
 function localizedUpdateLabel(date,language=state.lang){
  if(!validUpdateDate(date))return '';
- const [year,month,day]=date.split('-').map(Number);
- if(language==='ja')return `最終更新 · ${year}年${month}月${day}日`;
- if(language==='en')return `LAST UPDATE · ${MONTHS_EN[month-1].slice(0,3).toUpperCase()} ${day}, ${year}`;
- return `ACTUALIZADO · ${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}/${year}`;
+ return ({es:'ACTUALIZADO',en:'LAST UPDATE',ja:'最終更新'}[language]||'ACTUALIZADO')+' · '+kgDateLabel(date,language,'numeric');
 }
 function safeClearedWeeks(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
@@ -306,6 +321,10 @@ function draw(list,total,pages){
   rect(0,210,1080,57,gradient(0,210,1080,0,[[0,'#264891'],[.62,'#15245c'],[1,'#30155e']]));
   ctx.strokeStyle='rgba(104,139,236,.38)';ctx.lineWidth=1;ctx.strokeRect(.5,210.5,1079,56);
   const headers=state.lang==='ja'?[['便名・内容','FLIGHT · ACTIVITY',18],['日付・曜日','DATE · DAY',X.date],['時刻','MEX · UTC−6',X.time],['ゲート・配信先','GATE · PLATFORM',X.gate],['状況・更新','STATUS · UPDATE',X.status]]:state.lang==='en'?[['FLIGHT','ACTIVITY',18],['DATE','DAY',X.date],['TIME','MEX · UTC−6',X.time],['GATE','PLATFORM',X.gate],['STATUS','UPDATE',X.status]]:[['VUELO','ACTIVIDAD',18],['FECHA','DÍA',X.date],['HORA','MEX · UTC−6',X.time],['PUERTA','PLATAFORMA',X.gate],['ESTADO','ACTUALIZACIÓN',X.status]];
+  const clockRows=list.filter(e=>e.time).map(e=>kgDepartureClock(e));
+  const timeReference=clockRows.length?clockRows.some(c=>c.timeDiff):kgDepartureClock({day:state.week,time:'12:00'}).timeDiff;
+  headers[1][1]=clockRows.some(c=>c.dateDiff)?'(UTC−6)':headers[1][1];
+  headers[2][1]=timeReference?'(UTC−6)':'';
   // V14 EXPERIMENTAL — ritmo vertical discreto; no altera la retícula de la v13.
   const dividers=[514,631,736,904];
   for(const x of dividers)rect(x,220,1,38,'rgba(176,220,245,.22)');
@@ -353,12 +372,15 @@ function draw(list,total,pages){
     let sub=(e.extra||(e.origin==='hiatus'?'':e.origin==='tw'?'TWITCH':(state.lang==='ja'?'手動登録':state.lang==='en'?'MANUAL EVENT':'EVENTO MANUAL'))).toUpperCase();
     if(sub && !((BLANK_STATUS.has(e.status)&&!e.title) && !e.extra))text(sub,X.flightText+1,y+51,fitted(sub,358,11,9,400,100),'#B9CFED',400,358,100);
 
-    const d=dayDate(e.day);
-    const dateLabel=state.lang==='ja'?`${d.getUTCDate()}日（${DAY_NAMES_JA[d.getUTCDay()]}）`:`${(state.lang==='en'?DAY_NAMES_EN:DAY_NAMES)[d.getUTCDay()]} ${d.getUTCDate()}`;
-    text(dateLabel,X.date,y+20,state.lang==='ja'?17:21,rest?'#AEB9D5':'#F6F7FF',400,undefined,state.lang==='ja'?0:75);
-    const monthLabel=state.lang==='ja'?`${d.getUTCMonth()+1}月`:(state.lang==='en'?MONTHS_EN:MONTHS)[d.getUTCMonth()].toUpperCase();
-    text(monthLabel,X.date,y+51,10,'#9DB9E8',400,undefined,75);
-    text(rest ? (e.time||'') : (e.time||'—'),X.time,y+24,21,rest?'#AEB9D5':'#F3F6FF',400,undefined,75);
+    const clock=kgDepartureClock(e);
+    const dateLabel=kgDateLabel(clock.day,state.lang);
+    const weekday=kgWeekday(clock.day,state.lang);
+    text(dateLabel,X.date,y+(clock.dateDiff?9:20),fitted(dateLabel,101,21,14,400,0),rest?'#AEB9D5':'#F6F7FF',400,101,0);
+    text(weekday,X.date,y+(clock.dateDiff?35:51),10,'#9DB9E8',400,101,0);
+    if(clock.dateDiff)text(kgDateLabel(clock.sourceDay,state.lang),X.date,y+54,12,'#B0DCF5',400,101,0);
+    text(rest ? (clock.time||'') : (clock.time||'—'),X.time,y+(clock.timeDiff?16:24),21,rest?'#AEB9D5':'#F3F6FF',400,undefined,75);
+    if(clock.timeDiff)text(clock.sourceTime,X.time,y+49,12,'#B0DCF5',400,undefined,0);
+
     drawGate(e.platforms,X.gate,y+17);
     if(departed||cancelled)ctx.restore();
     // La insignia del CANCELADO permanece legible y magenta aunque la fila esté apagada.
@@ -518,8 +540,8 @@ function placeRowSelectors(visible){const host=$('rowSelectors');host.replaceChi
 function selectFlight(id){if(embedded){const url=new URL(location.href);url.searchParams.delete('embed');url.searchParams.set('flight',id);window.open(url.toString(),'_blank','noopener');return;}selectedFlightId=selectedFlightId===id?null:id;render();if(selectedFlightId&&window.matchMedia('(max-width:1120px)').matches&&!embedded){requestAnimationFrame(()=>$('informationPanel').scrollIntoView({behavior:'smooth',block:'start'}));}}
 function closeFlight(){selectedFlightId=null;render();}
 function fieldDate(e){if(!e.time)return null;const ms=scheduledAtMs(e);return Number.isFinite(ms)?new Date(ms):null;}
-function friendlyFlightDate(e){const local=fieldDate(e);const d=local||dayDate(e.day);const y=local?d.getFullYear():d.getUTCFullYear();const month=local?d.getMonth():d.getUTCMonth();const day=local?d.getDate():d.getUTCDate();if(state.lang==='ja')return `${y}年${month+1}月${day}日`;const m=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][month];return state.lang==='en'?`${m}-${String(day).padStart(2,'0')}-${y}`:`${String(day).padStart(2,'0')} - ${m} - ${y}`;}
-function friendlyFlightTime(e){const local=fieldDate(e);const h=local?`${String(local.getHours()).padStart(2,'0')}:${String(local.getMinutes()).padStart(2,'0')}`:(e.time||'—');return `${h} · ${{es:'HORA LOCAL',en:'LOCAL TIME',ja:'現地時間'}[state.lang]}`;}
+function friendlyFlightDate(e){return kgDateLabel(kgDepartureClock(e).day,state.lang,'full');}
+function friendlyFlightTime(e){return (kgDepartureClock(e).time||'—')+' · '+({es:'HORA LOCAL',en:'LOCAL TIME',ja:'現地時間'}[state.lang]);}
 function flightYouTubeVideo(e){
  if(!(e.platforms||[]).includes('yt'))return null;
  const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{11}$/.test(v)?v:'';
@@ -542,7 +564,7 @@ function flightYouTubeVideo(e){
 function statusColor(status){return status==='CANCELADO'?'#ED006F':status==='POR CONFIRMAR'||status==='REPROGRAMADO'?'#F5BF47':status==='EN VIVO'?'#36D978':status==='A TIEMPO'?'#67D9F7':'#62739D';}
 function showSelectedFlight(visible){const e=visible.find(x=>x.id===selectedFlightId&&flightSelectable(x));if(!e)selectedFlightId=null;$('waitingPanel').hidden=!!e;$('flightPanel').hidden=!e;if(!e)return;const tr=FLIGHT_TRANSLATIONS[state.lang];$('flightKicker').textContent=tr.kicker;$('flightTitle').textContent=tr.title;$('closeFlight').textContent=tr.close;const host=$('flightContent');host.replaceChildren();
  const top=document.createElement('div');top.className='flight-row-top';const light=document.createElement('div');light.className='flight-light';light.style.setProperty('--light',statusColor(e.status));const block=document.createElement('div');block.className='flight-dateblock';const h=document.createElement('h3');h.className='flight-name';h.textContent=e.title;block.append(h);
- for(const [label,value] of [[tr.date,friendlyFlightDate(e)],[tr.time,friendlyFlightTime(e)]]){const item=document.createElement('div');const caption=document.createElement('div');caption.className='flight-meta-label';caption.textContent=label;const val=document.createElement('p');val.className='flight-meta';val.textContent=value;item.append(caption,val);block.append(item);}top.append(light,block);host.append(top);
+ const clock=kgDepartureClock(e);for(const [label,value,reference] of [[tr.date,friendlyFlightDate(e),clock.dateDiff?kgDateLabel(clock.sourceDay,state.lang,'full'):''],[tr.time,friendlyFlightTime(e),clock.timeDiff?clock.sourceTime:'']]){const item=document.createElement('div');const caption=document.createElement('div');caption.className='flight-meta-label';caption.textContent=label;const val=document.createElement('p');val.className='flight-meta';val.textContent=value;if(reference){const secondary=document.createElement('small');secondary.className='flight-time-reference';secondary.style.cssText='display:block;font-size:.82em;color:#B0DCF5;margin-top:3px';secondary.textContent=reference+' (UTC−6)';val.append(secondary);}item.append(caption,val);block.append(item);}top.append(light,block);host.append(top);
  const badge=document.createElement('span');badge.className='flight-status';const palette=PALETTE[e.status]||PALETTE['A TIEMPO'];badge.style.background=palette.fill;badge.style.borderColor=palette.border;badge.style.color=palette.fg;badge.textContent=statusLabel(e.status);host.append(badge);
  if(e.extra&&normalizeActivity(e.extra)!==normalizeActivity(e.title)){const note=document.createElement('p');note.className='flight-extra';note.textContent=e.extra;host.append(note);}
  const video=flightYouTubeVideo(e);if(video?.id){const img=document.createElement('img');img.className='flight-thumb';img.alt=tr.thumb;img.loading='lazy';const hq=`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;let fallbackTried=false;const fallback=()=>{if(!fallbackTried){fallbackTried=true;img.src=hq;}else img.remove();};img.onerror=fallback;img.onload=()=>{if(!fallbackTried&&(img.naturalWidth<640||img.naturalHeight<360))fallback();};img.src=`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`;host.append(img);}

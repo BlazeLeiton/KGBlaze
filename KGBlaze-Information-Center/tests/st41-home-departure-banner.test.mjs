@@ -40,13 +40,15 @@ test('native Japanese status labels preserved and home content localized',()=>{
  assert.equal(banner.COPY.en.emptyBody,'No departures scheduled at this time.');
  assert.equal(banner.COPY.es.action,'Revisa el programa completo');
 });
-test('future green/yellow departures display activity category and CDMX time',()=>{
+test('future green/yellow departures display activity category and local time',()=>{
  for(const status of ['A TIEMPO','POR CONFIRMAR','REPROGRAMADO']){
   const e=event({status}),r=banner.select(agenda([e]),now);
   assert.equal(r.kind,'scheduled');assert.equal(r.status,status);
   assert.equal(banner.category(e),'Azur Lane');
-  assert.match(banner.formatDate(e,'es'),/18:00.*CDMX/);
-  assert.match(banner.formatDate(e,'ja'),/2026.*11.*26.*18:00/);
+  assert.match(banner.formatDate(e,'es','America/Mexico_City'),/18:00$/);
+   assert.doesNotMatch(banner.formatDate(e,'es','America/Mexico_City'),/UTC|CDMX/);
+   assert.match(banner.formatDate(e,'es','Asia/Tokyo'),/09:00.*18:00.*UTC−6/);
+  assert.match(banner.formatDate(e,'ja','America/Mexico_City'),/2026.*11.*26.*18:00/);
  }
 });
 test('verified YouTube title only appears as live subtitle, never overwrites category',()=>{
