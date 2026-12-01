@@ -30,6 +30,7 @@ import {startTwitchOwnerConnection,finishTwitchOwnerConnection,
  statusTwitchOwnerConnection,refreshStoredTwitchOwnerConnection,
  disconnectStoredTwitchOwnerConnection,readStoredTwitchSubscriptionStatus,
  syncStoredTwitchActiveSubscribers} from './recognition-twitch-connection.mjs';
+import {EXTENSION_PATHS,extensionAgenda,extensionCatalog,extensionResponse} from './twitch-extension-public.mjs';
 import {MUSIC_PATHS,MUSIC_LEGACY_PATHS,MUSIC_DATA_PATHS,MUSIC_TYPE_PATH,musicPage,musicStateData} from './music-page.mjs';
 import {VIEWER_CSS,VIEWER_JS} from './viewer-enhancements.mjs';
 import {VIEWER_PORTAL_CSS} from './viewer-portal-chrome.mjs';
@@ -441,6 +442,17 @@ export default {
    if(routed.response)return routed.response;
    const requestURL=new URL(routed.request.url);
    const dashboardPath=requestURL.pathname;
+   if(routed.isPortal&&EXTENSION_PATHS.has(dashboardPath)){
+    if(!['GET','HEAD'].includes(req.method))return extensionResponse(req,{ok:false,error:'METHOD_NOT_ALLOWED'},405);
+    if(dashboardPath.endsWith('/catalog'))return extensionResponse(req,extensionCatalog());
+    if(!env.DB)return extensionResponse(req,{ok:false,error:'DATABASE_NOT_CONFIGURED'},503);
+    try{
+     const d=await getState(env);
+     const editorialView=publicAgenda(d.editorial,d.sync,d.revision);
+     const representation=env.ACTIVE_BROADCASTS_ENABLED==='true'?projectActiveBroadcasts(editorialView,d.sync[ACTIVE_BROADCASTS_KEY]):editorialView;
+     return extensionResponse(req,extensionAgenda(representation));
+    }catch{return extensionResponse(req,{ok:false,error:'AGENDA_UNAVAILABLE'},503);}
+   }
    // KGBlaze portal homepage is isolated from the legacy workers.dev Terminal.
    if(routed.isPortal&&(new URL(req.url).pathname==='/'||new URL(req.url).pathname==='/index.html')){
     if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
