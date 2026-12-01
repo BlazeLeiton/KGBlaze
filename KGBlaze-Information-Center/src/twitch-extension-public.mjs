@@ -1,6 +1,6 @@
 import {currentMonday,addDays,TZ} from './core.mjs';
 import {songs} from './music-catalog.mjs';
-import {releaseArtwork} from './music-artwork.mjs';
+import {artworkPresentation} from './music-artwork.mjs';
 export const EXTENSION_PATHS=new Set(['/extensions/terminal/v1/agenda','/extensions/terminal/v1/catalog']);
 const origins=new Set(['https://vyqbg6furb7yhf8ok7hg942yf00scg.ext-twitch.tv','https://localhost:8080']);
 const zoneFormatter=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -71,8 +71,8 @@ export function extensionAgenda(agenda,now=new Date()){
 export function extensionCatalog(){
  const items=songs.filter(s=>s.public!==false).map(s=>{
   const versions=(s.versions||[]).filter(v=>v.public!==false&&v.availability!=='pending'&&typeof v.date==='string').map(v=>({id:trim(v.id,80),date:v.date,langs:(v.langs||[]).filter(x=>typeof x==='string'),label:Array.isArray(v.label)?v.label.slice(0,3):[]}));
-  const art=releaseArtwork[s.slug];const candidate=art?.image;const artwork=typeof candidate==='string'&&/^\/music-artwork\/[a-z0-9-]+\.webp$/.test(candidate)?candidate:null;
-  return {slug:s.slug,title:s.title,romanized:s.romanized||null,localizedTitle:s.localizedTitle||null,artist:s.artist||'',series:s.series||'',artwork,versions};
+  const presentation=artworkPresentation(s.slug);const artwork=presentation?.url||null;
+  return {slug:s.slug,title:s.title,romanized:s.romanized||null,localizedTitle:s.localizedTitle||null,artist:s.artist||'',series:s.series||'',artwork,artworkPresentation:presentation,versions};
  }).filter(s=>s.versions.length);
  return {schema:'kgblaze-extension-catalog-v1',items};
 }
