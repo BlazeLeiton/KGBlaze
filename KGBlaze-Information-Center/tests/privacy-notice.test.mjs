@@ -16,3 +16,14 @@ test('canonical legal pages are direct 200 responses, multilingual and read-only
  }
  assert.equal(routePortalRequest(new Request(base+'/privacy-other/')).response.status,404);
 });
+
+test('legal notices cover the planned Twitch extension in all three languages', async()=>{
+ for(const path of ['/privacy/','/terms-of-service/']){
+  const res=await worker.fetch(new Request(base+path),{},{});const html=await res.text();
+  for(const [lang,heading] of [['es','Extensión KGBlaze Terminal'],['en','KGBlaze Terminal Extension'],['ja','KGBlaze Terminal拡張機能']]){
+   const section=html.split('<section id="'+lang+'"')[1].split('</section>')[0];
+   assert.ok(section.includes('<h3>'+heading+'</h3>'));assert.match(section,/Rebel Mix/);
+  }
+  if(path==='/privacy/') {assert.match(html,/authorization tokens/);assert.match(html,/before activation/);assert.match(html,/IP addresses/);}
+ }
+});
