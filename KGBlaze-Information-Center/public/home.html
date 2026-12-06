@@ -312,7 +312,46 @@ button.kg-support-method{width:100%;font:inherit;text-align:left;cursor:pointer;
 @media(max-width:760px){.kg-recognition-strip{flex-wrap:wrap}.kg-recognition-copy{flex:1;min-width:0}.kg-recognition-members{margin-left:24px;justify-content:flex-start;width:calc(100% - 24px)}.kg-recognition-member{font-size:10px}}
 @media(min-width:1151px){.kg-recognition-strip{max-width:1660px}}
 @media(max-width:760px){.kg-recognition-strip{margin-top:12px;padding:9px 11px;gap:9px}.kg-recognition-glyph{flex-basis:19px}.kg-recognition-glyph svg{width:17px;height:17px}.kg-recognition-copy strong{font-size:12px}.kg-recognition-copy small{font-size:10px}}
-</style></head><body>
+</style>
+<style id="kg-latveria-season">
+/* Temporary Home-only skin. Separate from the first style block used by shared chrome extraction. */
+#kg-doomsday[hidden]{display:none!important}
+html[data-kg-latveria] body{background:#E8ECE5}
+html[data-kg-latveria] header{background:linear-gradient(105deg,#0A1B13,#193D29);border-bottom:1px solid #AD9760}
+html[data-kg-latveria] .social,html[data-kg-latveria] .social-bottom{background:#0A1B13;border-color:#AD9760;box-shadow:0 0 0 1px #AD976055}
+html[data-kg-latveria] header .salidas{background:#28543B;color:#fff;border:1px solid #AD9760}
+html[data-kg-latveria] .langs button{color:#C5D8C9!important}
+html[data-kg-latveria] .langs button[aria-pressed=true]{color:#fff!important;border-bottom-color:#C7B47E!important}
+html[data-kg-latveria] .hero{background:radial-gradient(ellipse at 85% 0%,#396348 0,transparent 55%),linear-gradient(120deg,#091A13,#172E21 60%,#214C35);color:#fff}
+html[data-kg-latveria] .hero .identity,html[data-kg-latveria] .hero .sub{color:#D1E3D6}
+html[data-kg-latveria] .hero .accent{background:#AD9760}
+html[data-kg-latveria] .menu-trigger svg path{stroke:#C7B47E}
+html[data-kg-latveria] .kg-recognition-strip{background:#12291E;border-color:#AD976088}
+html[data-kg-latveria] .kg-recognition-glyph{color:#D2BF87}
+html[data-kg-latveria] .kg-recognition-copy small{color:#D2E3D7}
+html[data-kg-latveria] .drawer{background:#12291E}
+html[data-kg-latveria] .drawer .drawer-departures{background:#28543B}
+html[data-kg-latveria] .overlay.open{background:#091A13B3}
+html[data-kg-latveria] footer{background:#0A1B13;color:#D2E3D7}
+html[data-kg-latveria] a:focus-visible,html[data-kg-latveria] button:focus-visible{outline-color:#C7B47E}
+#kg-doomsday{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,1fr);align-items:center;gap:24px;padding:26px 30px;margin:0 0 18px;color:#E4ECE6;background:linear-gradient(115deg,#091A13,#173827 60%,#214C35);border:1px solid #AD9760;border-radius:8px}
+#kg-doomsday:before{content:"";position:absolute;inset:5px;border:1px solid #AD97604D;pointer-events:none;z-index:-1}
+.kg-doom-copy,.kg-doom-clock{min-width:0}
+.kg-doom-kicker{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#D0BF8C;margin:0 0 8px}
+#kg-doomsday h2{font-size:clamp(25px,4vw,47px);line-height:.98;letter-spacing:.025em;margin:0 0 10px;text-transform:uppercase;color:#E4ECE6}
+#kg-doomsday h2 span{display:block;font-size:.44em;letter-spacing:.22em;margin-bottom:6px}
+.kg-doom-date{font-size:12px;line-height:1.4;color:#D2E3D7;margin:0}
+.kg-doom-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kg-doom-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 2px;background:#091A13A6;border:1px solid #AD976055;min-width:0}
+.kg-doom-unit strong{font-size:clamp(25px,4.2vw,42px);line-height:1.1;font-variant-numeric:tabular-nums;color:#E4ECE6}
+.kg-doom-unit small{font-size:10px;color:#D0BF8C;text-align:center;overflow-wrap:anywhere}
+.kg-doom-note{margin:8px 0 0;color:#CCD8CF;font-size:11px;line-height:1.4}
+.kg-doom-note a{color:#D0BF8C;text-decoration:underline;text-underline-offset:2px}
+.kg-doom-expired{margin:0;font-size:22px;font-weight:700}
+#kg-doomsday [hidden]{display:none!important}
+@media(max-width:760px){html[data-kg-latveria] .hero:after{background:#E8ECE5}#kg-doomsday{grid-template-columns:minmax(0,1fr);padding:19px 15px;gap:14px;margin-bottom:12px}.kg-doom-unit strong{font-size:clamp(24px,8vw,36px)}.kg-doom-unit small{font-size:9px}#kg-doomsday h2{font-size:clamp(28px,9vw,42px)}}
+</style>
+</head><body>
 <header><a class="brand" href="/" aria-label="KGBlaze — Inicio">KGBlaze</a><nav aria-label="Navegación principal"><a href="#travel" data-i18n="about">Sobre Blaze</a><a href="/music/songs/" data-i18n="musicNav">Música ▾</a><a href="#community" data-i18n="communityNav">Comunidad ▾</a></nav><div class="right"><a class="salidas" href="/departures/"><svg class="departures-top-icon" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 22h20"/><path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z"/></svg><span data-i18n="departures">Salidas</span></a><div class="langs" role="group" aria-label="Idiomas"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="ja" aria-pressed="false">JP</button></div></div></header>
 <aside class="social" aria-label="Redes sociales">
 <a aria-label="YouTube" href="https://www.youtube.com/@BlazeLeiton" target="_blank" rel="noopener noreferrer"><img class="kg-social-icon" src="data:image/png;base64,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" alt="" width="26" height="26"></a>
@@ -329,7 +368,18 @@ button.kg-support-method{width:100%;font:inherit;text-align:left;cursor:pointer;
 <div class="kg-recognition-copy"><strong data-i18n="recognitionTitle">Gracias a quienes hacen posible este viaje</strong><small data-i18n="recognitionSources">Miembros de YouTube · Suscriptores de Twitch · Apoyos recurrentes</small></div>
 <div id="kg-recognition-members" class="kg-recognition-members" aria-live="polite" hidden></div>
 </div></section>
-<div class="content"><div class="twotiles"><a class="tile blue kg-departure-banner" id="kg-departure-banner" href="/departures/" aria-label="Próximas salidas" data-banner-kind="loading">
+<div class="content">
+<section id="kg-doomsday" hidden aria-labelledby="kg-doom-title">
+<div class="kg-doom-copy"><p class="kg-doom-kicker" id="kg-doom-kicker">Edición especial · Cuenta regresiva</p><h2 id="kg-doom-title"><span>Avengers:</span>Doomsday</h2><p class="kg-doom-date" id="kg-doom-date">16 de diciembre de 2026 · Latinoamérica</p></div>
+<div class="kg-doom-clock"><div class="kg-doom-units" id="kg-doom-units" role="timer" aria-live="off" aria-label="Cuenta regresiva">
+<div class="kg-doom-unit"><strong data-doom-value>--</strong><small data-doom-unit>Días</small></div>
+<div class="kg-doom-unit"><strong data-doom-value>--</strong><small data-doom-unit>Horas</small></div>
+<div class="kg-doom-unit"><strong data-doom-value>--</strong><small data-doom-unit>Min</small></div>
+<div class="kg-doom-unit"><strong data-doom-value>--</strong><small data-doom-unit>Seg</small></div></div>
+<p class="kg-doom-expired" id="kg-doom-expired" hidden>Ha llegado el día</p>
+<p class="kg-doom-note"><span id="kg-doom-note">Referencia: 00:00, hora del centro de México. Homenaje no oficial.</span> <a id="kg-doom-source" href="https://prensa.disneylatino.com/novedades/marvel-studios-presenta-el-tr%C3%A1iler-y-p%C3%B3ster-finales-de-avengers-doomsday" target="_blank" rel="noopener noreferrer">Fecha anunciada</a></p></div>
+</section>
+<div class="twotiles"><a class="tile blue kg-departure-banner" id="kg-departure-banner" href="/departures/" aria-label="Próximas salidas" data-banner-kind="loading">
  <span class="kg-departure-top"><span class="kg-departure-eyebrow"><span class="symbol departure-mark"><svg viewBox="0 0 100 100" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(90 50 50)"><rect x="26" y="37.5" width="9" height="17.5" rx="4.5" fill="#FFFFFF"/><rect x="65" y="37.5" width="9" height="17.5" rx="4.5" fill="#FFFFFF"/><path d="M50 7 C54 7 56 17 56 27 L56 39 L90 57 Q92 59 92 62 L92 65 L56 55 L56 77 L66 86 L66 89 L50 84 L34 89 L34 86 L44 77 L44 55 L8 65 L8 62 Q8 59 10 57 L44 39 L44 27 C44 17 46 7 50 7 Z" fill="#FFFFFF"/></g></svg></span><span id="kg-departure-eyebrow">PRÓXIMAS SALIDAS</span></span><span class="kg-departure-status"><span class="kg-departure-light" id="kg-departure-light" aria-hidden="true" hidden></span><span id="kg-departure-status">SIN PROGRAMACIÓN</span></span></span>
  <span class="kg-departure-main" aria-live="polite" aria-atomic="true"><strong id="kg-departure-title">Terminal en espera</strong><small id="kg-departure-description">No hay salidas programadas en este momento.</small></span>
  <span class="kg-departure-footer"><span id="kg-departure-action">Revisa el programa completo</span><span class="arrow" aria-hidden="true">↗</span></span>
@@ -594,4 +644,46 @@ updateRecognitionMembers();
 setInterval(()=>{if(!document.hidden)updateRecognitionMembers()},60000);
 
 updateFeatured();setInterval(()=>{if(!document.hidden)updateFeatured()},60000);
-</script></body></html>
+</script>
+<script id="kg-latveria-runtime">
+(()=> {
+  'use strict';
+  // The announced LATAM date is a calendar date, not a confirmed screening time.
+  const target=Date.parse('2026-12-16T00:00:00-06:00');
+  // Provisional automatic return after the US premiere. One constant controls the end.
+  const sunset=Date.parse('2026-12-19T00:00:00-06:00');
+  const root=document.documentElement, banner=document.getElementById('kg-doomsday');
+  const meta=document.querySelector('meta[name="theme-color"]'), baseTheme=meta?.content;
+  const units=banner.querySelector('#kg-doom-units'), expired=banner.querySelector('#kg-doom-expired');
+  const values=[...banner.querySelectorAll('[data-doom-value]')], labels=[...banner.querySelectorAll('[data-doom-unit]')];
+  const copy={
+    es:{kicker:'Edición especial · Cuenta regresiva',date:'16 de diciembre de 2026 · Latinoamérica',units:['Días','Horas','Min','Seg'],timer:'Cuenta regresiva',expired:'Ha llegado el día',note:'Referencia: 00:00, hora del centro de México. Homenaje no oficial.',source:'Fecha anunciada'},
+    en:{kicker:'Special edition · Countdown',date:'December 16, 2026 · Latin America',units:['Days','Hours','Min','Sec'],timer:'Countdown',expired:'The day has arrived',note:'Reference: midnight, Central Mexico time. Unofficial fan tribute.',source:'Announced date'},
+    ja:{kicker:'特別エディション · カウントダウン',date:'2026年12月16日 · ラテンアメリカ',units:['日','時間','分','秒'],timer:'カウントダウン',expired:'公開日を迎えました',note:'基準：メキシコ中部時間の午前0時。非公式のファン企画です。',source:'発表された公開日'}
+  };
+  let interval=null;
+  function localize(){
+    const t=copy[root.lang]||copy.es;
+    for(const key of ['kicker','date','expired','note','source'])document.getElementById('kg-doom-'+key).textContent=t[key];
+    labels.forEach((el,i)=>{el.textContent=t.units[i]});
+    units.setAttribute('aria-label',t.timer);
+  }
+  function tick(now=Date.now()){
+    const active=now<sunset;
+    root.toggleAttribute('data-kg-latveria',active);
+    banner.hidden=!active;
+    if(meta)meta.content=active?'#0A1B13':baseTheme;
+    if(!active){if(interval!==null){clearInterval(interval);interval=null;}return;}
+    const remaining=Math.max(0,Math.ceil((target-now)/1000));
+    units.hidden=remaining===0;expired.hidden=remaining!==0;
+    const parts=[Math.floor(remaining/86400),Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60];
+    values.forEach((el,i)=>{el.textContent=String(parts[i]).padStart(2,'0')});
+  }
+  function refresh(){localize();tick();if(!banner.hidden&&interval===null)interval=setInterval(tick,1000);}
+  document.addEventListener('kgblaze:localechange',refresh);
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  refresh();
+})();
+</script>
+</body></html>
