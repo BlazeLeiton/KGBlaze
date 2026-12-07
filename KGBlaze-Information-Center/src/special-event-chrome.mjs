@@ -148,7 +148,7 @@ export function campaignChrome(surface,now=Date.now(),config=PADOOMSDAY){
  const theme=THEMES[snapshot.campaign.theme];
  const vars=Object.entries(theme).map(([key,value])=>'--kg-special-'+key+':'+value).join(';');
  const safe=JSON.stringify(snapshot).replace(/</g,'\\u003c');
- return {head:'<style id="kg-special-style">html[data-kg-special]{'+vars+'}'+css+'</style>',script:'<script id="kg-special-runtime">('+mountSpecial.toString()+')('+safe+','+JSON.stringify(surface)+','+countdownParts.toString()+');</script>'};
+ return {head:'<style id="kg-special-style">html[data-kg-special]{'+vars+'}'+css+'</style>',script:'<script id="kg-special-runtime">(()=>{const __name=(fn,name)=>Object.defineProperty(fn,"name",{value:name,configurable:true});('+mountSpecial.toString()+')('+safe+','+JSON.stringify(surface)+','+countdownParts.toString()+');})();</script>'};
 }
 export function withSpecialEvent(html,surface,now=Date.now(),config=PADOOMSDAY){
  const parts=campaignChrome(surface,now,config);
