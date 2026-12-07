@@ -14,6 +14,7 @@ import {TIMELINE_ASSET_PATHS} from './timeline-media.mjs';
 import {artworkSources,releaseArtwork} from './music-artwork.mjs';
 import {MUSIC_PATHS,MUSIC_LEGACY_PATHS,MUSIC_DATA_PATHS,MUSIC_TYPE_PATH} from './music-page.mjs';
 import {EXTENSION_PATHS} from './twitch-extension-public.mjs';
+import {SPECIAL_EVENT_PATH} from './special-events.mjs';
 export const PORTAL_HOST='kgblaze.dpdns.org';
 const error=(status,code)=>new Response(JSON.stringify({ok:false,error:code}),{
  status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}
@@ -77,7 +78,7 @@ export function routePortalRequest(request){
   url.pathname+='/';return {response:new Response(null,{status:308,headers:{Location:url.toString(),'Cache-Control':'no-store'}})};
  }
  if(PARTNERSHIP_PATHS.has(url.pathname)||PARTNERSHIP_HERO_ASSETS.has(url.pathname)||LIMBO_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};
- if(EXTENSION_PATHS.has(url.pathname))return {request,isPortal:true};
+ if(url.pathname===SPECIAL_EVENT_PATH||EXTENSION_PATHS.has(url.pathname))return {request,isPortal:true};
  if(url.pathname==='/privacy/'||url.pathname==='/terms-of-service/')return {request,isPortal:true};
  if(url.pathname===ABOUT_PATH.slice(0,-1)){url.pathname=ABOUT_PATH;return {response:Response.redirect(url.toString(),308)};}
  if(url.pathname===ABOUT_PATH||ABOUT_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};

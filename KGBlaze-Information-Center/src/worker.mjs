@@ -22,6 +22,8 @@ import {termsOfService} from './terms-of-service.mjs';
 import {TIMELINE_PATH,timelinePage,timelineLocale} from './timeline-page.mjs';
 import {ABOUT_PATH,ABOUT_ASSET_PATHS,aboutPage} from './about-page.mjs';
 import {TIMELINE_ASSET_PATHS} from './timeline-media.mjs';
+import {SPECIAL_EVENT_PATH,specialEventResponse} from './special-events.mjs';
+import {campaignChrome,withSpecialEvent} from './special-event-chrome.mjs';
 import {TWITCH_OWNER_CALLBACK_PATH} from './recognition-twitch-oauth.mjs';
 import {RECOGNITION_PUBLIC_PATH,readPublicTwitchRecognition,
  readPrivateTwitchRecognitionStatus,syncDailyTwitchRecognition,
@@ -443,6 +445,7 @@ export default {
    if(routed.response)return routed.response;
    const requestURL=new URL(routed.request.url);
    const dashboardPath=requestURL.pathname;
+   if(routed.isPortal&&dashboardPath===SPECIAL_EVENT_PATH)return specialEventResponse(req);
    if(routed.isPortal&&EXTENSION_PATHS.has(dashboardPath)){
     if(!['GET','HEAD'].includes(req.method))return extensionResponse(req,{ok:false,error:'METHOD_NOT_ALLOWED'},405);
     if(dashboardPath.endsWith('/catalog'))return extensionResponse(req,extensionCatalog());
@@ -461,7 +464,8 @@ export default {
     const htmlReq=new Request(new URL('/home.html',requestURL),{method:'GET'});
     const home=await env.ASSETS.fetch(htmlReq);
     if(!home.ok)return err(503,'HOME_ASSET_UNAVAILABLE');
-    return new Response(req.method==='HEAD'?null:home.body,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
+    const seasonal=campaignChrome('home');
+    return new Response(req.method==='HEAD'?null:seasonal?withSpecialEvent(await home.text(),'home'):home.body,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':seasonal?'no-store':'public, max-age=300','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
    }
    if(routed.isPortal&&dashboardPath===PARTNERSHIPS_CONTACT_PATH)return err(404,'NOT_FOUND');
    if(routed.isPortal&&(PARTNERSHIP_HERO_ASSETS.has(dashboardPath)||LIMBO_ASSET_PATHS.has(dashboardPath))){
@@ -496,7 +500,7 @@ export default {
     const home=await env.ASSETS.fetch(new Request(new URL('/home.html',requestURL),{method:'GET'}));
     if(!home.ok)return err(503,'HOME_ASSET_UNAVAILABLE');
     const lang=timelineLocale(req);
-    return new Response(req.method==='HEAD'?null:aboutPage(await home.text(),lang),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self' https://upload.wikimedia.org/wikipedia/commons/c/c6/VGen_icon.png; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"}});
+    return new Response(req.method==='HEAD'?null:withSpecialEvent(aboutPage(await home.text(),lang),'header'),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self' https://upload.wikimedia.org/wikipedia/commons/c/c6/VGen_icon.png; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"}});
    }
    if(routed.isPortal&&TIMELINE_ASSET_PATHS.has(dashboardPath)){
     if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
@@ -508,7 +512,7 @@ export default {
     const home=await env.ASSETS.fetch(new Request(new URL('/home.html',requestURL),{method:'GET'}));
     if(!home.ok)return err(503,'HOME_ASSET_UNAVAILABLE');
     const lang=timelineLocale(req);
-    return new Response(req.method==='HEAD'?null:timelinePage(await home.text(),lang),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"}});
+    return new Response(req.method==='HEAD'?null:withSpecialEvent(timelinePage(await home.text(),lang),'header'),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"}});
    }
    if(artworkSources.has(dashboardPath))return serveArtwork(routed.request,{assets:env.ASSETS,ctx});
    if(Object.values(releaseArtwork).some(a=>(a.image===dashboardPath&&a.image.startsWith('/music-artwork/'))||a.compositePath===dashboardPath)){
@@ -550,7 +554,7 @@ export default {
     if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
     if(!dashboardPath.endsWith('/')){requestURL.pathname+='/';return Response.redirect(requestURL.toString(),308);}
     const musicQuery=new URLSearchParams(requestURL.searchParams);const pref=(req.headers.get('Cookie')||'').match(/(?:^|;\s*)kgblaze_lang=(es|en|ja)(?:;|$)/)?.[1];if(!musicQuery.has('lang')&&pref)musicQuery.set('lang',pref);
-    return new Response(req.method==='HEAD'?null:musicPage(dashboardPath,musicQuery),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: https://i.ytimg.com https://vocalmagazine.jp https://pjselection.com https://resources.tidal.com https://cdn.tower.jp https://www.feelmee.jp https://hololive.hololivepro.com https://www.lisani.jp https://www.giantrobot.com https://www.jvcmusic.co.jp https://idolypride.jp https://straycats.co.jp https://trysail.jp https://nanonano.me https://m.media-amazon.com https://img.hmv.co.jp https://image.sofmap.com https://www.marv.jp https://www.famitsu.com https://blue.kumparan.com https://www.asmart.jp https://www.sonymusic.co.jp https://shikimori-anime.com https://fuukoi-anime.com https://static.jmusicitalia.com https://masamune-tv.com https://choucho-net.com https://is1-ssl.mzstatic.com https://go-for-launch.net https://prod-v2-assets.wmg.jp https://imgs.ototoy.jp https://uchidamaaya.jp https://gridman.net https://pbs.twimg.com https://ogre.natalie.mu https://catalog.bandainamcomusiclive.co.jp https://gf-anime.com https://columbia.jp https://bofuri.jp https://yorimoi.com https://www.pokemoncenter-online.com https://tensaiouji-anime.com https://static.qobuz.com https://ngnl.jp https://st.cdjapan.co.jp; frame-src https://www.youtube-nocookie.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"}});
+    return new Response(req.method==='HEAD'?null:(routed.isPortal?withSpecialEvent(musicPage(dashboardPath,musicQuery),'header'):musicPage(dashboardPath,musicQuery)),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: https://i.ytimg.com https://vocalmagazine.jp https://pjselection.com https://resources.tidal.com https://cdn.tower.jp https://www.feelmee.jp https://hololive.hololivepro.com https://www.lisani.jp https://www.giantrobot.com https://www.jvcmusic.co.jp https://idolypride.jp https://straycats.co.jp https://trysail.jp https://nanonano.me https://m.media-amazon.com https://img.hmv.co.jp https://image.sofmap.com https://www.marv.jp https://www.famitsu.com https://blue.kumparan.com https://www.asmart.jp https://www.sonymusic.co.jp https://shikimori-anime.com https://fuukoi-anime.com https://static.jmusicitalia.com https://masamune-tv.com https://choucho-net.com https://is1-ssl.mzstatic.com https://go-for-launch.net https://prod-v2-assets.wmg.jp https://imgs.ototoy.jp https://uchidamaaya.jp https://gridman.net https://pbs.twimg.com https://ogre.natalie.mu https://catalog.bandainamcomusiclive.co.jp https://gf-anime.com https://columbia.jp https://bofuri.jp https://yorimoi.com https://www.pokemoncenter-online.com https://tensaiouji-anime.com https://static.qobuz.com https://ngnl.jp https://st.cdjapan.co.jp; frame-src https://www.youtube-nocookie.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"}});
    }
    if(dashboardPath==='/dashboard/music-radar/'||dashboardPath==='/dashboard/music-radar'){
     if(req.method!=='GET'&&req.method!=='HEAD')return err(405,'METHOD_NOT_ALLOWED');
@@ -618,6 +622,7 @@ export default {
    const path=pageURL.pathname;
    const socialCapture=pageURL.searchParams.has('relight-og-week');
    const siteChrome=!!routed.isPortal&&!socialCapture&&pageURL.searchParams.get('embed')!=='1';
+   const seasonal=siteChrome?campaignChrome('header'):null;
    if((path==='/'||path==='/index.html')&&typeof HTMLRewriter!=='undefined'&&asset.ok){
     // Share cards are server-rendered: social crawlers do not execute canvas JS.
     // No image is claimed until the current week's 1080px PNG has been uploaded.
@@ -638,14 +643,14 @@ export default {
      .on('meta[property="og:image"],meta[property="og:image:secure_url"],meta[name="twitter:image"]',{element(el){el.setAttribute('content',image);}})
      .on('meta[property="og:url"]',{element(el){el.setAttribute('content',url);}})
      .on('head',{element(el){
-      el.append('<meta property="og:site_name" content="KGBlaze"><meta property="og:url" content="'+url+'"><link rel="canonical" href="'+url+'"><style>'+VIEWER_CSS+'</style>'+(siteChrome?'<style>'+VIEWER_PORTAL_CSS+'</style>':''),{html:true});
+      el.append('<meta property="og:site_name" content="KGBlaze"><meta property="og:url" content="'+url+'"><link rel="canonical" href="'+url+'"><style>'+VIEWER_CSS+'</style>'+(siteChrome?'<style>'+VIEWER_PORTAL_CSS+'</style>':'')+(seasonal?.head||''),{html:true});
      }})
      .on('body',{element(el){
        if(siteChrome){
         el.setAttribute('class','kg-portal-viewer');
         el.prepend(VIEWER_PORTAL_PREFIX,{html:true});
        }
-       if(!socialCapture)el.append('<script>'+VIEWER_JS+'</script>'+(siteChrome?VIEWER_PORTAL_SUFFIX+'<script>'+VIEWER_PORTAL_SSR_JS+'</script><script>'+VIEWER_PORTAL_MENU_JS+'</script>':''),{html:true});
+       if(!socialCapture)el.append('<script>'+VIEWER_JS+'</script>'+(siteChrome?VIEWER_PORTAL_SUFFIX+'<script>'+VIEWER_PORTAL_SSR_JS+'</script><script>'+VIEWER_PORTAL_MENU_JS+'</script>':'')+(seasonal?.script||''),{html:true});
      }})
      .on('#waitingPanel .panel-intro',{element(el){if(siteChrome)el.after(VIEWER_PORTAL_DESC,{html:true});}})
      .on('#waitingPanel .embed-tools',{element(el){if(siteChrome)el.before(VIEWER_PORTAL_LEGEND,{html:true});}})
