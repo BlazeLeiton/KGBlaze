@@ -1,0 +1,2 @@
+# About Blaze V1.5 · Saludo móvil
+Owner approved moving greeting after gallery and credits, immediately before narrative on mobile. Keep a single localized greeting inside narrative wrapper, same desktop visual sequence, 19px semibold and reduced top margin on mobile. Preserve narrative emphasis (fourth paragraph), shared chrome, gallery and all approved content. Browser regression checks greeting position and uniqueness.
