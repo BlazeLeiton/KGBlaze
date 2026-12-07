@@ -1,5 +1,6 @@
 import {PADOOMSDAY,THEMES,campaignSnapshot,countdownParts} from './special-events.mjs';
 import {IMPERIAL_HERO_URI} from './special-event-imperial-art.mjs';
+import {createCampaignAudio} from './special-event-audio.mjs';
 const css=`
 html[data-kg-special] [data-kg-special-header]{
  background:repeating-linear-gradient(120deg,transparent 0 21px,#dcccc909 21px 22px,transparent 22px 43px),linear-gradient(110deg,#08110d 0%,#2d4637 53%,#08110d 100%)!important;
@@ -129,7 +130,7 @@ html[data-kg-special][data-kg-special-home] .kg-special-audio[aria-pressed="true
 
 `;
 
-function mountSpecial(snapshot,surface,parts){
+function mountSpecial(snapshot,surface,parts,makeAudio){
  const c=snapshot?.campaign;if(!c)return;
  const doc=document,root=doc.documentElement,home=surface==='home';
  const target=Date.parse(c.targetAt),end=Date.parse(c.endsAt),server=Date.parse(snapshot.generatedAt);
@@ -161,8 +162,9 @@ function mountSpecial(snapshot,surface,parts){
   audioButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3"/><path class="muted-mark" d="m16 9 6 6m0-6-6 6"/><path class="sound-mark" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
   langs.insertBefore(audioButton,langs.querySelector('.langs'));
   if(c.audio){
-   audio=new Audio();audio.loop=true;audio.preload='none';audio.volume=.8;
-   audioButton.addEventListener('click',async()=>{if(!audio.paused){audio.pause();audioButton.setAttribute('aria-pressed','false');localize();return}try{if(!audio.src)audio.src=c.audio;await audio.play();if(finished){audio.pause();return}audioButton.setAttribute('aria-pressed','true');localize()}catch{audioButton.setAttribute('aria-pressed','false');localize()}});
+   audio=makeAudio(c,target,now,(playing,busy)=>{audioButton.setAttribute('aria-pressed',String(playing));audioButton.setAttribute('aria-busy',String(busy));localize()});
+   audioButton.disabled=!audio.available;
+   if(audio.available)audioButton.addEventListener('click',()=>audio.toggle());
   }else audioButton.disabled=true;
   root.setAttribute('data-kg-special-home','');
  }else{
@@ -170,13 +172,14 @@ function mountSpecial(snapshot,surface,parts){
  }
  header.setAttribute('data-kg-special-header','');trigger.setAttribute('data-kg-special-trigger','');
  const copy={es:['MES','DÍA','HRS','MIN','SEG','Cuenta regresiva','Activar audio','Silenciar audio','Audio no disponible'],en:['MON','DAY','HRS','MIN','SEC','Countdown','Enable audio','Mute audio','Audio unavailable'],ja:['月','日','時','分','秒','カウントダウン','音声をオン','音声をミュート','音声は利用できません']};
- function localize(){const lang=copy[root.lang]?root.lang:'es',t=copy[lang];labels.forEach((el,i)=>{el.textContent=t[i]});clock.setAttribute('aria-label',t[5]);if(title)title.textContent=c.message[lang];if(audioButton){const a=t[!c.audio?8:audioButton.getAttribute('aria-pressed')==='true'?7:6];audioButton.setAttribute('aria-label',a);audioButton.title=a}}
+ function localize(){const lang=copy[root.lang]?root.lang:'es',t=copy[lang];labels.forEach((el,i)=>{el.textContent=t[i]});clock.setAttribute('aria-label',t[5]);if(title)title.textContent=c.message[lang];if(audioButton){const a=t[audioButton.disabled?8:audioButton.getAttribute('aria-pressed')==='true'?7:6];audioButton.setAttribute('aria-label',a);audioButton.title=a}}
  const observer=new MutationObserver(localize);observer.observe(root,{attributes:true,attributeFilter:['lang']});
  let interval=null,finished=false;
- function restore(){if(finished)return;finished=true;if(trigger.getAttribute('aria-expanded')==='true'){const close=doc.querySelector('#menu-back,.site-drawer-close,.kg-site-drawer-close');close?.click();}root.removeAttribute('data-kg-special');root.removeAttribute('data-kg-special-home');header.removeAttribute('data-kg-special-header');grid.removeAttribute('data-kg-special-grid');trigger.removeAttribute('data-kg-special-trigger');if(original)original.removeAttribute('data-kg-special-original');if(panel)panel.remove();else clock.remove();if(audio){audio.pause();audio.removeAttribute('src');audio.load()}if(audioButton)audioButton.remove();observer.disconnect();if(interval!==null)clearInterval(interval);doc.removeEventListener('visibilitychange',tick);window.removeEventListener('pageshow',tick);doc.removeEventListener('kgblaze:localechange',localize)}
+ function restore(){if(finished)return;finished=true;if(trigger.getAttribute('aria-expanded')==='true'){const close=doc.querySelector('#menu-back,.site-drawer-close,.kg-site-drawer-close');close?.click();}root.removeAttribute('data-kg-special');root.removeAttribute('data-kg-special-home');header.removeAttribute('data-kg-special-header');grid.removeAttribute('data-kg-special-grid');trigger.removeAttribute('data-kg-special-trigger');if(original)original.removeAttribute('data-kg-special-original');if(panel)panel.remove();else clock.remove();if(audio)audio.dispose();if(audioButton)audioButton.remove();observer.disconnect();if(interval!==null)clearInterval(interval);doc.removeEventListener('visibilitychange',refresh);window.removeEventListener('pageshow',refresh);doc.removeEventListener('kgblaze:localechange',localize)}
  function tick(){const t=now();if(t>=end||t>=target){restore();return}parts(target,t).forEach((v,i)=>{units[i].textContent=String(v).padStart(2,'0')})}
+ function refresh(){tick();if(!finished&&!doc.hidden)audio?.onVisible()}
  localize();tick();if(finished)return;root.setAttribute('data-kg-special',c.theme);
- interval=setInterval(tick,250);doc.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);doc.addEventListener('kgblaze:localechange',localize);
+ interval=setInterval(tick,250);doc.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);doc.addEventListener('kgblaze:localechange',localize);
 }
 export function campaignChrome(surface,now=Date.now(),config=PADOOMSDAY){
  const snapshot=campaignSnapshot(config,{surface,now});
@@ -184,7 +187,7 @@ export function campaignChrome(surface,now=Date.now(),config=PADOOMSDAY){
  const theme=THEMES[snapshot.campaign.theme];
  const vars=Object.entries(theme).map(([key,value])=>'--kg-special-'+key+':'+value).join(';');
  const safe=JSON.stringify(snapshot).replace(/</g,'\\u003c');
- return {head:'<style id="kg-special-style">html[data-kg-special]{'+vars+'}'+css+'</style>',script:'<script id="kg-special-runtime">(()=>{const __name=(fn,name)=>Object.defineProperty(fn,"name",{value:name,configurable:true});('+mountSpecial.toString()+')('+safe+','+JSON.stringify(surface)+','+countdownParts.toString()+');})();</script>'};
+ return {head:'<style id="kg-special-style">html[data-kg-special]{'+vars+'}'+css+'</style>',script:'<script id="kg-special-runtime">(()=>{const __name=(fn,name)=>Object.defineProperty(fn,"name",{value:name,configurable:true});('+mountSpecial.toString()+')('+safe+','+JSON.stringify(surface)+',' +countdownParts.toString()+','+createCampaignAudio.toString()+');})();</script>'};
 }
 export function withSpecialEvent(html,surface,now=Date.now(),config=PADOOMSDAY){
  const parts=campaignChrome(surface,now,config);
