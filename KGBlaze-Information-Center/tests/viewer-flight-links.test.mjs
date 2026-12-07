@@ -49,9 +49,32 @@ test('Recognize verified watch/live/short URL and reject malicious hosts or malf
 
 test('Public card uses preferred maxres thumbnail and a single HQ fallback',()=>{
  assert.match(viewer,/const video=flightYouTubeVideo\(e\)/);
- assert.match(viewer,/https:\/\/i\.ytimg\.com\/vi\/\$\{video\.id\}\/maxresdefault\.jpg/);
- assert.match(viewer,/https:\/\/i\.ytimg\.com\/vi\/\$\{video\.id\}\/hqdefault\.jpg/);
- assert.match(viewer,/img\.onerror=fallback/);
- assert.match(viewer,/img\.naturalWidth<640/);
+ assert.match(viewer,/flightThumbnail\(video\.id\)/);
  assert.match(viewer,/a\.href=p==='yt'&&video\?\.url\?video\.url:DEST\[p\]/);
+ const start=viewer.indexOf('const flightThumbCache=new Map();');
+ const end=viewer.indexOf('function showSelectedFlight(',start);
+ assert.ok(start>=0&&end>start);
+ const requests=[];let last;
+ class MockImage {
+  constructor(){last=this;this.complete=false;this.naturalWidth=0;this.naturalHeight=0;}
+  set src(value){this._src=value;requests.push(value)}
+  get src(){return this._src}
+  decode(){return Promise.resolve()}
+ }
+ const get=runInNewContext(viewer.slice(start,end)+'\nflightThumbnail',{Image:MockImage,setTimeout:()=>0,clearTimeout:()=>{}});
+ const id='abcdefghijk',entry=get(id);
+ assert.equal(requests[0],'https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg');
+ last.naturalWidth=120;last.naturalHeight=90;last.onload();
+ assert.equal(requests[1],'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg');
+ last.naturalWidth=480;last.naturalHeight=360;last.onload();
+ assert.equal(get(id),entry);
+ return entry.promise.then(ok=>{assert.equal(ok,true);assert.equal(requests.length,2);assert.equal(entry.img.naturalWidth,480);});
+});
+test('Flight thumbnail failure stops after one HQ attempt',async()=>{
+ const start=viewer.indexOf('const flightThumbCache=new Map();'),end=viewer.indexOf('function showSelectedFlight(',start);
+ const requests=[];let last;
+ class MockImage{constructor(){last=this;this.complete=false;}set src(v){requests.push(v)}}
+ const get=runInNewContext(viewer.slice(start,end)+'\nflightThumbnail',{Image:MockImage,setTimeout:()=>0,clearTimeout:()=>{}});
+ const entry=get('abcdefghijk');last.onerror();last.onerror();
+ assert.equal(await entry.promise,false);assert.equal(requests.length,2);
 });
