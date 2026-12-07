@@ -1,0 +1,3 @@
+# About Blaze V1.1 — gallery refinements
+
+Source: owner's mobile recording 1000101799.mp4 (29.85s). Main 3D Glaze was obscured and too low behind Blaze; Ayso male artwork has broad cape with relatively small head; thumbnails displayed full bodies. Preserve all original art, four image-only selectors, shared narrative and credits. Use per-form/per-medium framing; shift rear 3D Glaze right and up; widen male Ayso canvas, use square stage and contained artwork (source images end at lower body, no invented extension); use face-led crops via CSS for both forms, retain Rosy framing. Switch moves over 640ms, layer order changes halfway, reduced-motion users get instant transition. No global chrome or palette changes. Requires visual check of actual mobile/desktop deployment.
