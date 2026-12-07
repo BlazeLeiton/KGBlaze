@@ -1,0 +1,2 @@
+# About Blaze V1.3
+Original full-body PNGs recovered from the Library (29 November, 1blaze22.png and blaze2.png); previous derivatives were cropped. Originals retained in checkpoint folder. New WebP trims only alpha margins and resizes proportionally. 3D pair closer. Partnerships untouched.
