@@ -82,9 +82,20 @@ export async function mountHeroCarousel(hero,configuration,{autoMs=13000}={}){
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  const mobile=()=>window.matchMedia?.('(max-width:760px)').matches??false;
  const urlFor=s=>mobile()?s.images.mobile:s.images.desktop;
- const load=url=>new Promise(resolve=>{
-  const image=new Image();image.onload=()=>resolve(true);image.onerror=()=>resolve(false);image.src=url;
- });
+ const decoded=new Map();
+ const load=url=>{
+  if(decoded.has(url))return decoded.get(url).promise;
+  const image=new Image();image.decoding='async';
+  const record={image,promise:null};
+  record.promise=new Promise(resolve=>{
+   let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);image.onload=null;image.onerror=null;if(!ok&&decoded.get(url)===record)decoded.delete(url);resolve(ok)};
+   const timer=setTimeout(()=>finish(false),8000);
+   image.onload=()=>{if(!image.naturalWidth){finish(false);return;}if(typeof image.decode==='function')image.decode().then(()=>finish(true),()=>finish(false));else finish(true)};
+   image.onerror=()=>finish(false);image.src=url;
+   if(image.complete&&image.naturalWidth)image.onload();
+  });
+  decoded.set(url,record);return record.promise;
+ };
  if(!await load(urlFor(slides[0])))return {enabled:false,reason:'background_unavailable'};
  const css=document.createElement('style');css.textContent=HERO_CAROUSEL_CSS;css.dataset.kgHeroCarousel='true';document.head.appendChild(css);
  const layers=[document.createElement('div'),document.createElement('div')];
@@ -107,6 +118,8 @@ export async function mountHeroCarousel(hero,configuration,{autoMs=13000}={}){
  };
  layers[0].style.backgroundImage='url("'+urlFor(slides[0])+'")';layers[0].style.opacity='1';
  hero.classList.add('kg-hero-carousel-enabled');hero.dataset.kgHeroSlide=slides[0].id;assign();
+ // Only approved carousel assets for the current viewport, never the entire site.
+ slides.slice(1).forEach(slide=>void load(urlFor(slide)));
  async function goTo(index){
   if(destroyed||!Number.isInteger(index)||index<0||index>=slides.length)return false;
   const token=++revision,asset=urlFor(slides[index]);
