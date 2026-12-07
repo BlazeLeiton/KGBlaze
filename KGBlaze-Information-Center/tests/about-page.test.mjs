@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {spawn,spawnSync} from 'node:child_process';
+import worker from '../src/worker.mjs';
 import {aboutPage,ABOUT_PATH,ABOUT_ASSET_PATHS} from '../src/about-page.mjs';
 import {routePortalRequest} from '../src/portal-route.mjs';
 const home=readFileSync(new URL('../public/home.html',import.meta.url),'utf8');
@@ -23,4 +26,22 @@ test('About Blaze: shared chrome and trilingual text with image-only controls',(
   assert.ok(html.includes('Lleguemos más lejos juntos'));assert.ok(html.includes('Let\'s reach further together'));assert.ok(html.includes('共に、もっと遠くへ'));
   for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))assert.doesNotThrow(()=>new Function(m[1]));
  }
+});
+
+test('About Blaze: Worker serves the page, route alias, assets and safe methods',async()=>{
+ const base='https://kgblaze.dpdns.org', env={ASSETS:{fetch:async req=>{const p=new URL(req.url).pathname;if(p==='/home.html')return new Response(home);if(ABOUT_ASSET_PATHS.has(p))return new Response(readFileSync(new URL('../public'+p,import.meta.url)),{headers:{'Content-Type':'image/webp'}});return new Response('',{status:404})}}};
+ const response=await worker.fetch(new Request(base+'/about/?lang=ja'),env,{});
+ assert.equal(response.status,200);assert.equal(response.headers.get('Content-Language'),'ja');assert.match(await response.text(),/<html lang="ja">/);
+ for(const p of ABOUT_ASSET_PATHS){const r=await worker.fetch(new Request(base+p),env,{});assert.equal(r.status,200);const b=Buffer.from(await r.arrayBuffer());assert.equal(b.subarray(8,12).toString(),'WEBP');}
+ assert.match(readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8'),/"\/about", "\/about\/", "\/about\/assets\/\*"/);
+});
+test('Chrome: paired original images, image-only controls, mobile layout, in-place swap, Rosy exception',{timeout:90000},async t=>{
+ const chrome=[process.env.CHROME_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean).find(x=>spawnSync(x,['--version'],{timeout:2500}).status===0);
+ if(!chrome){t.skip('Chromium unavailable');return;}
+ const probe='<script>window.addEventListener("load",async()=>{try{const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],wait=()=>new Promise(r=>setTimeout(r,650)),thumb=i=>q("[data-art=\\""+i+"\\"]"),sw=q("#form-switch"),checks=[];let initial=q(".form-layer.front").dataset.form;for(const i of [0,1,3]){thumb(i).click();await wait();const layers=qa(".form-layer"),front=q(".form-layer.front");const primary=front.getBoundingClientRect(),secondary=q(".form-layer.ab-back").getBoundingClientRect();const f=front.dataset.form;sw.click();await wait();checks.push({category:i,paired:layers.length===2,swap:q(".form-layer.front").dataset.form!==f,sameNodes:layers.every(el=>el.isConnected),loaded:layers.every(el=>el.querySelector("img").naturalWidth>0),size:primary.height>secondary.height,notDisabled:!sw.disabled});}thumb(2).click();await wait();const rosy=qa(".form-layer"),rosyOk=sw.disabled&&rosy.length===1&&rosy[0].dataset.form==="1"&&rosy[0].querySelector("img").naturalWidth>0;thumb(0).click();await wait();const noLabels=qa(".thumb").length===4&&qa(".thumb").every(b=>!b.textContent.trim()&&b.querySelector("img")?.naturalWidth>0);const rail=q(".art-rail").getBoundingClientRect(),figure=q(".art-figure").getBoundingClientRect();document.documentElement.setAttribute("data-about-qa",JSON.stringify({checks,rosyOk,noLabels,left:rail.right<=figure.left+2,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,initial,header:q("header").getBoundingClientRect().height}));}catch(e){document.documentElement.setAttribute("data-about-qa",JSON.stringify({error:String(e)}));}});</script>';
+ const server=createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(ABOUT_ASSET_PATHS.has(p)){res.writeHead(200,{'Content-Type':'image/webp'});return res.end(readFileSync(new URL('../public'+p,import.meta.url)));}if(p==='/music/assets/typography-v1.css'){res.writeHead(200,{'Content-Type':'text/css'});return res.end('');}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(aboutPage(home,'es').replace('</body>',probe+'</body>'));});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ try{for(const width of [390,1440]){const result=await new Promise((resolve,reject)=>{const child=spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--window-size='+width+',900','--virtual-time-budget=13000','--dump-dom','http://127.0.0.1:'+server.address().port+'/about/'],{stdio:['ignore','pipe','pipe']});let output='',error='';child.stdout.on('data',b=>output+=b);child.stderr.on('data',b=>error=(error+b).slice(-2000));child.on('error',reject);child.on('close',code=>resolve({code,output,error}));});
+ assert.equal(result.code,0,result.error);const m=result.output.match(/data-about-qa="([^"]+)"/);assert.ok(m,'browser probe not found');const a=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));assert.ok(!a.error,JSON.stringify(a));assert.equal(a.checks.length,3);for(const c of a.checks)for(const k of ['paired','swap','sameNodes','loaded','size','notDisabled'])assert.equal(c[k],true,JSON.stringify(a));assert.equal(a.rosyOk,true);assert.equal(a.noLabels,true);assert.equal(a.left,true);assert.ok(a.overflow<=2,JSON.stringify(a));}
+ }finally{await new Promise(r=>server.close(r));}
 });

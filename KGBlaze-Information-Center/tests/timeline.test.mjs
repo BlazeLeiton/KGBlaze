@@ -20,7 +20,7 @@ test('timeline is explicitly routed; aliases and method restrictions stay narrow
  assert.equal(redir.status,308);assert.equal(redir.headers.get('Location'),origin+TIMELINE_PATH+'?lang=ja');
  assert.equal(routePortalRequest(new Request(origin+'/about/models/')).response.status,404);
  assert.equal(routePortalRequest(new Request(origin+TIMELINE_PATH,{method:'POST'})).response.status,405);
- assert.match(home,/<a class="card" href="\/about\/timeline\/">/);
+ assert.match(home,/<a class="card" href="\/about\/">/);
  assert.match(read('../wrangler.toml'),/"\/about\/timeline", "\/about\/timeline\/"/);
  assert.equal(timelineLocale(new Request(origin+TIMELINE_PATH,{headers:{Cookie:'kgblaze_lang=ja'}})),'ja');
  for(const lang of locales){
@@ -39,7 +39,7 @@ test('approved chronology and three complete localizations, preserving hierarchy
   assert.equal((html.match(/<article class="journey-event/g)||[]).length,count);
   assert.equal((html.match(/<section class="journey-year">/g)||[]).length,9);
   assert.match(html,/href="\/music\/assets\/typography-v1.css"/);
-  assert.match(html,/href="\/#travel"/);assert.match(html,/href="\/departures\/"/);
+  assert.match(html,/href="\/about\/"/);assert.match(html,/href="\/departures\/"/);
   assert.match(html,new RegExp('data-lang="'+lang+'" aria-pressed="true"'));
   assert.doesNotMatch(html,/<iframe|VRChat Talent|Sora no Yume|UCO Preparatoria|<select/);
   assert.match(html,/journey-event theatre major feature/);
