@@ -26,6 +26,16 @@ html[data-kg-padoom] [data-kg-padoom-grid]>.right,html[data-kg-padoom] [data-kg-
 html[data-kg-padoom] [data-kg-padoom-grid]>nav:not(.langs):not(.kg-site-langs),
 html[data-kg-padoom] [data-kg-padoom-grid]>.right>.salidas{display:none!important}
 html[data-kg-padoom] [data-kg-padoom-trigger]{display:flex!important}
+/* Approved combination A: Latverian Imperial. Scoped to the temporary header
+ and its existing navigation trigger; restore the original colors at zero. */
+html[data-kg-padoom] [data-kg-padoom-grid] .langs button,
+html[data-kg-padoom] [data-kg-padoom-grid] .langs a,
+html[data-kg-padoom] [data-kg-padoom-grid] .kg-site-langs button{color:#DCFAE6!important}
+html[data-kg-padoom] [data-kg-padoom-grid] .langs button[aria-pressed="true"],
+html[data-kg-padoom] [data-kg-padoom-grid] .langs a[aria-current],
+html[data-kg-padoom] [data-kg-padoom-grid] .kg-site-langs button.active,
+html[data-kg-padoom] [data-kg-padoom-grid] .kg-site-langs button[aria-pressed="true"]{color:#F2F2F0!important;border-bottom-color:#FFDC8C!important}
+html[data-kg-padoom] [data-kg-padoom-trigger] svg path{stroke:#FFDC8C!important}
 .kg-padoom-header-clock{display:none}
 html[data-kg-padoom] .kg-padoom-header-clock{
  grid-column:2;grid-row:1;justify-self:center;display:flex;align-items:flex-start;justify-content:center;gap:0;
