@@ -9,6 +9,7 @@ import {LIMBO_ASSET_PATHS} from './partnerships-limbo.mjs';
 import {PARTNERSHIP_PATHS,PARTNERSHIP_HERO_ASSETS} from './partnerships-page.mjs';
 import {PARTNERSHIPS_CONTACT_PATH} from './partnerships-http.mjs';
 import {TIMELINE_PATH} from './timeline-page.mjs';
+import {ABOUT_PATH,ABOUT_ASSET_PATHS} from './about-page.mjs';
 import {TIMELINE_ASSET_PATHS} from './timeline-media.mjs';
 import {artworkSources,releaseArtwork} from './music-artwork.mjs';
 import {MUSIC_PATHS,MUSIC_LEGACY_PATHS,MUSIC_DATA_PATHS,MUSIC_TYPE_PATH} from './music-page.mjs';
@@ -78,6 +79,8 @@ export function routePortalRequest(request){
  if(PARTNERSHIP_PATHS.has(url.pathname)||PARTNERSHIP_HERO_ASSETS.has(url.pathname)||LIMBO_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};
  if(EXTENSION_PATHS.has(url.pathname))return {request,isPortal:true};
  if(url.pathname==='/privacy/'||url.pathname==='/terms-of-service/')return {request,isPortal:true};
+ if(url.pathname===ABOUT_PATH.slice(0,-1)){url.pathname=ABOUT_PATH;return {response:Response.redirect(url.toString(),308)};}
+ if(url.pathname===ABOUT_PATH||ABOUT_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};
  if(url.pathname===TIMELINE_PATH.slice(0,-1)){url.pathname=TIMELINE_PATH;return {response:Response.redirect(url.toString(),308)};}
  if(TIMELINE_ASSET_PATHS.has(url.pathname))return {request,isPortal:true};
  if(url.pathname===TIMELINE_PATH)return {request,isPortal:true};
