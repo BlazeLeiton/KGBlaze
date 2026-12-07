@@ -1,0 +1,3 @@
+# About Blaze V1.2 · Composition
+
+Owner screenshots 6 Dec 2026: when Blaze is active, Glaze must sit behind on the left for both 3D and Ayso. Preserve Glaze-left/Blaze-right in both states; depth changes without swapping their sides. Existing 3D geometry for Glaze-active unchanged, and Rosy and Reactive unchanged. Original Ayso assets in Partnerships README: 1080×995 and 840×1285; previous V05 HTML embeds same byte sizes. Both WebPs visibly end before the feet: CSS contain preserves all available pixels, not full-body source recovery. Original uncropped files still required. No generated extension, no altered editorial content.
