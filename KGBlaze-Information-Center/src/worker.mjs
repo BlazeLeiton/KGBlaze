@@ -20,6 +20,7 @@ import {routePortalRequest} from './portal-route.mjs';
 import {privacyNotice} from './privacy-notice.mjs';
 import {termsOfService} from './terms-of-service.mjs';
 import {TIMELINE_PATH,timelinePage,timelineLocale} from './timeline-page.mjs';
+import {ABOUT_PATH,ABOUT_ASSET_PATHS,aboutPage} from './about-page.mjs';
 import {TIMELINE_ASSET_PATHS} from './timeline-media.mjs';
 import {TWITCH_OWNER_CALLBACK_PATH} from './recognition-twitch-oauth.mjs';
 import {RECOGNITION_PUBLIC_PATH,readPublicTwitchRecognition,
@@ -485,6 +486,18 @@ export default {
    }
    if(routed.isPortal&&dashboardPath==='/privacy/')return privacyNotice(req);
    if(routed.isPortal&&dashboardPath==='/terms-of-service/')return termsOfService(req);
+   if(routed.isPortal&&ABOUT_ASSET_PATHS.has(dashboardPath)){
+    if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
+    return env.ASSETS.fetch(routed.request);
+   }
+   if(routed.isPortal&&dashboardPath===ABOUT_PATH){
+    if(!['GET','HEAD'].includes(req.method))return err(405,'METHOD_NOT_ALLOWED');
+    if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
+    const home=await env.ASSETS.fetch(new Request(new URL('/home.html',requestURL),{method:'GET'}));
+    if(!home.ok)return err(503,'HOME_ASSET_UNAVAILABLE');
+    const lang=timelineLocale(req);
+    return new Response(req.method==='HEAD'?null:aboutPage(await home.text(),lang),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Language':lang,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src data: 'self'; img-src data: 'self' https://upload.wikimedia.org/wikipedia/commons/c/c6/VGen_icon.png; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"}});
+   }
    if(routed.isPortal&&TIMELINE_ASSET_PATHS.has(dashboardPath)){
     if(!env.ASSETS)return err(503,'ASSETS_NOT_CONFIGURED');
     return env.ASSETS.fetch(routed.request);

@@ -100,7 +100,7 @@ directory = "./public"
 binding = "ASSETS"
 # Include ONLY the historically registered OAuth callback outside /departures.
 # This is routable but remains disabled unless explicit OAuth flag, D1 and secret exist.
-run_worker_first = ["/api/*", "/agenda_publica.json", "/og-semana.png", "/", "/index.html", "/departures", "/departures/*", "/twitch/oauth/callback", "/music", "/music/*", "/about/timeline", "/about/timeline/", "/about/timeline/assets/*", "/partnerships", "/partnerships/*", "/privacy", "/privacy/", "/privacy-notice", "/privacy-notice/", "/terms-of-service", "/terms-of-service/", "/tos", "/tos/"]
+run_worker_first = ["/api/*", "/agenda_publica.json", "/og-semana.png", "/", "/index.html", "/departures", "/departures/*", "/twitch/oauth/callback", "/music", "/music/*", "/about", "/about/", "/about/assets/*", "/about/timeline", "/about/timeline/", "/about/timeline/assets/*", "/partnerships", "/partnerships/*", "/privacy", "/privacy/", "/privacy-notice", "/privacy-notice/", "/terms-of-service", "/terms-of-service/", "/tos", "/tos/"]
 
 # Binding de diagnostico privado de YouTube, configurado en Cloudflare Dashboard.
 # NO habilita la ruta sin YOUTUBE_PREVIEW_ENABLED=true (ausente por defecto).
