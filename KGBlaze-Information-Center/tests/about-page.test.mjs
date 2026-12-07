@@ -45,3 +45,11 @@ test('Chrome: paired original images, image-only controls, mobile layout, in-pla
  assert.equal(result.code,0,result.error);const m=result.output.match(/data-about-qa="([^"]+)"/);assert.ok(m,'browser probe not found');const a=JSON.parse(m[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));assert.ok(!a.error,JSON.stringify(a));assert.equal(a.checks.length,3);for(const c of a.checks)for(const k of ['paired','swap','sameNodes','loaded','size','notDisabled'])assert.equal(c[k],true,JSON.stringify(a));assert.equal(a.rosyOk,true);assert.equal(a.noLabels,true);assert.equal(a.left,true);assert.ok(a.overflow<=2,JSON.stringify(a));}
  }finally{await new Promise(r=>server.close(r));}
 });
+
+test('Gallery V1.1: independent composition, face-led thumbnails and midpoint layer order',()=>{
+ const html=aboutPage(home,'es');
+ for(const selector of ['.dual-stage.type-0 .form-1.ab-back','.dual-stage.type-1 .form-0.front','.thumb[data-art="0"] img[data-form="0"]','.thumb[data-art="1"] img[data-form="1"]'])assert.ok(html.includes(selector),selector);
+ assert.ok(html.includes('img.dataset.form=String(form)'));
+ assert.ok(html.includes('z-index 0s linear .32s'));
+ assert.ok(html.includes('aspect-ratio:1 / 1'));
+});
