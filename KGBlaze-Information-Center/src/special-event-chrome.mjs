@@ -41,6 +41,15 @@ html[data-kg-special] .kg-special-clock-clock{
 }
 @media(max-width:350px){.kg-special-clock-unit strong{font-size:11px}.kg-special-clock-unit small{font-size:5px}.kg-special-clock-sep{font-size:10px;padding:0 1px}}
 
+/* The regular shared drawer is mobile-only. It becomes the desktop
+ navigation while the campaign clock occupies the horizontal nav slot. */
+@media(min-width:761px){
+ html[data-kg-special] #menu-overlay.open{display:block!important;position:fixed;inset:58px 0 0;z-index:90;background:#08110db8}
+ html[data-kg-special] #menu-overlay .drawer{position:absolute;right:0;top:0;bottom:0;width:min(85vw,355px);padding:22px;background:#020C41;color:white;overflow:auto;box-shadow:-8px 0 22px #0005}
+ html[data-kg-special] #menu-overlay .drawer a{display:block;border-bottom:1px solid #a5ebff4b;padding:17px 8px}
+ html[data-kg-special] #menu-overlay .back{background:transparent;color:#fff;border:1px solid #A5EBFF;border-radius:7px;padding:9px 15px;cursor:pointer}
+ html[data-kg-special] body.scroll-lock{overflow:hidden}
+}
 /* All home-specific rules remain outside the first, shared home style. */
 html[data-kg-special][data-kg-special-home] body>header,
 html[data-kg-special][data-kg-special-home] .social,
@@ -128,7 +137,7 @@ function mountSpecial(snapshot,surface,parts){
  function localize(){const lang=copy[root.lang]?root.lang:'es',t=copy[lang];labels.forEach((el,i)=>{el.textContent=t[i]});clock.setAttribute('aria-label',t[5]);if(title)title.textContent=c.message[lang];if(audioButton){const a=t[!c.audio?8:audioButton.getAttribute('aria-pressed')==='true'?7:6];audioButton.setAttribute('aria-label',a);audioButton.title=a}}
  const observer=new MutationObserver(localize);observer.observe(root,{attributes:true,attributeFilter:['lang']});
  let interval=null,finished=false;
- function restore(){if(finished)return;finished=true;root.removeAttribute('data-kg-special');root.removeAttribute('data-kg-special-home');header.removeAttribute('data-kg-special-header');grid.removeAttribute('data-kg-special-grid');trigger.removeAttribute('data-kg-special-trigger');if(original)original.removeAttribute('data-kg-special-original');if(panel)panel.remove();else clock.remove();if(audio){audio.pause();audio.removeAttribute('src');audio.load()}if(audioButton)audioButton.remove();observer.disconnect();if(interval!==null)clearInterval(interval);doc.removeEventListener('visibilitychange',tick);window.removeEventListener('pageshow',tick);doc.removeEventListener('kgblaze:localechange',localize)}
+ function restore(){if(finished)return;finished=true;if(trigger.getAttribute('aria-expanded')==='true'){const close=doc.querySelector('#menu-back,.site-drawer-close,.kg-site-drawer-close');close?.click();}root.removeAttribute('data-kg-special');root.removeAttribute('data-kg-special-home');header.removeAttribute('data-kg-special-header');grid.removeAttribute('data-kg-special-grid');trigger.removeAttribute('data-kg-special-trigger');if(original)original.removeAttribute('data-kg-special-original');if(panel)panel.remove();else clock.remove();if(audio){audio.pause();audio.removeAttribute('src');audio.load()}if(audioButton)audioButton.remove();observer.disconnect();if(interval!==null)clearInterval(interval);doc.removeEventListener('visibilitychange',tick);window.removeEventListener('pageshow',tick);doc.removeEventListener('kgblaze:localechange',localize)}
  function tick(){const t=now();if(t>=end||t>=target){restore();return}parts(target,t).forEach((v,i)=>{units[i].textContent=String(v).padStart(2,'0')})}
  localize();tick();if(finished)return;root.setAttribute('data-kg-special',c.theme);
  interval=setInterval(tick,250);doc.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);doc.addEventListener('kgblaze:localechange',localize);
