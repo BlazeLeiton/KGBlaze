@@ -1,0 +1,54 @@
+name: Padoomsday — read-only public verification
+on:
+  push:
+    branches: [diagnostic/padoomsday-public-20261206]
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect deployed HTML, campaign and audio
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, time, hashlib, re
+          base='https://kgblaze.dpdns.org'
+          for p in ['/', '/about/', '/about/timeline/', '/music/songs/', '/departures/', '/partnerships/', '/partnerships/portfolio/', '/departures/?embed=1','/extensions/terminal/v1/special-event','/assets/special-events/doomsday-clock.mp3']:
+              url=base+p+('&' if '?' in p else '?')+'relight_verify='+str(int(time.time()))
+              try:
+                  req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'KGBlaze-Relight-ReadOnly/1.0'})
+                  with urllib.request.urlopen(req,timeout=15) as res:
+                      b=res.read(5_000_000)
+                      print(p, res.status, 'type=',res.headers.get('Content-Type'),'cache=',res.headers.get('Cache-Control'),'cf=',res.headers.get('CF-Cache-Status'),'size=',len(b),'runtime=',b'kg-special-runtime' in b,'theme=',b'kg-special-style' in b,'campaign=',b'padoomsday-2026' in b,flush=True)
+                      if p.endswith('.mp3'): print('AUDIO SHA256',hashlib.sha256(b).hexdigest(),flush=True)
+                      if p.endswith('special-event'): print('CAMPAIGN',json.dumps(json.loads(b),ensure_ascii=False),flush=True)
+                      if p=='/':
+                          open('/tmp/padoomsday-home.html','wb').write(b)
+                          match=re.search(rb'<script id="kg-special-runtime">([\s\S]*?)</script>',b)
+                          if match:
+                              runtime=match[1]
+                              print('Runtime helper references:', sorted(set(re.findall(rb'__[A-Za-z][A-Za-z0-9_]*',runtime))),flush=True)
+              except Exception as e: print(p,'ERROR',str(e),flush=True)
+          PY
+      - name: Check actual public browser activation
+        shell: bash
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          if [ -z "$CHROME" ]; then echo "Chromium unavailable"; exit 0; fi
+          for ROUTE in / /about/; do
+            echo "Browser route: $ROUTE"
+            timeout 35 "$CHROME" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --no-first-run --enable-logging=stderr --window-size=1440,900 --virtual-time-budget=8000 --dump-dom "https://kgblaze.dpdns.org${ROUTE}?relight_verify=$(date +%s)" > /tmp/relight-dom.html 2>/tmp/relight-errors.log || true
+            python3 - <<'PY'
+          import re
+          s=open('/tmp/relight-dom.html').read()
+          print('DOM root:',re.search(r'<html[^>]*>',s).group(0) if re.search(r'<html[^>]*>',s) else 'not available')
+          print('Mounted clock:',bool(re.search(r'<div class="kg-special-clock-clock"',s)))
+          print('Mounted sound button:',bool(re.search(r'<button[^>]*class="kg-special-audio"',s)))
+          print('Headline:',re.findall(r'<h1[^>]*class="kg-special-home-title"[^>]*>(.*?)</h1>',s))
+          for line in open('/tmp/relight-errors.log'):
+              if 'CONSOLE' in line and ('Uncaught' in line or 'ReferenceError' in line or 'SyntaxError' in line):
+                  print(line[:700].strip())
+          PY
+          done
