@@ -51,11 +51,13 @@ test('Gallery V1.1: independent composition, face-led thumbnails and midpoint la
  for(const selector of ['.dual-stage.type-0 .form-1.ab-back','.dual-stage.type-1 .form-0.front','.thumb[data-art="0"] img[data-form="0"]','.thumb[data-art="1"] img[data-form="1"]'])assert.ok(html.includes(selector),selector);
  assert.ok(html.includes('img.dataset.form=String(form)'));
  assert.ok(html.includes('z-index 0s linear .32s'));
- assert.ok(html.includes('aspect-ratio:1 / 1'));
+ assert.ok(html.includes('.dual-stage.type-1 .character-image{object-fit:contain;object-position:center bottom}'));
 });
 
 test('Gallery V1.2: Blaze right foreground, Glaze left rear, no source cropping',()=>{
  const html=aboutPage(home,'es');
- for(const rule of [".kg-about .dual-stage.type-0 .form-0.front{left:24%;width:76%;height:100%;bottom:0}",".kg-about .dual-stage.type-0 .form-1.ab-back{left:0;width:46%;height:86%;bottom:7%}",".kg-about .dual-stage.type-1 .form-0.front{left:12%;width:88%;height:100%;bottom:0}",".kg-about .dual-stage.type-1 .form-1.ab-back{left:0;width:43%;height:84%;bottom:9%}"])assert.ok(html.includes(rule),rule);
+ for(const rule of [".kg-about .dual-stage.type-0 .form-0.front{left:19%;width:76%;height:100%;bottom:0}",".kg-about .dual-stage.type-0 .form-1.ab-back{left:7%;width:46%;height:86%;bottom:7%}",".kg-about .dual-stage.type-1 .form-0.front{left:9%;width:91%;height:100%;bottom:0}",".kg-about .dual-stage.type-1 .form-1.ab-back{left:2%;width:36%;height:82%;bottom:7%}"])assert.ok(html.includes(rule),rule);
  assert.ok(html.includes('.dual-stage.type-1 .character-image{object-fit:contain;object-position:center bottom}'));
 });
+
+test('Gallery V1.3: recovered full-body assets have expected dimensions',()=>{const html=aboutPage(home,'es');for(const [name,w,h] of [['ayso-blaze-full.webp',1060,1358],['ayso-glaze-full.webp',642,1500]]){const path='/about/assets/'+name;assert.ok(ABOUT_ASSET_PATHS.has(path));assert.ok(html.includes(path));const b=readFileSync(new URL('../public'+path,import.meta.url));assert.equal(b.subarray(12,16).toString(),'VP8X');assert.equal(b.readUIntLE(24,3)+1,w);assert.equal(b.readUIntLE(27,3)+1,h);}});
