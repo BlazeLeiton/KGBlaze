@@ -81,7 +81,7 @@ html[data-kg-special][data-kg-special-home] .kg-special-audio{display:inline-fle
 html[data-kg-special][data-kg-special-home] .kg-special-audio:disabled{opacity:.55;cursor:default}
 html[data-kg-special][data-kg-special-home] .kg-special-audio:focus-visible{outline:2px solid var(--kg-special-accent)}
 html[data-kg-special][data-kg-special-home] .kg-special-audio svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-html[data-kg-special][data-kg-special-home] .kg-special-audio[aria-pressed="true"] .muted-mark{display:none}
+html[data-kg-special][data-kg-special-home] .kg-special-audio[aria-pressed="true"] .muted-mark,html[data-kg-special][data-kg-special-home] .kg-special-audio[aria-pressed="false"] .sound-mark{display:none}
 @media(max-width:760px){
  html[data-kg-special][data-kg-special-home] body>header .right{gap:5px!important}
  html[data-kg-special][data-kg-special-home] .kg-special-home-panel{padding:18px 3px 20px}
@@ -122,10 +122,10 @@ function mountSpecial(snapshot,surface,parts){
   title=doc.createElement('h1');title.className='kg-special-home-title';panel.append(title,clock);
   original.setAttribute('data-kg-special-original','');intro.insertBefore(panel,trigger);
   audioButton=doc.createElement('button');audioButton.type='button';audioButton.className='kg-special-audio';audioButton.setAttribute('aria-pressed','false');
-  audioButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3"/><path class="muted-mark" d="m16 9 6 6m0-6-6 6"/></svg>';
+  audioButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3"/><path class="muted-mark" d="m16 9 6 6m0-6-6 6"/><path class="sound-mark" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
   langs.insertBefore(audioButton,langs.querySelector('.langs'));
   if(c.audio){
-   audio=new Audio();audio.loop=true;audio.preload='none';audio.volume=.35;
+   audio=new Audio();audio.loop=true;audio.preload='none';audio.volume=.8;
    audioButton.addEventListener('click',async()=>{if(!audio.paused){audio.pause();audioButton.setAttribute('aria-pressed','false');localize();return}try{if(!audio.src)audio.src=c.audio;await audio.play();if(finished){audio.pause();return}audioButton.setAttribute('aria-pressed','true');localize()}catch{audioButton.setAttribute('aria-pressed','false');localize()}});
   }else audioButton.disabled=true;
   root.setAttribute('data-kg-special-home','');
