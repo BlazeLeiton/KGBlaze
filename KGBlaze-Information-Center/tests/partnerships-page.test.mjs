@@ -92,3 +92,7 @@ test('all five Book of Life images are local and available, with one-way stable 
   for(const page of [partnershipsPage(home,lang),partnershipsPage(home,lang,true),partnershipsPage(home,lang,'/partnerships/portfolio/libro-vida/')])assert.ok(page.includes('/partnerships/assets/libro-vida/prensa-portada-20180328.webp'));
  }
 });
+
+test('Limbo synopsis preserves the approved premise without revealing its conclusion in ES EN JP',()=>{
+ for(const [lang,fragment] of [["es","descubrir hasta dónde está dispuesta a llegar para seguir viviendo."],["en","discover how far she is willing to go to stay alive."],["ja","生き続けるためにどこまで踏み込めるのかを問われることになる。"]]){const h=partnershipsPage(home,lang,'/partnerships/portfolio/el-limbo/');assert.ok(h.includes(fragment));assert.doesNotMatch(h,/Marta convive con distintas manifestaciones de la muerte/);}
+});

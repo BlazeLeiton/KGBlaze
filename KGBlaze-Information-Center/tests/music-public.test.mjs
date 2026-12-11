@@ -117,11 +117,11 @@ test('song header keeps selected year without redundant date while catalog keeps
 test('catalog has 115 songs and 124 historical video IDs with valid routes',()=>{
  assert.equal(songs.length,115);
  const versions=songs.flatMap(s=>s.versions);
- assert.equal(versions.length,127);
+ assert.equal(versions.length,128);
  const videos=versions.filter(v=>v.videoId);
  assert.equal(videos.length,124);
  assert.equal(new Set(videos.map(v=>v.videoId)).size,124);
- assert.equal(versions.filter(v=>v.medium==='audio'&&v.availability==='pending'&&!v.date&&!v.videoId).length,3);
+ assert.equal(versions.filter(v=>v.medium==='audio'&&v.availability==='pending'&&!v.date&&!v.videoId).length,4);
  assert.ok(videos.every(v=>/^[A-Za-z0-9_-]{11}$/.test(v.videoId)));
  assert.equal(MUSIC_PATHS.size,234);
  assert.equal(songs.filter(s=>s.firstCover).length,1);
@@ -232,9 +232,9 @@ test('regional blocks use international season keys and never mix Horizons with 
 test('pilot lyric fiches use only selected supplied adaptations with review states',()=>{
  assert.equal(Object.keys(lyricsBySong).length,115);
  const entries=songs.flatMap(s=>s.versions.map(v=>lyricsBySong[s.slug]?.[lyricAliases[s.slug]?.[v.id]||v.id]));
- assert.equal(entries.length,127);
+ assert.equal(entries.length,128);
  assert.ok(entries.every(Boolean));
- assert.equal(entries.filter(v=>v?.text).length,127);
+ assert.equal(entries.filter(v=>v?.text).length,128);
  assert.equal(lyricsBySong['dokimeki-diary'].es.text,lyricsBySong['dokimeki-diary'].ensemble.text);
  assert.equal(lyricsBySong['butter-fly'].multi.kind,'mixed');
  assert.equal(lyricsBySong['snow-halation']['hso-orchestra'].kind,'original_romanized');
@@ -293,7 +293,7 @@ test('release dates and lyric choices remain independent from recording selectio
  assert.match(audio,/Publicación<\/dt><dd>diciembre de 2023/);
  assert.match(page('la-vaguelette',{lyric:'fr'}),/class="lyric-text" lang="fr"/);
  const deferred=songs.flatMap(s=>s.versions).filter(v=>v.public===false&&v.medium==='audio');
- assert.equal(deferred.length,3);
+ assert.equal(deferred.length,4);
  assert.ok(deferred.every(v=>v.medium==='audio'&&v.date===null));
  assert.ok(deferred.filter(v=>v.id.endsWith('-audio')).every(v=>v.recordingMonth==='2023-12'&&v.recordingGroup==='la-vaguelette-2023-12'));
  assert.equal(songs.find(s=>s.slug==='la-vaguelette').versions[0].recordingMonth,'2023-12');
@@ -675,7 +675,7 @@ test('Oregairu selects clean historical artwork and individual square framing',(
 
 
 test('Love Experiment archive retains blocked tracks without broken playback',()=>{
- const ep=coverAlbums.find(a=>a.id==='love-experiment');assert.equal(ep.titles.en,'Love Experiment');assert.equal(ep.tracks.length,7);
+ const ep=coverAlbums.find(a=>a.id==='love-experiment');assert.equal(ep.titles.en,'Love Experiment');assert.equal(ep.tracks.length,8);
  const page=(slug,lang='es')=>musicPage('/music/songs/'+slug+'/',new URLSearchParams({lang}));
  for(const slug of ['please-please','twilight-little-star']){const h=page(slug);assert.match(h,/Video original no disponible actualmente\./);assert.match(h,/La interpretación sigue formando parte del archivo histórico\./);assert.match(h,/Re-upload pendiente/);assert.doesNotMatch(h,/class="video-stage"|class="youtube-link"/);assert.match(page(slug,'en'),/Original video currently unavailable/);assert.match(page(slug,'ja'),/元の動画は現在視聴できません/);}
  assert.match(page('daisuki'),/Cada instante/);assert.match(page('honey-jet-coaster'),/Ella parece mucho más novio que yo/);assert.doesNotMatch(page('honey-jet-coaster'),/La Shikimori parece más vato que yo/);
@@ -697,7 +697,7 @@ test('Villain Vibes uses the creator-matched MV illustration, not the album jack
 
 
 test('SSSS.LYCORIS preserves album seven and official uppercase franchise names',()=>{
- const ep=coverAlbums.find(a=>a.id==='ssss-lycoris');assert.equal(ep.historicalNumber,7);assert.equal(ep.tracks.length,5);for(const lang of ['es','en','ja']){assert.equal(ep.titles[lang],'SSSS.LYCORIS');assert.match(musicPage('/music/songs/youthful-beautiful/',new URLSearchParams({lang})),/SSSS\.GRIDMAN/);assert.match(musicPage('/music/songs/strobe-memory/',new URLSearchParams({lang})),/SSSS\.DYNAZENON/);}
+ const ep=coverAlbums.find(a=>a.id==='ssss-lycoris');assert.equal(ep.historicalNumber,7);assert.equal(ep.tracks.length,6);for(const lang of ['es','en','ja']){assert.equal(ep.titles[lang],'SSSS.LYCORIS');assert.match(musicPage('/music/songs/youthful-beautiful/',new URLSearchParams({lang})),/SSSS\.GRIDMAN/);assert.match(musicPage('/music/songs/strobe-memory/',new URLSearchParams({lang})),/SSSS\.DYNAZENON/);}
  const alive=songs.find(s=>s.slug==='alive');assert.equal(alive.versions.length,2);assert.equal(lyricAliases.alive?.lycoreco,undefined);assert.equal(alive.lyricScope,'version');const lycoreco=musicPage('/music/songs/alive/',new URLSearchParams({version:'lycoreco',lang:'es'}));assert.match(lycoreco,/data-video-id="HLOolKuY1ao"/);assert.doesNotMatch(lycoreco,/class="archive-video"|class="archive-status"/);assert.equal(alive.versions.find(v=>v.id==='lycoreco').historicalUploadStatus,'removed-claims');assert.match(musicPage('/music/songs/alive/',new URLSearchParams({lang:'es'})),/data-video-id="p9E3jlxtRr4"/);assert.match(musicPage('/music/songs/hana-no-tou/',new URLSearchParams({lang:'es'})),/data-video-id="OVCKHOyazEQ"/);assert.equal(alive.versions[0].historicalUploadStatus,'removed-claims');assert.match(lyricsBySong.alive.es.text,/Mi anhelo es el coraje/);assert.doesNotMatch(lyricsBySong['bad-candy'].es.text,/You need to show me, babe/);
 });
 
@@ -847,7 +847,7 @@ test('Horizontes intake retains all source lyric lines and Word stanza divisions
  const hashes={"ano-ne:es":"e761555d3ed8bc2619ff7e9058d105a0efca1f12c7877863235edc113563dd8a","ano-ne:loved-ones":"bb57dab73f6654531152f9ea58dbf4a619d95d5b55f7a026a0e916910dedaa5a","kono-tate-ni-kakuremasu:es":"d720ba7525c6b224a7848682a4940f2de68a523ea1ea6158597261a9e95944a8","koko-kara-koko-kara:es":"b50036ced33d2bd6d835cfa5e68b517151bf1efdf3f66050e09f4e7560457aa2","rvr:es":"975ab8d47585739945d904100e5a8f955121049768730103639d64fdfc12aa31","zutto:es":"4776691f695d4cd10de011dc54afd855d583d2796423bae94e1ca816d9cae261","level:es":"6368a2126e67181687d11da009cde9e9ad126955e7b55113017ea427f5291936"};
  const layouts={"ano-ne:es":[5,3,4,6,3,5,7,6,6,3],"ano-ne:loved-ones":[5,3,5,7,3,5,8,8,7,2],"kono-tate-ni-kakuremasu:es":[4,4,4,8,4,4,4,8,8],"koko-kara-koko-kara:es":[2,1,4,2,1,4,4,4,2],"rvr:es":[3,4,4,3,7,4,4,3,7],"zutto:es":[4,2,4,4,2,4,2,2,2,2,2,1],"level:es":[6,2,4,3,3,3,3,7,3,4,4,3,1]};
  for(const [key,hash] of Object.entries(hashes)){const [slug,id]=key.split(':');const l=lyricsBySong[slug][id];assert.deepEqual(l.text.split(/\n\s*\n/).map(s=>s.split('\n').length),layouts[key],key);const normalized=l.text.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');assert.equal(createHash('sha256').update(key==='rvr:es'?normalized.replace('Hey qué tal a todos aquí Blaze de regreso transmitiendo desde México para el mundo','Hey, que tal a todos aquí Blaze').replaceAll('¡Listos, ya!','Listos, ya!').replaceAll('¡3, 2, 1, YA!','3, 2, 1, YA!'):key==='koko-kara-koko-kara:es'?normalized.replaceAll('No importa qué absurdo','No importa que absurdo'):normalized).digest('hex'),hash,key);}
- const album=coverAlbums.find(a=>a.historicalNumber===6);assert.equal(album.id,'horizontes-de-aventura');assert.equal(album.tracklistStatus,'pending-confirmation');assert.equal(album.tracks.length,0);assert.equal(album.candidateTracks.length,8);assert.ok(album.candidateTracks.every(t=>songs.find(s=>s.slug===t.song)?.versions.some(v=>v.id===t.version)));
+ const album=coverAlbums.find(a=>a.historicalNumber===6);assert.equal(album.id,'horizontes-de-aventura');assert.equal(album.tracklistStatus,'confirmed-historical-order');assert.equal(album.tracks.length,8);assert.equal(album.ordered,true);assert.ok(album.tracks.every(t=>songs.find(s=>s.slug===t.song)?.versions.some(v=>v.id===t.version)));
  const loved=lyricsBySong['ano-ne']['loved-ones'];assert.equal(loved.colorStanzas.flat().length,53);assert.deepEqual(loved.colorStanzas[0][3].map(p=>p.voice),['fina','yuna','shared']);
  const solo=musicPage('/music/songs/ano-ne/',new URLSearchParams({lang:'es',version:'es'}));const duet=musicPage('/music/songs/ano-ne/',new URLSearchParams({lang:'es',version:'loved-ones'}));assert.match(solo,/Maki Kawase/);assert.doesNotMatch(solo,/Azumi Waki/);assert.match(duet,/Azumi Waki/);assert.match(duet,/class="color-part/);
  const rvr=musicPage('/music/songs/rvr/',new URLSearchParams({lang:'es'}));assert.match(rvr,/data-video-id="nm1zAvt0EZI"/);assert.doesNotMatch(rvr,/class="archive-video"/);assert.match(rvr,/intervención varía según el invitado/);assert.match(rvr,/<em class="secondary-part guest-part">Hey qué tal a todos aquí Blaze de regreso transmitiendo desde México para el mundo<\/em>\nRattata, Raticate, Marowak/);assert.match(duet,/Fina/);assert.match(duet,/Ambas/);assert.doesNotMatch(duet,/Voz verde|Voz azul/);
