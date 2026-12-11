@@ -73,3 +73,17 @@ jobs:
       - name: Check actual HTTP catalog and selected approved credits
         working-directory: KGBlaze-Information-Center
         run: node scripts/verify-current-music-production.mjs
+
+  production_probe:
+    name: Read-only live verification (verifier maintenance)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'relight/v17-production-verifier')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm public routes, catalogue and exact V1.7 markers
+        working-directory: KGBlaze-Information-Center
+        run: node scripts/verify-current-music-production.mjs

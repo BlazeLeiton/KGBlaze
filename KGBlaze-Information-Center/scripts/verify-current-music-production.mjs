@@ -8,11 +8,15 @@ async function load(path){
  assert.equal(response.status,200,url+' HTTP status');
  return response.text();
 }
-const landing=await load('/music/?lang=es');
-assert.match(landing,/data-view="home"/);
-assert.match(landing,/href="\/music\/songs\/\?lang=es"/);
-assert.doesNotMatch(landing,/<article class="song"/);
+// The future selector is intentionally reserved; the current public entry is a temporary redirect.
+for(const lang of ['es','en','ja']){
+ const landing=await fetch(base+'/music/?lang='+lang,{cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(15000)});
+ assert.equal(landing.status,307,'public music entry remains a temporary redirect');
+ assert.equal(new URL(landing.headers.get('location'),base).href,base+'/music/songs/?lang='+lang,'catalog destination and locale preserved');
+ assert.match(landing.headers.get('cache-control')||'',/no-store/);
+}
 const catalog=await load('/music/songs/?lang=es');
+assert.match(catalog,/data-view="catalog"/);
 assert.equal((catalog.match(/<article class="song"/g)||[]).length,songs.length,'deployed music cards vs current registry');
 const checks=[
  ['kirameki-rider',['Muy feliz terminé, tanto que no puedo hablar ya más']],
@@ -94,4 +98,15 @@ for(const reserved of ['/music/albums/','/music/albums/album01/']){
  const response=await fetch(base+reserved,{cache:'no-store',redirect:'manual',signal:AbortSignal.timeout(15000)});
  assert.equal(response.status,404,'planned album routes remain inaccessible');
 }
-console.log('Production confirmed: music landing,',songs.length,'catalog entries,',checks.length,'metadata/lyric samples, bilingual titles ES/EN/JA, legacy redirects and reserved albums at',base);
+console.log('Production confirmed: temporary music entry redirect,',songs.length,'catalog entries,',checks.length,'metadata/lyric samples, bilingual titles ES/EN/JA, legacy redirects and reserved albums at',base);
+
+// V1.7 deployment markers: separate exact revision check from the older metadata audit.
+const about=await load('/about/?lang=en');
+assert.ok(about.includes('Discover what lies beyond my work and learn more about the key projects that have shaped my artistic journey.'),'V1.7 English copy missing');
+assert.ok(about.includes('私の活動の背景と、アーティストとしての歩みを形作ってきた主なプロジェクトをご覧ください。'),'V1.7 Japanese copy missing');
+assert.ok(about.includes('const artCache=new Map()'),'V1.7 decoded About gallery missing');
+const detail=await load('/music/songs/blue-spirit/?lang=en');
+assert.ok(detail.includes('DETAIL_ART_LIMIT=24')&&detail.includes('prepareDetailArt'),'V1.7 Rebel Mix detail continuity missing');
+const terminal=await load('/departures/');
+assert.ok(terminal.includes('const flightThumbCache=new Map()'),'V1.7 Terminal thumbnail continuity missing');
+console.log('Production V1.7 markers confirmed: About Blaze, Rebel Mix and Terminal');
