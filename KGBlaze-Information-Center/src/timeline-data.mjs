@@ -155,6 +155,25 @@ export const TIMELINE_EVENTS=[
     "stat": null
   },
   {
+    "y": "2017",
+    "d": "2017",
+    "k": "musical",
+    "c": "theatre",
+    "s": "wide",
+    "id": "mulan-2017",
+    "title": [
+      "Mulán",
+      "Mulan",
+      "ムーラン"
+    ],
+    "desc": [
+      "Interpretación del General Lee, padre del capitán Shang, en una adaptación de teatro musical bajo la dirección de Wendy Arteaga. Participación en la preparación marcial del elenco y en la interpretación escénica y vocal.",
+      "Portrayal of General Lee, Captain Shang's father, in a musical theatre adaptation directed by Wendy Arteaga. Participation in the cast's martial arts preparation, acting and vocal performance.",
+      "Wendy Arteaga演出のミュージカル版『ムーラン』にシャン隊長の父、リー将軍役で出演。出演者の武術訓練の補助や演技、歌唱にも携わる。"
+    ],
+    "stat": null
+  },
+  {
     "y": "2018",
     "d": [
       "2–5 de abril",
@@ -219,9 +238,9 @@ export const TIMELINE_EVENTS=[
       "告げ口する心臓"
     ],
     "desc": [
-      "Nueva participación escénica durante la etapa universitaria.",
-      "A new stage performance during university years.",
-      "大学時代の舞台公演に出演。"
+      "Participación en una adaptación teatral del relato de Edgar Allan Poe, centrada en la reconstrucción narrativa de un crimen y el deterioro psicológico de su protagonista.",
+      "Participation in a stage adaptation of Edgar Allan Poe's short story, centred on the narrative reconstruction of a crime and its protagonist's psychological deterioration.",
+      "エドガー・アラン・ポーの短編小説を原作とした舞台作品に出演。事件の再構成と主人公の心理的な崩壊を中心に描いた作品。"
     ],
     "stat": null
   },
@@ -236,14 +255,14 @@ export const TIMELINE_EVENTS=[
     "c": "theatre",
     "s": "wide",
     "title": [
-      "Una nueva experiencia de canto y baile",
-      "A new experience in singing and dancing",
-      "歌とダンスへの新たな挑戦"
+      "Hairspray · You Can't Stop the Beat",
+      "Hairspray · You Can't Stop the Beat",
+      "ヘアスプレー・You Can't Stop the Beat"
     ],
     "desc": [
-      "Participación en una presentación musical que incluyó You Can't Stop the Beat, de Hairspray.",
-      "Participation in a musical showcase featuring You Can't Stop the Beat from Hairspray.",
-      "『ヘアスプレー』の楽曲「You Can't Stop the Beat」を含むミュージカル公演に参加。"
+      "Participación en una presentación de teatro musical que combinó actuación en español, interpretación vocal en inglés y danza.",
+      "Participation in a musical theatre showcase combining acting in Spanish, vocal performance in English and dance.",
+      "スペイン語での演技、英語での歌唱、ダンスを組み合わせたミュージカル公演に参加。"
     ],
     "stat": null
   },

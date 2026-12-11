@@ -31,13 +31,13 @@ test('timeline is explicitly routed; aliases and method restrictions stay narrow
  assert.equal(head.status,200);assert.equal(await head.text(),'');
 });
 test('approved chronology and three complete localizations, preserving hierarchy and privacy',()=>{
- assert.equal(TIMELINE_EVENTS.length,54);
+ assert.equal(TIMELINE_EVENTS.length,55);
  for(const v of [...Object.values(TIMELINE_COPY),...Object.values(TIMELINE_KINDS),...TIMELINE_EVENTS.flatMap(e=>[e.title,e.desc,e.d,e.stat])])if(Array.isArray(v)){assert.equal(v.length,3);assert.ok(v.every(s=>typeof s==='string'&&s.length))}
  const count=TIMELINE_EVENTS.filter(e=>e.title).length;
  for(const lang of locales){
   const html=timelinePage(home,lang);
   assert.equal((html.match(/<article class="journey-event/g)||[]).length,count);
-  assert.equal((html.match(/<section class="journey-year">/g)||[]).length,9);
+  assert.equal((html.match(/<section class="journey-year">/g)||[]).length,10);
   assert.match(html,/href="\/music\/assets\/typography-v1.css"/);
   assert.match(html,/href="\/about\/"/);assert.match(html,/href="\/departures\/"/);
   assert.match(html,new RegExp('data-lang="'+lang+'" aria-pressed="true"'));
@@ -58,7 +58,7 @@ test('approved chronology and three complete localizations, preserving hierarchy
  assert.match(es,/href="https:\/\/www\.youtube\.com\/watch\?v=aqNZaI72bGM"/);
  assert.match(es,/href="https:\/\/discord\.gg\/n8HFKxhynt"/);
 });
-test('Chrome: nine year groups and all cards fit at desktop and mobile widths in ES/EN/JP',{timeout:120000},async t=>{
+test('Chrome: ten year groups and all cards fit at desktop and mobile widths in ES/EN/JP',{timeout:120000},async t=>{
  const chrome=[process.env.CHROME_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean).find(x=>spawnSync(x,['--version'],{timeout:2500}).status===0);
  if(!chrome){t.skip('Chromium unavailable');return}
  const fonts=(read('../public/index.html').match(/@font-face\{font-family:'(?:Garnett|Noto Sans JP Project)'[^}]*\}/g)||[]).join('\n').replace(/font-display:block/g,'font-display:swap');
@@ -219,6 +219,12 @@ test('Simplified breadcrumb is localized without changing the page heading',()=>
  for(const [i,l] of locales.entries()){const html=timelinePage(home,l);assert.ok(html.includes('<title>'+headings[i]+' | KGBlaze</title>'));const crumb=html.match(/<div class="journey-crumb">([\s\S]*?)<\/div>/);assert.ok(crumb);assert.equal(crumb[1].replace(/<[^>]+>/g,'').trim(),expected[i]);}
 });
 
- test('international source-work titles preserve the local performance identity and linked project brands',()=>{const b=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El libro de la vida · Gira por España');assert.deepEqual(b.title,['El libro de la vida · Gira por España','The Book of Life · Spain tour','ブック・オブ・ライフ ～マノロの数奇な冒険～・スペイン公演']);const p=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El corazón delator');assert.deepEqual(p.title,['El corazón delator','The Tell-Tale Heart','告げ口する心臓']);assert.ok(TIMELINE_EVENTS.some(e=>e.desc?.[2]?.includes('ヘアスプレー')));assert.ok(TIMELINE_EVENTS.some(e=>Array.isArray(e.title)&&e.title[0]==='Palworld · Viajes Puchamon'&&e.title[2].includes('パルワールド')));});
+ test('international source-work titles preserve the local performance identity and linked project brands',()=>{const b=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El libro de la vida · Gira por España');assert.deepEqual(b.title,['El libro de la vida · Gira por España','The Book of Life · Spain tour','ブック・オブ・ライフ ～マノロの数奇な冒険～・スペイン公演']);const p=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El corazón delator');assert.deepEqual(p.title,['El corazón delator','The Tell-Tale Heart','告げ口する心臓']);assert.ok(TIMELINE_EVENTS.some(e=>Array.isArray(e.title)&&e.title[2].includes('ヘアスプレー')&&e.title[0].includes('Hairspray')));assert.ok(TIMELINE_EVENTS.some(e=>Array.isArray(e.title)&&e.title[0]==='Palworld · Viajes Puchamon'&&e.title[2].includes('パルワールド')));});
 
 test('localized LEGO title keeps its original playlist and artwork',()=>{const e=TIMELINE_EVENTS.find(e=>e.title?.[0]==='LEGO Star Wars: La Saga de Skywalker');assert.equal(e.title[1],'LEGO Star Wars: The Skywalker Saga');for(const l of locales){const h=timelinePage(home,l);assert.ok(h.includes('PLEnd6SFhXSlkRqqzuYa-tk4AWSvK5D4uE'));assert.ok(h.includes('/about/timeline/assets/skywalker-saga.png'));}});
+
+test('Recovered theatre archive enriches the chronology without elevating Mulan or disclosing uncertain role and author credits',()=>{
+ const [first,mulan,book]=TIMELINE_EVENTS;assert.equal(first.y,'2016–2017');assert.equal(mulan.id,'mulan-2017');assert.equal(mulan.s,'wide');assert.equal(book.id,'libro-vida-gira-2018');assert.equal(book.s,'major feature');
+ const heart=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El corazón delator'),hair=TIMELINE_EVENTS.find(e=>e.title?.[0]==="Hairspray · You Can't Stop the Beat");assert.deepEqual(heart.desc,["Participación en una adaptación teatral del relato de Edgar Allan Poe, centrada en la reconstrucción narrativa de un crimen y el deterioro psicológico de su protagonista.","Participation in a stage adaptation of Edgar Allan Poe's short story, centred on the narrative reconstruction of a crime and its protagonist's psychological deterioration.","エドガー・アラン・ポーの短編小説を原作とした舞台作品に出演。事件の再構成と主人公の心理的な崩壊を中心に描いた作品。"]);assert.deepEqual(hair.desc,["Participación en una presentación de teatro musical que combinó actuación en español, interpretación vocal en inglés y danza.","Participation in a musical theatre showcase combining acting in Spanish, vocal performance in English and dance.","スペイン語での演技、英語での歌唱、ダンスを組み合わせたミュージカル公演に参加。"]);
+ for(const [i,lang] of ['es','en','ja'].entries()){const html=timelinePage(home,lang);assert.match(html,/class="journey-event theatre wide" id="mulan-2017"/);assert.ok(html.includes(mulan.desc[i].replaceAll("'","&#39;")));assert.ok(html.includes(heart.desc[i].replaceAll("'","&#39;")));assert.doesNotMatch(html,/href="\/partnerships\/portfolio\//);}
+});
