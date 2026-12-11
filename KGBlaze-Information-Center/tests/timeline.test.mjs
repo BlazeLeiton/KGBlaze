@@ -228,3 +228,8 @@ test('Recovered theatre archive enriches the chronology without elevating Mulan 
  const heart=TIMELINE_EVENTS.find(e=>e.title?.[0]==='El corazón delator'),hair=TIMELINE_EVENTS.find(e=>e.title?.[0]==="Hairspray · You Can't Stop the Beat");assert.deepEqual(heart.desc,["Participación en una adaptación teatral del relato de Edgar Allan Poe, centrada en la reconstrucción narrativa de un crimen y el deterioro psicológico de su protagonista.","Participation in a stage adaptation of Edgar Allan Poe's short story, centred on the narrative reconstruction of a crime and its protagonist's psychological deterioration.","エドガー・アラン・ポーの短編小説を原作とした舞台作品に出演。事件の再構成と主人公の心理的な崩壊を中心に描いた作品。"]);assert.deepEqual(hair.desc,["Participación en una presentación de teatro musical que combinó actuación en español, interpretación vocal en inglés y danza.","Participation in a musical theatre showcase combining acting in Spanish, vocal performance in English and dance.","スペイン語での演技、英語での歌唱、ダンスを組み合わせたミュージカル公演に参加。"]);
  for(const [i,lang] of ['es','en','ja'].entries()){const html=timelinePage(home,lang);assert.match(html,/class="journey-event theatre wide" id="mulan-2017"/);assert.ok(html.includes(mulan.desc[i].replaceAll("'","&#39;")));assert.ok(html.includes(heart.desc[i].replaceAll("'","&#39;")));assert.doesNotMatch(html,/href="\/partnerships\/portfolio\//);}
 });
+
+test('Public theatre chronology excludes personal production credits in every locale',()=>{
+ const e=TIMELINE_EVENTS.find(e=>e.id==='mulan-2017');assert.ok(e);assert.ok(e.desc.every(s=>!s.includes('Wendy Arteaga')));
+ for(const lang of locales){const h=timelinePage(home,lang);assert.doesNotMatch(h,/Wendy Arteaga|UCO Preparatoria/);}
+});
