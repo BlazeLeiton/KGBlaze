@@ -11,17 +11,17 @@ const archivedPath=new URL('../src/music-block05-collaborations.archived.json',i
 const oldPendingPath=new URL('../src/music-block05-collaborations.pending.json',import.meta.url);
 const policyPath=new URL('../docs/RELIGHT_SCRIPTA_LYRICA_HISTORICAL_CLOSURE_CP01_2026-11-17.md',import.meta.url);
 
-test('Scripta Lyrica historical closure: precisely 115 unique works, 127 records, 124 distinct video IDs and three reserved audios',()=>{
+test('Scripta Lyrica historical closure: precisely 115 unique works, 128 records, 124 distinct video IDs and four reserved audios',()=>{
  assert.equal(songs.length,115);
  assert.equal(new Set(songs.map(s=>s.slug)).size,115);
  const all=songs.flatMap(s=>s.versions.map(v=>({...v,slug:s.slug})));
- assert.equal(all.length,127);
- assert.equal(new Set(all.map(v=>v.slug+':'+v.id)).size,127);
+ assert.equal(all.length,128);
+ assert.equal(new Set(all.map(v=>v.slug+':'+v.id)).size,128);
  const videoIds=all.filter(v=>v.videoId).map(v=>v.videoId);
  assert.equal(videoIds.length,124);
  assert.equal(new Set(videoIds).size,124);
  assert.equal(all.filter(v=>v.videoId&&v.public!==false).length,123);
- assert.equal(all.filter(v=>v.medium==='audio'&&v.public===false&&v.availability==='pending'&&!v.videoId).length,3);
+ assert.equal(all.filter(v=>v.medium==='audio'&&v.public===false&&v.availability==='pending'&&!v.videoId).length,4);
  assert.equal(Object.keys(releaseArtwork).length,115);
  const events=songs.filter(s=>s.event).map(s=>s.slug).sort();
  assert.deepEqual(events,['under-the-party-lights','ougon-kouro','blue-spirit','feelin-it-all','signal','aint-backing-down','tempestas-claim','what-youre-made-of'].sort());
@@ -45,17 +45,16 @@ test('Pokémon Johto: approved duet text preserved with no inert trailing shared
  }
 });
 
-test('Horizontes de Aventura: chosen candidate sequence is provisional; track list and album audio remain unpublished',()=>{
+test('Horizontes de Aventura: confirmed original sequence; album audio remains unpublished',()=>{
  const a=coverAlbums.find(a=>a.id==='horizontes-de-aventura');
  assert.ok(a);
  assert.equal(a.historicalNumber,6);
- assert.equal(a.tracklistStatus,'pending-confirmation');
- assert.equal(a.candidateOrderStatus,'creator-provisional-2026-11-17');
- assert.equal(a.ordered,false);
+ assert.equal(a.tracklistStatus,'confirmed-historical-order');
+ assert.equal(a.tracklistSource.designId,'DAFwLtvFYTU');
+ assert.equal(a.ordered,true);
  assert.equal(a.releaseDate,null);
- assert.deepEqual(a.tracks,[]);
  assert.equal(a.audioStatus,'deferred');
- assert.deepEqual(a.candidateTracks,[
+ assert.deepEqual(a.tracks,[
   {song:'dokimeki-diary',version:'album-studio'},
   {song:'level',version:'es'},
   {song:'koko-kara-koko-kara',version:'es'},
@@ -65,7 +64,7 @@ test('Horizontes de Aventura: chosen candidate sequence is provisional; track li
   {song:'zutto',version:'es'},
   {song:'rvr',version:'es'}
  ]);
- for(const t of a.candidateTracks)assert.ok(songs.find(s=>s.slug===t.song)?.versions.some(v=>v.id===t.version),t.song+':'+t.version);
+ for(const t of a.tracks)assert.ok(songs.find(s=>s.slug===t.song)?.versions.some(v=>v.id===t.version),t.song+':'+t.version);
 });
 
 test('THERE IS A REASON: creator-confirmed December 16 original date does not reactivate the blocked reuploads',()=>{
@@ -111,4 +110,10 @@ test('Historical closure contract exists and preserves boundaries for future int
  'Terminal',
  'Condición de cierre efectivo'
  ])assert.ok(policy.includes(expected),'missing integration rule '+expected);
+});
+
+test('Original Phase 2 and 3 track sequences preserve all referenced versions without publishing deferred audio',()=>{
+ const expected={"love-experiment":["love-evidence:es","daisuki:es","honey-jet-coaster:es","honey-jet-coaster:studio","stuck-on-you:es","rakuen-project:es","please-please:es","twilight-little-star:es"],"rebel-live-idol-project":["shiny-smily-story:es","villain-vibes:es","sparks-of-joy:es","sparks:es","stars-we-chase:es","pastel:es"],"horizontes-de-aventura":["dokimeki-diary:album-studio","level:es","koko-kara-koko-kara:es","kono-tate-ni-kakuremasu:es","ano-ne:es","ano-ne:loved-ones","zutto:es","rvr:es"],"ssss-lycoris":["alive:es","hana-no-tou:es","bad-candy:es","youthful-beautiful:es","strobe-memory:es","alive:lycoreco"],"cronica-maxica":["starlog:naked-garden","kenka:es","hikari-aru-basho-e:es","kokuan-glossolalia:es","la-vaguelette:es-fr","la-vaguelette:es-audio","la-vaguelette:fr-audio"],"azur-sin-limites":["meant-to-be:es","signal:es","feelin-it-all:es","yuukyuu-no-catharsis:es","aint-backing-down:es","tempestas-claim:es","what-youre-made-of:es","melodia-del-oceano:es"]};
+ for(const [id,sequence] of Object.entries(expected)){const a=coverAlbums.find(x=>x.id===id);assert.equal(a.ordered,true);assert.equal(a.tracklistStatus,'confirmed-historical-order');assert.deepEqual(a.tracks.map(t=>t.song+':'+t.version),sequence);assert.equal(a.audioStatus,'deferred');for(const t of a.tracks)assert.ok(songs.find(s=>s.slug===t.song)?.versions.some(v=>v.id===t.version),t.song+':'+t.version);}
+ const studio=songs.find(s=>s.slug==='honey-jet-coaster').versions.find(v=>v.id==='studio');assert.equal(studio.public,false);assert.equal(studio.videoId,null);assert.equal(studio.lyricVersion,'es');assert.equal(coverAlbums.find(a=>a.id==='oceans-medley').ordered,false);
 });
