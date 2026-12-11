@@ -885,7 +885,7 @@ export const lyricsBySong={
   }
 };
 // Reuse one lyric text for audio editions instead of duplicating it.
-export const lyricAliases={'high-free-spirits':{'alternative-instrumental':'es','original-instrumental':'es'},'dokimeki-diary':{'album-studio':'es'},'la-vaguelette':{'es-audio':'es-fr','fr-audio':'fr'}};
+export const lyricAliases={'honey-jet-coaster':{'studio':'es'},'high-free-spirits':{'alternative-instrumental':'es','original-instrumental':'es'},'dokimeki-diary':{'album-studio':'es'},'la-vaguelette':{'es-audio':'es-fr','fr-audio':'fr'}};
 export const lyricOrder={'kaze-no-uta':['kaze','innosense','es'],'spektro':['es','eo','pronunciation'],'blue-spirit':['es','en'],'la-vaguelette':['es-fr','fr'],'snow-halation':['naked-garden','hso-orchestra']};
 
 // Stage 27: approved source texts, preserving the creator's lyric variants.
