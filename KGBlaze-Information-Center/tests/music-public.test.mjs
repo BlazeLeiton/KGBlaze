@@ -232,9 +232,9 @@ test('regional blocks use international season keys and never mix Horizons with 
 test('pilot lyric fiches use only selected supplied adaptations with review states',()=>{
  assert.equal(Object.keys(lyricsBySong).length,115);
  const entries=songs.flatMap(s=>s.versions.map(v=>lyricsBySong[s.slug]?.[lyricAliases[s.slug]?.[v.id]||v.id]));
- assert.equal(entries.length,127);
+ assert.equal(entries.length,128);
  assert.ok(entries.every(Boolean));
- assert.equal(entries.filter(v=>v?.text).length,127);
+ assert.equal(entries.filter(v=>v?.text).length,128);
  assert.equal(lyricsBySong['dokimeki-diary'].es.text,lyricsBySong['dokimeki-diary'].ensemble.text);
  assert.equal(lyricsBySong['butter-fly'].multi.kind,'mixed');
  assert.equal(lyricsBySong['snow-halation']['hso-orchestra'].kind,'original_romanized');
