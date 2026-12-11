@@ -167,9 +167,9 @@ export const TIMELINE_EVENTS=[
       "ムーラン"
     ],
     "desc": [
-      "Interpretación del General Lee, padre del capitán Shang, en una adaptación de teatro musical bajo la dirección de Wendy Arteaga. Participación en la preparación marcial del elenco y en la interpretación escénica y vocal.",
-      "Portrayal of General Lee, Captain Shang's father, in a musical theatre adaptation directed by Wendy Arteaga. Participation in the cast's martial arts preparation, acting and vocal performance.",
-      "Wendy Arteaga演出のミュージカル版『ムーラン』にシャン隊長の父、リー将軍役で出演。出演者の武術訓練の補助や演技、歌唱にも携わる。"
+      "Interpretación del General Lee, padre del capitán Shang, en una adaptación de teatro musical. Participación en la preparación marcial del elenco y en la interpretación escénica y vocal.",
+      "Portrayal of General Lee, Captain Shang's father, in a musical theatre adaptation. Participation in the cast's martial arts preparation, acting and vocal performance.",
+      "ミュージカル版『ムーラン』にシャン隊長の父、リー将軍役で出演。出演者の武術訓練の補助や演技、歌唱にも携わる。"
     ],
     "stat": null
   },
