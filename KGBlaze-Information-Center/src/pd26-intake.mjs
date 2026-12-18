@@ -28,7 +28,7 @@ function normalize(provider,payload,externalId){
    unit=e.membershipGiftingDetails?.giftMembershipsLevelName;qty=e.membershipGiftingDetails?.giftMembershipsCount;
   }else check(false,'Evento no acreditable');
  }else if(provider==='kofi'){
-  check(p.type==='Donation'&&p.currency==='EUR'&&/^[1-9]\d*(?:\.00?)?$/.test(p.amount),'Verificar manualmente la moneda o cantidad');
+  check(['Donation','Tip'].includes(p.type)&&p.currency==='EUR'&&/^[1-9]\d*(?:\.00?)?$/.test(p.amount),'Verificar manualmente la moneda o cantidad');
   eventId=p.kofi_transaction_id;unit='EUR';qty=Number(p.amount);at=Date.parse(p.timestamp);
  }else check(false);
  check(own(units[provider],unit)&&Number.isSafeInteger(qty)&&qty>0,'Equivalencia sin confirmar');
@@ -83,6 +83,7 @@ async function macKey(secret){
 }
 export async function incoming(req,env,provider){
  if(!configured(env)||req.method!=='POST'||!env.DB)return answer(404);
+ if(provider==='twitch'&&Date.now()>end+900000)return answer(410);
  const db=env.DB;
  let row;
  try{
@@ -110,6 +111,7 @@ export async function incoming(req,env,provider){
    const k=await macKey(env.PD26_KOFI_TOKEN),tag=await crypto.subtle.sign('HMAC',k,utf(env.PD26_KOFI_TOKEN));
    if(!await crypto.subtle.verify('HMAC',k,tag,utf(d.verification_token)))return answer(403);
    if(!cleanStr(d.kofi_transaction_id,160)||!Number.isFinite(Date.parse(d.timestamp)))return answer(400);
+   if(Date.now()>end+900000)return answer(200);
    row=prepare('kofi',d,d.kofi_transaction_id,Date.parse(d.timestamp),d.type);
   }else return answer(404);
  }catch{return answer(400)}
@@ -212,9 +214,39 @@ async function preflight(env){
  }catch(e){detail=e instanceof Fault?e.message:'No disponible'}
  await complete(db,'youtube-preflight',lock,3600000,detail);
 }
+async function retireTwitch(env){
+ if(!twitchOK(env)||!env.TWITCH_CLIENT_ID||!env.TWITCH_CLIENT_SECRET)return;
+ await ensureSchema(env.DB);
+ const db=env.DB,lock=await lease(db,'twitch-retire',90);if(!lock)return;
+ let detail='Retirada pendiente',delay=300000;
+ try{
+  const token=await twitchToken(env,request,Date.now());
+  const headers={'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token};
+  const endpoint='https://api.twitch.tv/helix/eventsub/subscriptions';
+  let after;
+  for(let i=0;i<10;i++){
+   const r=await request(endpoint+(after?'?after='+encodeURIComponent(after):''),{headers});
+   check(r.ok);const page=await r.json();
+   // Remove only this campaign's callback, never any pre-existing lifecycle subscription.
+   for(const sub of page.data||[]){
+    if(sub.condition?.broadcaster_user_id===owner&&subs.includes(sub.type)&&sub.transport?.callback===callback){
+     const dropped=await request(endpoint+'?id='+encodeURIComponent(sub.id),{headers,method:'DELETE'});
+     check(dropped.ok||dropped.status===404);
+    }
+   }
+   after=page.pagination?.cursor;if(!after)break;
+  }
+  check(!after);detail='Altas temporales retiradas';delay=86400000;
+ }catch{}
+ await complete(db,'twitch-retire',lock,delay,detail);
+}
 export async function intakeCron(env){
  const now=Date.now();
- if(!configured(env)||!env.DB||!Number.isFinite(end)||now>=end)return;
+ if(!configured(env)||!env.DB||!Number.isFinite(end)||now>=end+86400000)return;
+ if(now>=end){
+  if(now>=end+900000)await retireTwitch(env);
+  return;
+ }
  await ensureSchema(env.DB);
  const db=env.DB;
  const setup=async()=>{
