@@ -45,7 +45,11 @@ export const configured=e=>e.PD26_SUPPORT==='true';
 export const twitchOK=e=>e.TWITCH_RECOGNITION_BROADCASTER_ID===owner&&/^[\x20-\x7e]{10,100}$/.test(e.TWITCH_EVENTSUB_SECRET||'');
 export const koOK=e=>typeof e.PD26_KOFI_TOKEN==='string'&&e.PD26_KOFI_TOKEN.length>=12;
 export const ytOK=e=>e.YOUTUBE_CHANNEL_ID===channel&&!!e.YOUTUBE_API_KEY;
-const request=(url,config)=>fetch(url,{...config,signal:AbortSignal.timeout(8500),redirect:'error'});
+const request=async(url,config)=>{
+ const ab=new AbortController(),timer=setTimeout(()=>ab.abort(),8500);
+ try{return await fetch(String(url),{...config,signal:ab.signal,redirect:'manual'})}
+ finally{clearTimeout(timer)}
+};
 export const sql=(db,q,...args)=>db.prepare(q).bind(...args);
 export const rows=async(db,q,...a)=>(await sql(db,q,...a).all()).results;
 async function mark(db,p,msg){
@@ -127,13 +131,14 @@ export async function incoming(req,env,provider){
 export async function twitchSetup(env,register){
  await ensureSchema(env.DB);
  check(configured(env)&&twitchOK(env)&&env.TWITCH_CLIENT_ID&&env.TWITCH_CLIENT_SECRET,'Falta la conexión de Twitch',409);
- const token=await twitchToken(env,request,Date.now());
+ let token;try{token=await twitchToken(env,request,Date.now())}catch{throw new Fault('app_token_unavailable',502)}
  const headers={'Client-Id':env.TWITCH_CLIENT_ID,Authorization:'Bearer '+token,'Content-Type':'application/json'};
  const endpoint='https://api.twitch.tv/helix/eventsub/subscriptions',current=[];
  let after;
  for(let i=0;i<10;i++){
   const r=await request(endpoint+(after?'?after='+encodeURIComponent(after):''),{headers});
-  check(r.ok,'No se pudo leer EventSub',502);const page=await r.json();
+  check(r.ok,'eventsub_list_http_'+r.status,502);const page=await r.json();
+  check(Array.isArray(page?.data),'eventsub_list_invalid_schema',502);
   current.push(...page.data);after=page.pagination?.cursor;if(!after)break;
  }
  check(!after,'No se pudo completar la lectura de suscripciones',409);
@@ -206,13 +211,13 @@ export async function ensureSchema(db){
  await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS pd26_inbox (\n id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT NOT NULL, event_id TEXT NOT NULL, kind TEXT NOT NULL,\n at INTEGER, actor TEXT, unit TEXT, qty INTEGER, note TEXT, received INTEGER NOT NULL,\n status TEXT NOT NULL, UNIQUE(provider,event_id)\n)"),db.prepare("CREATE INDEX IF NOT EXISTS pd26_pending ON pd26_inbox(status,id)"),db.prepare("CREATE TABLE IF NOT EXISTS pd26_sync (\n provider TEXT PRIMARY KEY, cursor TEXT, next_at INTEGER NOT NULL DEFAULT 0, lease TEXT, detail TEXT, updated INTEGER\n)")]);
 }
 async function preflight(env){
- const db=env.DB,lock=await lease(db,'youtube-preflight',60);if(!lock)return;
+ const db=env.DB,lock=await lease(db,'youtube-preflight-v2',60);if(!lock)return;
  let detail='Sin credencial';
  if(ytOK(env))try{
   const d=await google(env,'channels',{id:channel,part:'id'});
   detail=d.items?.some(x=>x.id===channel)?'Canal verificado':'Canal no encontrado';
  }catch(e){detail=e instanceof Fault?e.message:'No disponible'}
- await complete(db,'youtube-preflight',lock,3600000,detail);
+ await complete(db,'youtube-preflight-v2',lock,detail==='Canal verificado'?3600000:300000,detail);
 }
 async function retireTwitch(env){
  if(!twitchOK(env)||!env.TWITCH_CLIENT_ID||!env.TWITCH_CLIENT_SECRET)return;
@@ -250,12 +255,12 @@ export async function intakeCron(env){
  await ensureSchema(env.DB);
  const db=env.DB;
  const setup=async()=>{
-  const lock=await lease(db,'twitch-setup',90);if(!lock)return;
+  const lock=await lease(db,'twitch-setup-v2',90);if(!lock)return;
   let detail='Sin credencial';
   if(twitchOK(env)&&env.TWITCH_CLIENT_ID&&env.TWITCH_CLIENT_SECRET){
-   try{await twitchSetup(env,true);detail='Consulta completada'}catch{detail='Consulta no disponible'}
+   try{await twitchSetup(env,true);detail='Consulta completada'}catch(e){detail=e instanceof Fault && /^(app_token_unavailable|eventsub_list_(http_[0-9]{3}|invalid_schema))$/.test(e.message)?e.message:'Consulta no disponible'}
   }
-  await complete(db,'twitch-setup',lock,300000,detail);
+  await complete(db,'twitch-setup-v2',lock,300000,detail);
  };
  await Promise.allSettled([setup(),preflight(env),pull(env)]);
 }
@@ -274,7 +279,8 @@ export async function intakeRoute(req,env){
    const value=(last.twitch||'').split(' / ').find(x=>x.startsWith(t+' · '))?.split(' · ')[1];
    return [t,!twitchOK(env)?'not_configured':value==='enabled'?'connected':value==='webhook_callback_verification_pending'?'verification_pending':value==='Otro receptor activo'?'other_receiver':/^HTTP [45][0-9]{2}$/.test(value||'')?value.toLowerCase().replace(' ','_'):'pending'];
   }));
-  const data={enabled:true,window:{start:new Date(start).toISOString(),end:new Date(end).toISOString()},twitch:tw,youtube:!ytOK(env)?'not_configured':last.youtube?.startsWith('Chat · ')?'chat_connected':last['youtube-preflight']==='Canal verificado'?'channel_verified_waiting_for_live':last['youtube-preflight']?'check_required':'pending',kofi:!koOK(env)?'not_configured':last.kofi==='Entrega autenticada'?'connected':'awaiting_webhook'};
+  const yd=last['youtube-preflight-v2'],td=last['twitch-setup-v2'];
+  const data={enabled:true,twitchSetup:td==='Consulta completada'?'checked':td==='Sin credencial'?'not_configured':/^(app_token_unavailable|eventsub_list_(http_[0-9]{3}|invalid_schema))$/.test(td||'')?td:td?'check_required':'pending',window:{start:new Date(start).toISOString(),end:new Date(end).toISOString()},twitch:tw,youtube:!ytOK(env)?'not_configured':last.youtube?.startsWith('Chat · ')?'chat_connected':last['youtube-preflight-v2']==='Canal verificado'?'channel_verified_waiting_for_live':yd&&/^YouTube · HTTP [0-9]{3}$/.test(yd)?yd.split(' ').pop().replace(/^/,'http_'):yd?'check_required':'pending',kofi:!koOK(env)?'not_configured':last.kofi==='Entrega autenticada'?'connected':'awaiting_webhook'};
   return Response.json(data,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  }catch{return Response.json({enabled:true,state:'initializing'},{headers:{'Cache-Control':'no-store'}})}
 }
