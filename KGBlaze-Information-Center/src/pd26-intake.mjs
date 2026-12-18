@@ -264,12 +264,24 @@ export async function intakeCron(env){
  };
  await Promise.allSettled([setup(),preflight(env),pull(env)]);
 }
+// Owner-only OAuth start uses the existing Terminal bearer-protected route.
+// The administrative key stays in the form memory and is never stored or sent to Twitch.
+function connectOwnerPage(){
+ const nonce=crypto.randomUUID().replace(/-/g,'');
+ const html=`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conectar Twitch · KGBlaze</title><style>html{color-scheme:dark}body{background:#111815;color:#dcfae6;font:16px system-ui;margin:0;display:grid;min-height:100vh;place-items:center}main{box-sizing:border-box;width:min(100% - 2rem,480px);padding:2rem;border:1px solid #53645b;border-radius:12px;background:#1a241e}h1{color:#ffdc8c;margin:0 0 1rem;font-size:1.55rem}label,input,button{display:block;width:100%;box-sizing:border-box}input,button{font:inherit;padding:.8rem;border:1px solid #728377;border-radius:6px;margin:.5rem 0 1rem}button{background:#ffdc8c;color:#17201a;font-weight:700;cursor:pointer}button:disabled{cursor:wait;opacity:.65}p{line-height:1.55}a{color:#ffdc8c}</style>
+<main><h1>Conectar Twitch</h1><p>Autoriza la lectura de Bits y suscripciones para Padoomsday en la conexión existente de KGBlaze.</p><form id="owner"><label for="key">Clave administrativa de KGBlaze</label><input id="key" type="password" autocomplete="off" required><button id="next">Continuar a Twitch</button><p id="result" role="status"></p></form><a href="/events/padoomsday/api/connect/status">Estado de las conexiones</a></main>
+<script nonce="${nonce}">document.getElementById('owner').addEventListener('submit',async e=>{e.preventDefault();const key=document.getElementById('key'),next=document.getElementById('next'),result=document.getElementById('result');let token=key.value.trim();key.value='';next.disabled=true;result.textContent='Conectando…';try{const r=await fetch('/departures/api/admin/recognition/twitch/start',{method:'POST',headers:{Authorization:'Bearer '+token},cache:'no-store'});token='';if(!r.ok)throw Error();const data=await r.json(),u=new URL(data.authorizeUrl);if(!data.ok||u.origin!=='https://id.twitch.tv'||u.pathname!=='/oauth2/authorize')throw Error();location.assign(u.href);}catch{result.textContent='No se pudo abrir la autorización. Revisa la clave o inténtalo de nuevo.';next.disabled=false;}finally{token=''}});</script></html>`;
+ return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'"}});
+}
+
 export async function intakeRoute(req,env){
  const u=new URL(req.url),prefix=ROOT+'api/connect/';
  if(u.hostname!=='kgblaze.dpdns.org'||!u.pathname.startsWith(prefix))return null;
  const name=u.pathname.slice(prefix.length);
  if(!configured(env))return answer(404);
  if(name==='twitch'||name==='kofi')return incoming(req,env,name);
+ if(name==='authorize-twitch'&&req.method==='GET'&&Date.now()<end)return connectOwnerPage();
  if(name!=='status'||req.method!=='GET')return answer(404);
  // Read-only, no provider requests and no private records in this response.
  try{
