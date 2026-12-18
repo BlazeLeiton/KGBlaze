@@ -1,3 +1,4 @@
+import {intakeRoute as pd26IntakeRoute,intakeCron as pd26IntakeCron} from './pd26-intake.mjs';
 import {artworkSources,releaseArtwork} from './music-artwork.mjs';
 import {serveArtwork} from './music-artwork-cache.mjs';
 import {EMPTY_AGENDA,normalizeEditorial,publishReconcile,publicAgenda,toSyncEnvelope,nowISO} from './core.mjs';
@@ -441,6 +442,7 @@ export default {
  async fetch(req,env,ctx){
   try{
    if(req.url===TWITCH_LIFECYCLE_CALLBACK)return handleTwitchLifecycleWebhook(req,env);
+   const intake=await pd26IntakeRoute(req,env);if(intake)return intake;
    const routed=routePortalRequest(req);
    if(routed.response)return routed.response;
    const requestURL=new URL(routed.request.url);
@@ -664,6 +666,7 @@ export default {
  // Cron is isolated from Preview. No writes or provider requests without
  // the independent opt-in, and no HTTP endpoint can trigger this handler.
  async scheduled(controller,env,_ctx){
+  if(controller?.cron==='*/5 * * * *'&&env.PD26_SUPPORT==='true')_ctx.waitUntil(pd26IntakeCron(env).catch(()=>{}));
   if(controller?.cron===SOCIAL_PREVIEW_CRON){
    if(env.PARTNERSHIPS_CONTACT_RETENTION_ENABLED==='true'||env.PARTNERSHIPS_CONTACT_ENABLED==='true'){try{await purgePartnershipContact(env);}catch{console.warn('Partnerships contact retention unavailable');}}
    // The existing UTC 09:00 daily slot = 03:00 in Mexico City year-round.
