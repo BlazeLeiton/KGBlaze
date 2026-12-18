@@ -1,3 +1,4 @@
+import {TARGETS} from './special-events.mjs';
 /**
  * Stage 42 CP01: broadcaster-only Twitch OAuth helpers, NOT connected to Worker.
  * No endpoints, persistence, deployments, publication or background requests.
@@ -62,7 +63,10 @@ export async function beginTwitchOwnerOAuth(env,{now=Date.now,randomBytes}={}){
  url.searchParams.set('response_type','code');
  url.searchParams.set('client_id',c.clientId);
  url.searchParams.set('redirect_uri',c.redirectUri);
- url.searchParams.set('scope',TWITCH_RECOGNITION_SCOPE);
+ // Only an explicit owner reconnect may request the additional event scope.
+ const eventBits=env.PD26_SUPPORT==='true'&&issuedAt<Date.parse(TARGETS.international);
+ url.searchParams.set('scope',eventBits?TWITCH_RECOGNITION_SCOPE+' bits:read':TWITCH_RECOGNITION_SCOPE);
+ if(eventBits)url.searchParams.set('force_verify','true');
  url.searchParams.set('state',state);
  return {ok:true,authorizeUrl:url.toString(),stateHash,issuedAt,
   expiresAt:issuedAt+STATE_TTL_MS};
