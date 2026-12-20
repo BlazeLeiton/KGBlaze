@@ -1,6 +1,6 @@
 // KGBlaze Special Events v1 — server-owned, bounded, declarative campaigns.
 export const SCHEMA='kgblaze-special-event-v1';
-export const TARGETS=Object.freeze({international:'2026-12-21T05:00:00Z',mexico:'2026-12-16T05:00:00Z'});
+export const TARGETS=Object.freeze({international:'2026-12-21T04:00:00Z',mexico:'2026-12-16T05:00:00Z'});
 export const THEMES=Object.freeze({
  'latverian-imperial':Object.freeze({deep:'#08110D',base:'#2D4637',patina:'#696E28',metal:'#8D807A',energy:'#5AD28C',accent:'#FFDC8C',secondary:'#DCFAE6',primary:'#F2F2F0'})
 });
