@@ -1,5 +1,5 @@
 name = "kgblaze-terminal"
-main = "src/worker.mjs"
+main = "pd26-production/worker.mjs"
 compatibility_date = "2026-10-12"
 workers_dev = true
 
@@ -20,6 +20,7 @@ binding = "BROWSER"
 # Identificador público del canal ya guardado en Cloudflare Dashboard.
 # Mantener en sincronía los deployments de GitHub; NO incluir secretos aquí.
 [vars]
+PADOOMSDAY_HUB_ENABLED = "true"
 # Temporary Padoomsday contribution intake, existing owner connections only.
 PD26_SUPPORT = "true"
 # Private audience snapshots; no public projection. Existing owner authorization only.
@@ -102,7 +103,7 @@ directory = "./public"
 binding = "ASSETS"
 # Include ONLY the historically registered OAuth callback outside /departures.
 # This is routable but remains disabled unless explicit OAuth flag, D1 and secret exist.
-run_worker_first = ["/events/padoomsday/api/connect/*", "/extensions/terminal/v1/special-event", "/api/*", "/agenda_publica.json", "/og-semana.png", "/", "/index.html", "/departures", "/departures/*", "/twitch/oauth/callback", "/music", "/music/*", "/about", "/about/", "/about/assets/*", "/about/timeline", "/about/timeline/", "/about/timeline/assets/*", "/partnerships", "/partnerships/*", "/privacy", "/privacy/", "/privacy-notice", "/privacy-notice/", "/terms-of-service", "/terms-of-service/", "/tos", "/tos/"]
+run_worker_first = ["/events/padoomsday", "/events/padoomsday/*", "/events/padoomsday/api/connect/*", "/extensions/terminal/v1/special-event", "/api/*", "/agenda_publica.json", "/og-semana.png", "/", "/index.html", "/departures", "/departures/*", "/twitch/oauth/callback", "/music", "/music/*", "/about", "/about/", "/about/assets/*", "/about/timeline", "/about/timeline/", "/about/timeline/assets/*", "/partnerships", "/partnerships/*", "/privacy", "/privacy/", "/privacy-notice", "/privacy-notice/", "/terms-of-service", "/terms-of-service/", "/tos", "/tos/"]
 
 # Binding de diagnostico privado de YouTube, configurado en Cloudflare Dashboard.
 # NO habilita la ruta sin YOUTUBE_PREVIEW_ENABLED=true (ausente por defecto).
@@ -128,3 +129,13 @@ database_id = "d48b2cf2-cb29-48f1-bb50-1d0a4f66ba37"
 [[send_email]]
 name = "PARTNERSHIPS_EMAIL"
 allowed_sender_addresses = ["partnerships@kgblaze.dpdns.org"]
+
+
+# Padoomsday. Build only verified event modules outside the static assets.
+[build]
+command = "node prepare-pd26.mjs"
+watch_dir = "src"
+
+[[kv_namespaces]]
+binding = "PD26_MEDIA"
+id = "cdade4589085402d9da86787ca5d304c"

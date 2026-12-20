@@ -19,3 +19,6 @@ Thumbs.db
 *backup*.json
 *.pem
 *.key
+
+# Local Cloudflare build output for the event. Never publish it.
+/pd26-production/
